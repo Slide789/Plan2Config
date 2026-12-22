@@ -16,8 +16,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@fontsource/barlow": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/geist": "^5.3.1",
+    "@fontsource/geist-mono": "^5.3.1",
     "@xyflow/react": "^13.1.0",
     "i18next": "^27.2.16",
     "react": "^19.3.1",
