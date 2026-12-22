@@ -1,0 +1,183 @@
+# Abnahme in Packet Tracer
+
+Diese Anleitung prüft die drei Netze aus Abschnitt 10 von [PLAN.md](PLAN.md). Bisher hat noch niemand die erzeugten Konfigurationen in Packet Tracer ausgeführt. Trag das Ergebnis unten in die Tabelle ein.
+
+## 1. Vorbereitung für jedes Netz
+
+1. Leg in Packet Tracer ein leeres Projekt an und stell die Geräte aus der Tabelle des Netzes auf. Beim 3650 musst du zuerst den Strom anschließen.
+2. Öffne in Plan2Config über **Projekt öffnen** die passende Datei aus dem Ordner [`examples`](../examples).
+3. Verkabele die Geräte wie im Abschnitt des Netzes. Nimm **Copper Straight-Through** zwischen Router und Switch sowie zwischen PC und Switch, **Copper Cross-Over** zwischen zwei Switches.
+4. Bau den Provider auf (Abschnitt 2).
+5. Öffne bei jedem Gerät den Tab **CLI**. Beantworte beim Router die Frage nach dem „initial configuration dialog“ mit `no`. Gib `enable` und `configure terminal` ein.
+6. Kopiere in Plan2Config im Schritt **Konfigurationen** die Konfiguration des Geräts und füge sie mit **Paste** ein.
+7. Lies die Ausgabe durch. Jede Zeile mit `%` (zum Beispiel `% Invalid input detected`) ist ein Fehler: Notier Gerät, Befehl und Meldung.
+8. Gib danach die Befehle aus dem Abschnitt **Passwörter und SSH-Schlüssel** ein. Nimm für den Test einfache Passwörter, die du sonst nirgends verwendest.
+9. Warte etwa eine Minute, bis alle Verbindungen grün sind.
+
+## 2. Provider
+
+Der Provider besteht aus einem 2911 (Name `ISP`) und einem Server. Er ist in allen drei Netzen gleich.
+
+| Kabel | von | nach |
+|---|---|---|
+| Straight-Through | Server FastEthernet0 | ISP GigabitEthernet0/1 |
+| Cross-Over | ISP GigabitEthernet0/0 | WAN-Port deines Routers |
+
+Der WAN-Port ist beim 1941 und 2911 `GigabitEthernet0/0`, beim 4321 `GigabitEthernet0/0/0`.
+
+Konfiguration für `ISP`, einzufügen nach `enable` und `configure terminal`:
+
+```text
+hostname ISP
+interface GigabitEthernet0/0
+ ip address 203.0.113.1 255.255.255.252
+ no shutdown
+interface GigabitEthernet0/1
+ ip address 198.51.100.1 255.255.255.0
+ no shutdown
+ip dhcp excluded-address 203.0.113.1
+ip dhcp pool CUSTOMER
+ network 203.0.113.0 255.255.255.252
+ default-router 203.0.113.1
+end
+```
+
+Server unter **Desktop → IP Configuration**: Adresse `198.51.100.10`, Maske `255.255.255.0`, Gateway `198.51.100.1`.
+
+Der ISP hat absichtlich keine Route zu den privaten Netzen. Ein Ping zum Server klappt also nur, wenn NAT funktioniert.
+
+## 3. Die drei Netze
+
+Stell pro Bereich einen PC auf. „DHCP“ heißt: unter **Desktop → IP Configuration** auf DHCP umschalten und die Adresse vergleichen.
+
+### Small (`examples/small.json`)
+
+Geräte: 1 × 1941 (`RT-HQ-01`), 1 × 2960-24TT (`SW-HQ-01`)
+
+Kabel: `RT-HQ-01` Gi0/1 – `SW-HQ-01` Gi0/1
+
+| PC | Port an SW-HQ-01 | Adresse | Gateway |
+|---|---|---|---|
+| OFFICE | Fa0/1 | DHCP, erwartet 10.10.10.51 oder höher | 10.10.10.1 |
+| TECH | Fa0/9 | DHCP, erwartet 10.10.20.51 oder höher | 10.10.20.1 |
+| GUEST | Fa0/17 | DHCP, erwartet 10.10.30.51 oder höher | 10.10.30.1 |
+| MGMT | Fa0/21 | fest: 10.10.99.20, Maske 255.255.255.0 | 10.10.99.1 |
+
+| Ping von | nach | erwartet |
+|---|---|---|
+| OFFICE | TECH | geht |
+| TECH | OFFICE | geht |
+| MGMT | OFFICE, TECH | geht |
+| OFFICE, TECH | MGMT | gesperrt |
+| GUEST | OFFICE, TECH, MGMT | gesperrt |
+| MGMT | GUEST | gesperrt |
+| OFFICE, TECH, GUEST | Server 198.51.100.10 | geht |
+| MGMT | Server 198.51.100.10 | gesperrt |
+
+SSH-Ziele: 10.10.99.1 (Router), 10.10.99.11 (Switch)
+
+### Medium (`examples/medium.json`)
+
+Geräte: 1 × 2911 (`RT-HQ-01`), 3 × 2960-24TT (`SW-HQ-01` bis `SW-HQ-03`)
+
+Kabel:
+
+- `RT-HQ-01` Gi0/1 – `SW-HQ-01` Gi0/1
+- `SW-HQ-01` Gi0/2 – `SW-HQ-02` Gi0/1
+- `SW-HQ-02` Gi0/2 – `SW-HQ-03` Gi0/1
+
+| PC | Port | Adresse | Gateway |
+|---|---|---|---|
+| OFFICE | SW-HQ-01 Fa0/1 | DHCP, erwartet 10.10.10.51 oder höher | 10.10.10.1 |
+| TECH | SW-HQ-02 Fa0/7 | DHCP, erwartet 10.10.20.51 oder höher | 10.10.20.1 |
+| GUEST | SW-HQ-02 Fa0/19 | DHCP, erwartet 10.10.30.51 oder höher | 10.10.30.1 |
+| SERVER | SW-HQ-03 Fa0/1 | fest: 10.10.40.10, Maske 255.255.255.0 | 10.10.40.1 |
+| MGMT | SW-HQ-03 Fa0/5 | fest: 10.10.99.20, Maske 255.255.255.0 | 10.10.99.1 |
+
+| Ping von | nach | erwartet |
+|---|---|---|
+| OFFICE | SERVER | geht |
+| SERVER | OFFICE | gesperrt |
+| TECH | SERVER | geht |
+| SERVER | TECH | geht |
+| MGMT | SERVER | geht |
+| SERVER | MGMT | gesperrt |
+| OFFICE | TECH | gesperrt |
+| GUEST | OFFICE, TECH, SERVER, MGMT | gesperrt |
+| OFFICE, TECH, GUEST, SERVER | Server 198.51.100.10 | geht |
+| MGMT | Server 198.51.100.10 | gesperrt |
+
+SSH-Ziele: 10.10.99.1 (Router), 10.10.99.11, 10.10.99.12 und 10.10.99.13 (Switches)
+
+### Large (`examples/large.json`)
+
+Geräte: 1 × 4321 (`RT-HQ-01`), 1 × 3650-24PS (`SW-HQ-01`), 2 × 2960-24TT (`SW-HQ-02`, `SW-HQ-03`)
+
+Kabel:
+
+- `RT-HQ-01` Gi0/0/1 – `SW-HQ-01` Gi1/0/24 (Straight-Through)
+- `SW-HQ-01` Gi1/0/23 – `SW-HQ-02` Gi0/1
+- `SW-HQ-01` Gi1/0/22 – `SW-HQ-03` Gi0/1
+
+Der Router bekommt seine WAN-Adresse hier per DHCP vom ISP. `show ip interface brief` muss am Port Gi0/0/0 die Adresse 203.0.113.2 zeigen, `show ip route` eine Default-Route.
+
+| PC | Port | Adresse | Gateway |
+|---|---|---|---|
+| OFFICE | SW-HQ-02 Fa0/1 | DHCP, erwartet 10.10.2.51 oder höher | 10.10.2.1 |
+| GUEST | SW-HQ-03 Fa0/1 | DHCP, erwartet 10.10.0.51 oder höher, Maske 255.255.254.0 | 10.10.0.1 |
+| SERVER | SW-HQ-03 Fa0/7 | fest: 10.10.3.10, Maske 255.255.255.224 | 10.10.3.1 |
+| MGMT | SW-HQ-03 Fa0/19 | fest: 10.10.3.40, Maske 255.255.255.240 | 10.10.3.33 |
+
+| Ping von | nach | erwartet |
+|---|---|---|
+| OFFICE | SERVER | geht |
+| SERVER | OFFICE | geht |
+| MGMT | OFFICE, SERVER | geht |
+| OFFICE, SERVER | MGMT | gesperrt |
+| GUEST | OFFICE, SERVER, MGMT | gesperrt |
+| OFFICE, GUEST, SERVER | Server 198.51.100.10 | geht |
+| MGMT | Server 198.51.100.10 | gesperrt |
+
+SSH-Ziele: 10.10.3.33 (3650), 10.10.255.253 (Router), 10.10.3.43 und 10.10.3.44 (2960)
+
+## 4. SSH und Telnet
+
+Unter **Desktop → Command Prompt**, für jedes SSH-Ziel des Netzes:
+
+| Von | Befehl | erwartet |
+|---|---|---|
+| MGMT | `ssh -l admin <Ziel>` | fragt nach dem Passwort, Anmeldung klappt |
+| MGMT | `telnet <Ziel>` | keine Verbindung |
+| OFFICE und GUEST | `ssh -l admin <Ziel>` | keine Verbindung |
+
+## 5. Ausgabe prüfen
+
+1. Führ auf jedem Gerät im privilegierten Modus `show running-config` aus, auf Switches zusätzlich `show vlan brief`.
+2. Füge die Ausgaben in Plan2Config im Schritt **Prüfung** unter **Echtes Gerät** ein, für alle Geräte des Netzes.
+3. Es darf keine Meldung erscheinen. Falls doch, notier die Nummer (zum Beispiel C09) und heb die Ausgabe auf. Lösch vor dem Weitergeben alle Zeilen mit `secret` oder `password`.
+
+## 6. Worauf besonders zu achten ist
+
+Diese Punkte lassen sich ohne Packet Tracer nicht sicher beurteilen:
+
+- `access-class SSH-ACCESS in` mit einem Namen statt einer Nummer
+- `line vty 0 15` auf den Routern
+- `switchport nonegotiate` auf den Switches
+- die Default-Route per DHCP auf dem 4321
+- `established` und `echo-reply` in den ACLs des 3650
+- ob `show running-config` in Packet Tracer anders aussieht, als der Parser erwartet
+
+## 7. Ergebnis
+
+| Prüfung | Small | Medium | Large |
+|---|---|---|---|
+| Alle Befehle ohne Fehlermeldung angenommen | offen | offen | offen |
+| PCs bekommen per DHCP eine Adresse aus dem richtigen Netz | offen | offen | offen |
+| Erlaubte Pings gehen durch, gesperrte nicht | offen | offen | offen |
+| Bereiche mit Internetzugang erreichen den Server hinter dem Provider | offen | offen | offen |
+| SSH nur aus dem Management-Bereich, Telnet gar nicht | offen | offen | offen |
+| `show running-config` besteht die Prüfung ohne Fehlalarm | offen | offen | offen |
+
+Packet-Tracer-Version: offen
+
+Nach bestandener Abnahme kommt die Version in `verifiedIn` der Geräteprofile in `src/core/profiles`, und der Hinweis „noch nicht in Packet Tracer getestet“ in den Sprachdateien und in der README kann weg. Der 3560 kommt in keinem der drei Netze vor und bleibt ungeprüft, bis er separat getestet ist.
