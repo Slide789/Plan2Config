@@ -43,6 +43,10 @@
     "check": {
       "title": "Prüfung",
       "intro": "Der Plan und die erzeugten Konfigurationen werden automatisch geprüft. Du kannst auch die Ausgabe eines echten Geräts einfügen und mit dem Plan vergleichen."
+    },
+    "diagram": {
+      "title": "Netzplan",
+      "intro": "Das ist dein Netz. Verschiebe Geräte mit der Maus und zieh eine Linie von einem Gerät zum anderen, um eine Verbindung hinzuzufügen."
     }
   },
   "errors": {
@@ -560,6 +564,31 @@
         "message": "Auf {{device}} ist das Routing abgeschaltet.",
         "fix": "Schalte es ein: ip routing"
       }
+    }
+  },
+  "diagram": {
+    "label": "Netzplan",
+    "internet": "Internet",
+    "add": "Switch hinzufügen",
+    "addModel": "Modell",
+    "addButton": "Hinzufügen",
+    "arrange": "Automatisch anordnen",
+    "noPort": "{{a}} und {{b}} lassen sich nicht verbinden, weil einer davon keinen freien Port hat.",
+    "selectHint": "Wähle ein Gerät oder eine Verbindung aus, um sie zu ändern.",
+    "selectedDevice": "Ausgewähltes Gerät: {{name}}",
+    "selectedLink": "Ausgewählte Verbindung: {{a}} zu {{b}}",
+    "hostname": "Name",
+    "removeDevice": "{{name}} entfernen",
+    "linkPorts": "{{portA}} zu {{portB}}. Andere Ports wählst du im Schritt „Ports und Kabel“.",
+    "a11y": {
+      "node": "Drücke die Eingabetaste, um das Gerät auszuwählen. Verschiebe es mit den Pfeiltasten.",
+      "edge": "Drücke die Eingabetaste, um die Verbindung auszuwählen, und Entf, um sie zu entfernen.",
+      "moved": "Gerät verschoben nach {{x}}, {{y}}",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "fit": "Alles anzeigen",
+      "controls": "Zoom",
+      "handle": "Anfang oder Ende einer Verbindung"
     }
   }
 }

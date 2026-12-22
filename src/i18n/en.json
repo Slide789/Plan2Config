@@ -43,6 +43,10 @@
     "check": {
       "title": "Check",
       "intro": "The plan and the generated configurations are checked automatically. You can also paste the output of a real device and compare it with the plan."
+    },
+    "diagram": {
+      "title": "Network diagram",
+      "intro": "This is your network. Drag devices to arrange them, and drag from one device to another to add a link."
     }
   },
   "errors": {
@@ -560,6 +564,31 @@
         "message": "Routing is switched off on {{device}}.",
         "fix": "Switch it on: ip routing"
       }
+    }
+  },
+  "diagram": {
+    "label": "Network diagram",
+    "internet": "Internet",
+    "add": "Add a switch",
+    "addModel": "Model",
+    "addButton": "Add",
+    "arrange": "Arrange automatically",
+    "noPort": "{{a}} and {{b}} cannot be connected because one of them has no free port.",
+    "selectHint": "Select a device or a link to change it.",
+    "selectedDevice": "Selected device: {{name}}",
+    "selectedLink": "Selected link: {{a}} to {{b}}",
+    "hostname": "Name",
+    "removeDevice": "Remove {{name}}",
+    "linkPorts": "{{portA}} to {{portB}}. Other ports can be chosen in the step \"Ports and links\".",
+    "a11y": {
+      "node": "Press Enter to select the device. Move it with the arrow keys.",
+      "edge": "Press Enter to select the link and Delete to remove it.",
+      "moved": "Device moved to {{x}}, {{y}}",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Show everything",
+      "controls": "Zoom",
+      "handle": "Start or end of a link"
     }
   }
 }

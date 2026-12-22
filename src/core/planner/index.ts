@@ -179,6 +179,10 @@ export function setDeviceCount(site: Site, profileId: string, count: number): Si
   return replan(site, { ...site, devices: assignRoles(devices) });
 }
 
+export function removeDevice(site: Site, id: string): Site {
+  return replan(site, { ...site, devices: assignRoles(site.devices.filter((device) => device.id !== id)) });
+}
+
 /** The first layer 3 switch routes between the VLANs, all other switches work on layer 2. */
 function assignRoles(devices: Device[]): Device[] {
   const isLayer3Switch = (device: Device) => {

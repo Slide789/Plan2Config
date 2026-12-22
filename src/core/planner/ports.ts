@@ -1,6 +1,9 @@
 import {
+  assignedPorts,
+  deviceOf,
   linksOf,
   linkTypeBetween,
+  wanPort,
   type Device,
   type Link,
   type PortAssignment,
@@ -17,7 +20,7 @@ const isGigabit = (port: Port) => port.prefix.startsWith('Gigabit') && !port.req
  */
 function linkCandidates(device: Device): Port[] {
   const ports = portsOf(profileOf(device));
-  if (device.role === 'gateway') return ports.slice(1); // the first port is for the provider
+  if (device.role === 'gateway') return [...ports.slice(1), ports[0]!]; // the first port is for the provider
   const builtIn = ports.filter((port) => !port.requiresModule);
   return [
     ...builtIn.filter((port) => port.use === 'uplink'),
@@ -63,6 +66,25 @@ export function suggestLinks(site: Site): Link[] {
     }
   });
   return links;
+}
+
+/** Links two devices over their best free ports. Undefined if one of them has no free port. */
+export function connectDevices(site: Site, upperId: string, lowerId: string): Link | undefined {
+  const [a, b] = [upperId, lowerId].map((id) => {
+    const device = deviceOf(site, id);
+    const used = new Set([
+      ...linksOf(site, id).map(({ own }) => own.port),
+      ...site.portAssignments.filter((assignment) => assignment.device === id).flatMap(assignedPorts),
+    ]);
+    if (device.role === 'gateway') used.add(wanPort(site) ?? '');
+    return { device, port: linkCandidates(device).find((port) => !used.has(port.name))?.name };
+  });
+  if (!a?.port || !b?.port || a.device.id === b.device.id) return undefined;
+  return {
+    type: linkTypeBetween(a.device, b.device),
+    a: { device: a.device.id, port: a.port },
+    b: { device: b.device.id, port: b.port },
+  };
 }
 
 /** Access ports without a link, layer 2 switches first. */

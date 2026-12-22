@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Finding } from '../core/verify';
 import { FindingList } from './FindingList';
@@ -12,6 +12,9 @@ import { PortsStep } from './steps/PortsStep';
 import { ProjectStep } from './steps/ProjectStep';
 import { ZonesStep } from './steps/ZonesStep';
 
+// The diagram library is large, so it is only loaded when the diagram is opened.
+const DiagramStep = lazy(() => import('./steps/DiagramStep').then((module) => ({ default: module.DiagramStep })));
+
 const STEPS = [
   ['project', ProjectStep],
   ['zones', ZonesStep],
@@ -19,6 +22,7 @@ const STEPS = [
   ['devices', DevicesStep],
   ['access', AccessStep],
   ['ports', PortsStep],
+  ['diagram', DiagramStep],
   ['configs', ConfigsStep],
   ['check', CheckStep],
 ] as const satisfies [string, ComponentType<ProjectState>][];
@@ -55,7 +59,10 @@ export function App() {
   const [, Step] = STEPS[index]!;
   const next = STEPS[index + 1]?.[0];
   const previous = STEPS[index - 1]?.[0];
-  const ownFindings = step === 'check' ? [] : state.planFindings.filter((finding) => stepOf(finding) === step);
+  const ownFindings = state.planFindings.filter(
+    (finding) =>
+      stepOf(finding) === step || (step === 'diagram' && ['P06', 'P07'].includes(finding.code)),
+  );
 
   return (
     <div className="layout">
@@ -85,7 +92,9 @@ export function App() {
           {t(`steps.${step}.title`)}
         </h1>
         <p className="intro">{t(`steps.${step}.intro`)}</p>
-        <Step key={step} {...state} />
+        <Suspense>
+          <Step key={step} {...state} />
+        </Suspense>
         {ownFindings.length > 0 && (
           <section aria-live="polite">
             <h2>{t('report.here')}</h2>

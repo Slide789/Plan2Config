@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/e2e',
   forbidOnly: true,
+  timeout: 15_000,
   use: {
     baseURL: 'http://localhost:4173/Plan2Config/',
     // Optional path to an installed Chromium, otherwise the one from "playwright install" is used.

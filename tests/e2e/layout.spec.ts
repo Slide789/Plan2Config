@@ -1,7 +1,17 @@
 import { expect, test } from '@playwright/test';
 import { openStep } from './helpers';
 
-const STEPS = ['Project', 'Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Configurations', 'Check'];
+const STEPS = [
+  'Project',
+  'Zones',
+  'Internet',
+  'Devices',
+  'Access',
+  'Ports and links',
+  'Network diagram',
+  'Configurations',
+  'Check',
+];
 
 test('loads nothing from other servers and does not break its security policy', async ({ page, baseURL }) => {
   const foreign: string[] = [];

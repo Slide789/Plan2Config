@@ -99,6 +99,8 @@ const deviceSchema = z.strictObject({
   /** gateway = router, core = layer 3 switch that routes between VLANs, access = layer 2 switch */
   role: z.enum(['gateway', 'core', 'access']),
   managementIp: ipSchema.optional(),
+  /** Place in the network diagram. Without it, the diagram arranges the device itself. */
+  position: z.strictObject({ x: z.number(), y: z.number() }).optional(),
 });
 
 const linkSchema = z.strictObject({

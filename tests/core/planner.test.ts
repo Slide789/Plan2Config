@@ -3,6 +3,8 @@ import { loadProject, saveProject, siteOf, type Site } from '../../src/core/mode
 import {
   addZone,
   assignPort,
+  connectDevices,
+  removeDevice,
   replan,
   resetToSuggestions,
   setDeviceCount,
@@ -155,5 +157,25 @@ describe('editing', () => {
     let reset = resetToSuggestions(changed, 'addresses');
     reset = resetToSuggestions(reset, 'links');
     expect(resetToSuggestions(reset, 'ports')).toEqual({ ...site, devices: reset.devices });
+  });
+
+  test('connectDevices uses free ports only', () => {
+    const site = siteOf(network('medium'));
+    expect(connectDevices(site, 'sw3', 'sw1')).toBeUndefined(); // sw1 is full
+    expect(connectDevices({ ...site, portAssignments: [] }, 'sw3', 'sw1')).toEqual({
+      type: 'trunk',
+      a: { device: 'sw3', port: 'GigabitEthernet0/2' },
+      b: { device: 'sw1', port: 'FastEthernet0/24' },
+    });
+    const small = siteOf(exampleProject());
+    expect(connectDevices(small, 'rt1', 'sw1')).toBeUndefined();
+    expect(connectDevices({ ...small, links: [] }, 'rt1', 'sw1')).toEqual(small.links[0]);
+  });
+
+  test('removeDevice keeps the plan valid', () => {
+    const site = removeDevice(siteOf(network('large')), 'sw1');
+    expect(site.devices.map(({ role }) => role)).toEqual(['gateway', 'access', 'access']);
+    expect(site.transit).toBeUndefined();
+    expect(checkPlan({ ...network('large'), sites: [site] }).filter(({ code }) => code !== 'P05')).toEqual([]);
   });
 });

@@ -3,7 +3,7 @@ import { openStep } from './helpers';
 
 test('leads from the start to a configuration with the suggested values', async ({ page }) => {
   await page.goto('./');
-  for (const step of ['Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Configurations']) {
+  for (const step of ['Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Network diagram', 'Configurations']) {
     await page.getByRole('button', { name: `Next: ${step}`, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: step })).toBeFocused();
   }

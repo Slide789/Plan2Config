@@ -1,0 +1,321 @@
+import {
+  Background,
+  ConnectionMode,
+  Controls,
+  Handle,
+  Position,
+  ReactFlow,
+  type Edge,
+  type Node,
+  type NodeChangeset,
+  type NodeProps,
+} from '@xyflow/react';
+import '@xyflow/react/dist/style.css';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { deviceOf, gatewayRouter, hostnameSchema, wanPort, type Site } from '../../core/model';
+import { connectDevices, removeDevice, setDeviceCount } from '../../core/planner';
+import { profileOf, PROFILES } from '../../core/profiles';
+import { layoutDevices, shortPort } from '../diagram-layout';
+import { SelectField, TextField } from '../fields';
+import type { ProjectState } from '../project-state';
+import { ZoneTag } from '../ZoneTag';
+
+const INTERNET = 'internet';
+const switchModels = PROFILES.filter((profile) => profile.kind === 'switch');
+
+type DeviceNode = Node<{ site: Site; deviceId: string }, 'device'>;
+type InternetNode = Node<{ label: string }, 'internet'>;
+type DiagramNode = DeviceNode | InternetNode;
+
+function DeviceBox({ data: { site, deviceId } }: NodeProps<DeviceNode>) {
+  const device = site.devices.find((candidate) => candidate.id === deviceId);
+  if (!device) return null;
+  const zones = site.zones.filter((zone) =>
+    site.portAssignments.some((assignment) => assignment.device === deviceId && assignment.zone === zone.id),
+  );
+  return (
+    <div className={`diagram-device diagram-${device.role}`}>
+      <Handle type="target" position={Position.Top} />
+      <strong>{device.hostname}</strong>
+      <span>{profileOf(device).displayName}</span>
+      {zones.length > 0 && (
+        <span className="diagram-zones">
+          {zones.map((zone) => (
+            <ZoneTag key={zone.id} site={site} zoneId={zone.id} />
+          ))}
+        </span>
+      )}
+      <Handle type="source" position={Position.Bottom} />
+    </div>
+  );
+}
+
+function InternetBox({ data }: NodeProps<InternetNode>) {
+  return (
+    <div className="diagram-internet">
+      {data.label}
+      <Handle type="source" position={Position.Bottom} isConnectable={false} />
+    </div>
+  );
+}
+
+const nodeTypes = { device: DeviceBox, internet: InternetBox };
+
+function buildNodes(site: Site, internetLabel: string): DiagramNode[] {
+  const positions = layoutDevices(site);
+  const router = gatewayRouter(site);
+  const nodes: DiagramNode[] = site.devices.map((device) => ({
+    id: device.id,
+    type: 'device',
+    position: positions[device.id] ?? { x: 0, y: 0 },
+    // Nodes are placed by their centre, so boxes of different width line up.
+    origin: [0.5, 0],
+    data: { site, deviceId: device.id },
+    deletable: false,
+    ariaLabel: device.hostname,
+  }));
+  if (router) {
+    const { x, y } = positions[router.id]!;
+    nodes.push({
+      id: INTERNET,
+      type: 'internet',
+      position: { x, y: y - 130 },
+      origin: [0.5, 0],
+      data: { label: internetLabel },
+      draggable: false,
+      selectable: false,
+      focusable: false,
+      deletable: false,
+    });
+  }
+  return nodes;
+}
+
+function buildEdges(site: Site, selected: string | undefined): Edge[] {
+  const positions = layoutDevices(site);
+  const edges: Edge[] = site.links.map((link, index) => {
+    // Lines run from the upper to the lower device.
+    const isDown = (positions[link.a.device]?.y ?? 0) <= (positions[link.b.device]?.y ?? 0);
+    const [upper, lower] = isDown ? [link.a, link.b] : [link.b, link.a];
+    const id = `link-${index}`;
+    const names = [upper, lower].map(({ device }) => deviceOf(site, device).hostname);
+    return {
+      id,
+      source: upper.device,
+      target: lower.device,
+      label: `${shortPort(upper.port)} – ${shortPort(lower.port)}`,
+      className: `link-${link.type}`,
+      ariaLabel: names.join(' – '),
+      selected: selected === id,
+    };
+  });
+  const router = gatewayRouter(site);
+  if (router) {
+    edges.push({
+      id: 'wan',
+      source: INTERNET,
+      target: router.id,
+      label: shortPort(wanPort(site) ?? ''),
+      className: 'link-wan',
+      selectable: false,
+      focusable: false,
+      deletable: false,
+    });
+  }
+  return edges;
+}
+
+export function DiagramStep({ site, setSite, editSite }: ProjectState) {
+  const { t } = useTranslation();
+  const [selected, setSelected] = useState<string>();
+  const [problem, setProblem] = useState<string>();
+  const [model, setModel] = useState(switchModels[0]!.id);
+  // Only what React Flow has to remember: measured sizes and the position while dragging.
+  const [view, setView] = useState<Record<string, DiagramNode>>({});
+
+  const nodes = useMemo(
+    () =>
+      buildNodes(site, t('diagram.internet')).map((node) => {
+        const known = view[node.id];
+        if (!known) return node;
+        return {
+          ...node,
+          selected: node.id === selected,
+          ...(known.measured ? { measured: known.measured } : {}),
+          ...(known.dragging ? { position: known.position, dragging: true } : {}),
+        };
+      }),
+    [site, view, selected, t],
+  );
+  const edges = useMemo(() => buildEdges(site, selected), [site, selected]);
+
+  const onNodesChange = (changes: NodeChangeset<DiagramNode>) => {
+    setView(Object.fromEntries(changes.applyTo(nodes).map((node) => [node.id, node])));
+    // The new place is saved when the mouse button is released or after an arrow key.
+    const moved = changes.getByType('position').filter((change) => change.position && !change.dragging);
+    if (moved.length === 0) return;
+    editSite((draft) => {
+      for (const { id, position } of moved) {
+        const device = draft.devices.find((candidate) => candidate.id === id);
+        if (device && position) device.position = { x: Math.round(position.x), y: Math.round(position.y) };
+      }
+    });
+  };
+
+  const removeLink = (edgeId: string) => {
+    const index = Number(edgeId.replace('link-', ''));
+    setSelected(undefined);
+    setSite({ ...site, links: site.links.toSpliced(index, 1) });
+  };
+
+  const connect = (from: string, to: string) => {
+    if (from === to || from === INTERNET || to === INTERNET) return;
+    const link = connectDevices(site, from, to);
+    const names = { a: deviceOf(site, from).hostname, b: deviceOf(site, to).hostname };
+    setProblem(link ? undefined : t('diagram.noPort', names));
+    if (link) setSite({ ...site, links: [...site.links, link] });
+  };
+
+  return (
+    <>
+      <div className="diagram">
+        <ReactFlow
+          aria-label={t('diagram.label')}
+          nodes={nodes}
+          edges={edges}
+          nodeTypes={nodeTypes}
+          connectionMode={ConnectionMode.Loose}
+          forceColorMode="light"
+          fitView
+          fitViewOptions={{ padding: '8%', maxZoom: 1.1 }}
+          minZoom={0.2}
+          preventScrolling={false}
+          deleteKeyCode={['Delete', 'Backspace']}
+          onNodesChange={onNodesChange}
+          onSelectionChange={({ nodes: [node], edges: [edge] }) => {
+            const next = node?.id ?? edge?.id;
+            if (next !== undefined) setSelected(next);
+          }}
+          onNodeClick={(_event, node) => setSelected(node.id)}
+          onEdgeClick={(_event, edge) => setSelected(edge.id)}
+          onPaneClick={() => setSelected(undefined)}
+          onEdgesDelete={([edge]) => edge && removeLink(edge.id)}
+          onConnect={({ source, target }) => connect(source, target)}
+          ariaLabelConfig={{
+            'node.a11yDescription.default': t('diagram.a11y.node'),
+            'node.a11yDescription.keyboardDisabled': t('diagram.a11y.node'),
+            'node.a11yDescription.ariaLiveMessage': ({ x, y }) => t('diagram.a11y.moved', { x, y }),
+            'edge.a11yDescription.default': t('diagram.a11y.edge'),
+            'controls.ariaLabel': t('diagram.a11y.controls'),
+            'controls.zoomIn.ariaLabel': t('diagram.a11y.zoomIn'),
+            'controls.zoomOut.ariaLabel': t('diagram.a11y.zoomOut'),
+            'controls.fitView.ariaLabel': t('diagram.a11y.fit'),
+            'handle.ariaLabel': t('diagram.a11y.handle'),
+          }}
+        >
+          <Background />
+          <Controls showInteractive={false} />
+        </ReactFlow>
+      </div>
+      {problem && (
+        <p className="field-error" role="alert">
+          {problem}
+        </p>
+      )}
+      <Selection
+        key={selected}
+        site={site}
+        selected={selected}
+        editSite={editSite}
+        onRemoveLink={removeLink}
+        onRemoveDevice={(id) => {
+          setSelected(undefined);
+          setSite(removeDevice(site, id));
+        }}
+      />
+      <section>
+        <h2>{t('diagram.add')}</h2>
+        <div className="diagram-add">
+          <SelectField
+            label={t('diagram.addModel')}
+            value={model}
+            options={switchModels.map((profile) => ({ value: profile.id, label: profile.displayName }))}
+            onChange={setModel}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              const count = site.devices.filter((device) => device.profile === model).length;
+              setSite(setDeviceCount(site, model, count + 1));
+            }}
+          >
+            {t('diagram.addButton')}
+          </button>
+          <button
+            type="button"
+            className="quiet"
+            onClick={() => editSite((draft) => draft.devices.forEach((device) => delete device.position))}
+          >
+            {t('diagram.arrange')}
+          </button>
+        </div>
+      </section>
+    </>
+  );
+}
+
+interface SelectionProps {
+  site: Site;
+  selected: string | undefined;
+  editSite: ProjectState['editSite'];
+  onRemoveLink: (edgeId: string) => void;
+  onRemoveDevice: (id: string) => void;
+}
+
+function Selection({ site, selected, editSite, onRemoveLink, onRemoveDevice }: SelectionProps) {
+  const { t } = useTranslation();
+  const device = site.devices.find((candidate) => candidate.id === selected);
+  const link = selected?.startsWith('link-') ? site.links[Number(selected.replace('link-', ''))] : undefined;
+
+  if (device) {
+    const isTaken = (name: string) =>
+      site.devices.some((other) => other.id !== device.id && other.hostname.toUpperCase() === name.toUpperCase())
+        ? 'nameTaken'
+        : undefined;
+    return (
+      <section aria-label={t('diagram.selectedDevice', { name: device.hostname })}>
+        <h2>{t('diagram.selectedDevice', { name: device.hostname })}</h2>
+        <div className="diagram-add">
+          <TextField
+            label={t('diagram.hostname')}
+            value={device.hostname}
+            schema={hostnameSchema}
+            validate={isTaken}
+            onCommit={(hostname) =>
+              editSite((draft) => (draft.devices.find(({ id }) => id === device.id)!.hostname = hostname))
+            }
+          />
+          <button type="button" onClick={() => onRemoveDevice(device.id)}>
+            {t('diagram.removeDevice', { name: device.hostname })}
+          </button>
+        </div>
+      </section>
+    );
+  }
+  if (link && selected) {
+    const names = { a: deviceOf(site, link.a.device).hostname, b: deviceOf(site, link.b.device).hostname };
+    return (
+      <section aria-label={t('diagram.selectedLink', names)}>
+        <h2>{t('diagram.selectedLink', names)}</h2>
+        <p>{t('diagram.linkPorts', { portA: link.a.port, portB: link.b.port })}</p>
+        <div className="button-row">
+          <button type="button" onClick={() => onRemoveLink(selected)}>
+            {t('ports.removeLink')}
+          </button>
+        </div>
+      </section>
+    );
+  }
+  return <p className="field-hint">{t('diagram.selectHint')}</p>;
+}
