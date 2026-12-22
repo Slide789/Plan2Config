@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isIp, isPrivate, parseInterfaceAddress, parseSubnet } from '../ip';
+import { findProfile } from '../profiles';
 
 export const SCHEMA_VERSION = 1;
 
@@ -152,6 +153,17 @@ const siteSchema = z
     for (const name of duplicates(site.devices.map((device) => device.hostname.toUpperCase()))) {
       report(`duplicate hostname "${name}"`, ['devices']);
     }
+
+    site.devices.forEach((device, index) => {
+      const profile = findProfile(device.profile);
+      if (!profile) return report(`unknown device model "${device.profile}"`, ['devices', index]);
+      const fits = {
+        gateway: profile.kind === 'router',
+        core: profile.kind === 'switch' && profile.features.layer3,
+        access: profile.kind === 'switch',
+      }[device.role];
+      if (!fits) report(`${profile.displayName} cannot have the role "${device.role}"`, ['devices', index]);
+    });
 
     const zoneIds = new Set(site.zones.map((zone) => zone.id));
     const deviceIds = new Set(site.devices.map((device) => device.id));

@@ -1,0 +1,18 @@
+{
+  "id": "c3560-24ps",
+  "displayName": "Catalyst 3560-24PS",
+  "kind": "switch",
+  "os": "ios",
+  "ports": [
+    { "prefix": "FastEthernet0/", "from": 1, "to": 24, "use": "access" },
+    { "prefix": "GigabitEthernet0/", "from": 1, "to": 2, "use": "uplink" }
+  ],
+  "features": {
+    "layer3": true,
+    "needsIpRoutingCommand": true,
+    "needsTrunkEncapsulation": true,
+    "nat": false,
+    "dhcpServer": true
+  },
+  "verifiedIn": null
+}

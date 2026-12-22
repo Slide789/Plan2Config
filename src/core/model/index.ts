@@ -1,6 +1,7 @@
 import { projectFileSchema, SCHEMA_VERSION, type ProjectFile, type Site } from './schema';
 
 export * from './schema';
+export * from './topology';
 
 export type LoadResult =
   | { ok: true; project: ProjectFile }

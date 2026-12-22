@@ -5,7 +5,9 @@ import { exampleProject } from '../fixtures';
 
 const zone = (site: Site, id: string): Zone => site.zones.find((candidate) => candidate.id === id)!;
 const check = (change?: (site: Site) => void) =>
-  checkPlan(exampleProject(change)).map(({ code, variant, severity }) => `${code} ${variant} ${severity}`);
+  checkPlan(exampleProject(change))
+    .filter(({ severity }) => severity !== 'hint') // changed VLAN IDs also trigger the readability hint
+    .map(({ code, variant, severity }) => `${code} ${variant} ${severity}`);
 
 test('the example has no findings', () => {
   expect(check()).toEqual([]);

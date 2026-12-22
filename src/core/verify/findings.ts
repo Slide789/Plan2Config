@@ -14,10 +14,22 @@ export interface Finding {
 
 /** Every variant that exists. A test compares this list with the language files. */
 export const FINDING_VARIANTS = {
-  P01: ['overlap', 'outside', 'transit'],
+  P01: ['overlap', 'outside', 'transit', 'notReadable'],
   P02: ['tooSmall', 'poolTooSmall'],
   P03: ['gateway', 'dhcpRange', 'dhcpOrder', 'gatewayInPool', 'wanGateway', 'transitAddress'],
   P04: ['duplicate', 'reserved', 'defaultVlan', 'infrastructure'],
+  P05: ['notEnoughPorts', 'zoneShort'],
+  P06: [
+    'noRoutingDevice',
+    'noInternetRouter',
+    'multipleRouters',
+    'noSwitch',
+    'unconnected',
+    'multipleRouterLinks',
+    'coreNotAtRouter',
+    'wrongLinkType',
+  ],
+  P07: ['unknownPort', 'usedTwice', 'noWanPort', 'needsModule'],
 } as const;
 
 export type FindingCode = keyof typeof FINDING_VARIANTS;

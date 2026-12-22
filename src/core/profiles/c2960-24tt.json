@@ -1,0 +1,18 @@
+{
+  "id": "c2960-24tt",
+  "displayName": "Catalyst 2960-24TT",
+  "kind": "switch",
+  "os": "ios",
+  "ports": [
+    { "prefix": "FastEthernet0/", "from": 1, "to": 24, "use": "access" },
+    { "prefix": "GigabitEthernet0/", "from": 1, "to": 2, "use": "uplink" }
+  ],
+  "features": {
+    "layer3": false,
+    "needsIpRoutingCommand": false,
+    "needsTrunkEncapsulation": false,
+    "nat": false,
+    "dhcpServer": false
+  },
+  "verifiedIn": null
+}
