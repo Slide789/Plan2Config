@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { deviceOf, linkTypeBetween, type Link, type PortRef, type Site } from '../../core/model';
+import { assignedPorts, deviceOf, gatewayRouter, linkTypeBetween, wanPort, type Link, type PortRef, type Site } from '../../core/model';
 import { assignPort, resetToSuggestions } from '../../core/planner';
 import { portsOf, profileOf } from '../../core/profiles';
 import { Faceplate } from '../Faceplate';
 import { SelectField } from '../fields';
 import type { ProjectState } from '../project-state';
+import { Icon } from '../Icon';
 import { zoneColor } from '../ZoneTag';
 
 const UNUSED = '';
@@ -17,13 +18,21 @@ export function PortsStep({ site, setSite }: ProjectState) {
   const brush =
     chosen === UNUSED || site.zones.some((zone) => zone.id === chosen) ? chosen : (site.zones[0]?.id ?? UNUSED);
   const switches = site.devices.filter((device) => device.role !== 'gateway');
-  const brushes = [...site.zones.map(({ id, name }) => ({ id, name })), { id: UNUSED, name: t('ports.unused') }];
+  const brushes = [
+    ...site.zones.map(({ id, name, wiredPorts: planned }) => {
+      const assigned = site.portAssignments
+        .filter((assignment) => assignment.zone === id)
+        .reduce((sum, assignment) => sum + assignedPorts(assignment).length, 0);
+      return { id, name, count: { assigned, planned } };
+    }),
+    { id: UNUSED, name: t('ports.unused'), count: undefined },
+  ];
 
   return (
     <>
       <fieldset className="brushes">
         <legend>{t('ports.brush')}</legend>
-        {brushes.map(({ id, name }) => (
+        {brushes.map(({ id, name, count }) => (
           <button
             key={id}
             type="button"
@@ -32,9 +41,19 @@ export function PortsStep({ site, setSite }: ProjectState) {
             onClick={() => setChosen(id)}
           >
             {name}
+            {count && (
+              <span className="brush-count" title={t('ports.assignedLabel', count)}>
+                {t('ports.assigned', count)}
+              </span>
+            )}
           </button>
         ))}
       </fieldset>
+      <ul className="legend">
+        <li className="legend-zone">{t('ports.legendZone')}</li>
+        <li className="legend-link">{t('ports.legendLink')}</li>
+        <li className="legend-unused">{t('ports.legendUnused')}</li>
+      </ul>
       {switches.map((device) => (
         <Faceplate
           key={device.id}
@@ -61,11 +80,20 @@ function Links({ site, setSite }: { site: Site; setSite: ProjectState['setSite']
   });
   const update = (index: number, link: Link) => setSite({ ...site, links: site.links.with(index, link) });
   const [first, second] = site.devices;
+  const router = gatewayRouter(site);
+  const provider = wanPort(site);
   const firstPort = (id: string) => portsOf(profileOf(deviceOf(site, id)))[0]!.name;
 
   return (
     <>
       <h2>{t('ports.links')}</h2>
+      <p>{t('ports.linksIntro')}</p>
+      {router && provider && (
+        <p className="wan-link">
+          <Icon name="internet" />
+          {t('ports.wan', { device: router.hostname, port: provider })}
+        </p>
+      )}
       <ul className="links">
         {site.links.map((link, index) => (
           <li key={index} aria-label={t('ports.link', { number: index + 1 })}>

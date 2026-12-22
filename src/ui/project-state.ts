@@ -35,6 +35,11 @@ export interface ProjectState {
   editSite: (change: (draft: Site) => void) => void;
 }
 
+export interface StepProps extends ProjectState {
+  /** The step in which a problem of the plan can be fixed. */
+  stepLink: (finding: Finding) => { title: string; open: () => void };
+}
+
 export function useProject(): ProjectState {
   const [project, setProject] = useState(starterProject);
 

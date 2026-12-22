@@ -11,7 +11,7 @@ Diese Anleitung prüft die drei Netze aus Abschnitt 10 von [PLAN.md](PLAN.md). B
 5. Öffne bei jedem Gerät den Tab **CLI**. Beantworte beim Router die Frage nach dem „initial configuration dialog“ mit `no`. Gib `enable` und `configure terminal` ein.
 6. Kopiere in Plan2Config im Schritt **Konfigurationen** die Konfiguration des Geräts und füge sie mit **Paste** ein.
 7. Lies die Ausgabe durch. Jede Zeile mit `%` (zum Beispiel `% Invalid input detected`) ist ein Fehler: Notier Gerät, Befehl und Meldung.
-8. Gib danach die Befehle aus dem Abschnitt **Passwörter und SSH-Schlüssel** ein. Nimm für den Test einfache Passwörter, die du sonst nirgends verwendest.
+8. Gib danach die Befehle aus dem Abschnitt **Zum Schluss: Passwörter, SSH-Schlüssel und Speichern** ein. Nimm für den Test einfache Passwörter, die du sonst nirgends verwendest.
 9. Warte etwa eine Minute, bis alle Verbindungen grün sind.
 
 ## 2. Provider
@@ -153,7 +153,7 @@ Unter **Desktop → Command Prompt**, für jedes SSH-Ziel des Netzes:
 ## 5. Ausgabe prüfen
 
 1. Führ auf jedem Gerät im privilegierten Modus `show running-config` aus, auf Switches zusätzlich `show vlan brief`.
-2. Füge die Ausgaben in Plan2Config im Schritt **Prüfung** unter **Echtes Gerät** ein, für alle Geräte des Netzes.
+2. Füge die Ausgaben in Plan2Config im Schritt **Prüfung** unter **Ein echtes Gerät vergleichen** ein, für alle Geräte des Netzes.
 3. Es darf keine Meldung erscheinen. Falls doch, notier die Nummer (zum Beispiel C09) und heb die Ausgabe auf. Lösch vor dem Weitergeben alle Zeilen mit `secret` oder `password`.
 
 ## 6. Worauf besonders zu achten ist

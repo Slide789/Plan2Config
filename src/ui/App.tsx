@@ -6,7 +6,7 @@ import { CheckField, SelectField } from './fields';
 import { FindingList } from './FindingList';
 import { Icon } from './Icon';
 import { ProjectFileButtons } from './ProjectFileButtons';
-import { useProject, type ProjectState } from './project-state';
+import { useProject, type StepProps } from './project-state';
 import { AccessStep } from './steps/AccessStep';
 import { CheckStep } from './steps/CheckStep';
 import { ConfigsStep } from './steps/ConfigsStep';
@@ -15,6 +15,7 @@ import { InternetStep } from './steps/InternetStep';
 import { PortsStep } from './steps/PortsStep';
 import { ProjectStep } from './steps/ProjectStep';
 import { ZonesStep } from './steps/ZonesStep';
+import { Terms } from './Terms';
 
 // The diagram library is large, so it is only loaded when the diagram is opened.
 const DiagramStep = lazy(() =>
@@ -31,7 +32,13 @@ const STEPS = [
   ['diagram', DiagramStep],
   ['configs', ConfigsStep],
   ['check', CheckStep],
-] as const satisfies [string, ComponentType<ProjectState>][];
+] as const satisfies [string, ComponentType<StepProps>][];
+
+/** The first steps describe the network, the others show the result. */
+const GROUPS = [
+  { title: 'nav.plan', steps: STEPS.slice(0, 6) },
+  { title: 'nav.result', steps: STEPS.slice(6) },
+];
 
 // Every language is listed in its own language.
 const LANGUAGES = [
@@ -46,6 +53,7 @@ function stepOf({ code, variant, params }: Finding): StepId {
   if (variant.startsWith('transit') || params.zone === 'NATIVE' || params.zone === 'PARKING')
     return 'project';
   if (variant === 'wanGateway' || variant === 'noWanPort') return 'internet';
+  if (variant === 'notEnoughPorts') return 'devices';
   if (code === 'P05' || code === 'P07') return 'ports';
   if (code === 'P06') return variant.startsWith('no') || variant === 'multipleRouters' ? 'devices' : 'ports';
   return 'zones';
@@ -69,6 +77,11 @@ export function App() {
     window.scrollTo(0, 0);
     // Screen readers announce the new step.
     heading.current?.focus();
+  };
+
+  const stepLink = (finding: Finding) => {
+    const id = stepOf(finding);
+    return { title: t(`steps.${id}.title`), open: () => goTo(id) };
   };
 
   const index = STEPS.findIndex(([id]) => id === step);
@@ -104,34 +117,42 @@ export function App() {
           </div>
         </header>
         <nav aria-label={t('nav.label')}>
-          <ol>
-            {STEPS.map(([id]) => {
-              const problems = state.planFindings.filter(
-                (finding) => finding.severity === 'error' && stepOf(finding) === id,
-              ).length;
-              return (
-                <li key={id}>
-                  <button
-                    type="button"
-                    aria-current={id === step ? 'step' : undefined}
-                    onClick={() => goTo(id)}
-                  >
-                    <Icon name={id} />
-                    {t(`steps.${id}.title`)}
-                    {problems > 0 && <span className="badge">{t('nav.errors', { number: problems })}</span>}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          <div className="nav-groups">
+            {GROUPS.map(({ title, steps }) => (
+              <div key={title}>
+                <p>{t(title)}</p>
+                <ol>
+                  {steps.map(([id]) => {
+                    const problems = state.planFindings.filter(
+                      (finding) => finding.severity === 'error' && stepOf(finding) === id,
+                    ).length;
+                    return (
+                      <li key={id}>
+                        <button
+                          type="button"
+                          aria-current={id === step ? 'step' : undefined}
+                          onClick={() => goTo(id)}
+                        >
+                          <Icon name={id} />
+                          {t(`steps.${id}.title`)}
+                          {problems > 0 && <span className="badge">{t('nav.errors', { number: problems })}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </div>
         </nav>
         <main>
+          <p className="position">{t('nav.position', { number: index + 1, total: STEPS.length })}</p>
           <h1 ref={heading} tabIndex={-1}>
             {t(`steps.${step}.title`)}
           </h1>
           <p className="intro">{t(`steps.${step}.intro`)}</p>
           <Suspense>
-            <Step key={`${step} ${opened}`} {...state} />
+            <Step key={`${step} ${opened}`} {...state} stepLink={stepLink} />
           </Suspense>
           {ownFindings.length > 0 && (
             <section aria-live="polite">
@@ -139,6 +160,7 @@ export function App() {
               <FindingList findings={ownFindings} />
             </section>
           )}
+          <Terms step={step} />
           <div className="button-row step-buttons">
             {previous && (
               <button type="button" className="quiet" onClick={() => goTo(previous)}>

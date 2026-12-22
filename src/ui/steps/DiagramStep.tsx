@@ -13,9 +13,19 @@ import {
 import '@xyflow/react/dist/style.css';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { deviceOf, gatewayRouter, hostnameSchema, wanPort, type Site } from '../../core/model';
+import {
+  assignedPorts,
+  deviceOf,
+  gatewayRouter,
+  hostnameSchema,
+  linksOf,
+  routingDevice,
+  wanPort,
+  type Device,
+  type Site,
+} from '../../core/model';
 import { connectDevices, removeDevice, setDeviceCount } from '../../core/planner';
-import { profileOf, PROFILES } from '../../core/profiles';
+import { portsOf, profileOf, PROFILES } from '../../core/profiles';
 import { layoutDevices, shortPort } from '../diagram-layout';
 import { SelectField, TextField } from '../fields';
 import { Icon } from '../Icon';
@@ -222,6 +232,14 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
           <Controls showInteractive={false} />
         </ReactFlow>
       </div>
+      <ul className="legend" aria-label={t('diagram.legend')}>
+        <li className="legend-trunk">{t('diagram.legendTrunk')}</li>
+        {site.links.some((link) => link.type === 'routed') && (
+          <li className="legend-routed">{t('diagram.legendRouted')}</li>
+        )}
+        <li className="legend-wan">{t('diagram.legendWan')}</li>
+        <li>{t('diagram.legendPorts')}</li>
+      </ul>
       {problem && (
         <p className="field-error" role="alert">
           {problem}
@@ -290,6 +308,7 @@ function Selection({ site, selected, editSite, onRemoveLink, onRemoveDevice }: S
     return (
       <section aria-label={t('diagram.selectedDevice', { name: device.hostname })}>
         <h2>{t('diagram.selectedDevice', { name: device.hostname })}</h2>
+        <DeviceFacts site={site} device={device} />
         <div className="diagram-add">
           <TextField
             label={t('diagram.hostname')}
@@ -321,5 +340,50 @@ function Selection({ site, selected, editSite, onRemoveLink, onRemoveDevice }: S
       </section>
     );
   }
-  return <p className="field-hint">{t('diagram.selectHint')}</p>;
+  return <p className="note">{t('diagram.selectHint')}</p>;
+}
+
+function DeviceFacts({ site, device }: { site: Site; device: Device }) {
+  const { t } = useTranslation();
+  const assignments = site.portAssignments.filter((assignment) => assignment.device === device.id);
+  const zones = site.zones.filter((zone) => assignments.some((assignment) => assignment.zone === zone.id));
+  const isRouter = device.role === 'gateway';
+  const used = new Set([
+    ...assignments.flatMap(assignedPorts),
+    ...linksOf(site, device.id).map(({ own }) => own.port),
+    ...(isRouter ? [wanPort(site)].filter((port) => port !== undefined) : []),
+  ]).size;
+  const role = isRouter && routingDevice(site)?.id === device.id ? 'gatewayRouting' : device.role;
+  return (
+    <dl className="facts">
+      <div>
+        <dt>{t('diagram.model')}</dt>
+        <dd>{profileOf(device).displayName}</dd>
+      </div>
+      <div>
+        <dt>{t('diagram.role')}</dt>
+        <dd>{t(`devices.roles.${role}`)}</dd>
+      </div>
+      <div>
+        <dt>{t('diagram.portsUsed')}</dt>
+        <dd>{t('addressPlan.usage', { used, total: portsOf(profileOf(device)).length })}</dd>
+      </div>
+      {device.managementIp && (
+        <div>
+          <dt>{t('devices.managementIp')}</dt>
+          <dd className="mono">{device.managementIp}</dd>
+        </div>
+      )}
+      {zones.length > 0 && (
+        <div>
+          <dt>{t('diagram.zones')}</dt>
+          <dd className="path-zones">
+            {zones.map((zone) => (
+              <ZoneTag key={zone.id} site={site} zoneId={zone.id} />
+            ))}
+          </dd>
+        </div>
+      )}
+    </dl>
+  );
 }

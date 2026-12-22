@@ -2,9 +2,12 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { manualSteps, type DeviceConfig } from '../../core/generate';
 import { managementZone } from '../../core/model';
+import { profileOf } from '../../core/profiles';
 import { ConfigText } from '../ConfigText';
 import { downloadText, toFileName } from '../download';
 import { useExplanations } from '../explanations';
+import { HowTo } from '../HowTo';
+import { Icon } from '../Icon';
 import type { ProjectState } from '../project-state';
 
 export function ConfigsStep({ project, site, configs }: ProjectState) {
@@ -27,8 +30,24 @@ export function ConfigsStep({ project, site, configs }: ProjectState) {
     downloadText(`${toFileName(project.project.name)}-configs.txt`, text);
   };
 
+  const remoteAccess = managementZone(site) !== undefined;
+  const manualTopics = [
+    ['enable', 'enable secret'],
+    ['username', 'username admin secret'],
+    ...(remoteAccess ? [['crypto', 'crypto key generate rsa'] as const] : []),
+    ['console', 'line console 0, login local'],
+    ['save', 'copy running-config startup-config'],
+  ] as const;
+
   return (
     <>
+      <HowTo
+        steps={(['open', 'mode', 'paste', 'finish'] as const).map((part) => ({
+          title: t(`configs.howTo.${part}.title`),
+          text: t(`configs.howTo.${part}.text`),
+          ...(part === 'mode' ? { code: 'enable\nconfigure terminal' } : {}),
+        }))}
+      />
       <p className="note note-warning">{t('configs.warning')}</p>
       <div className="tabs" role="group" aria-label={t('configs.devices')}>
         {configs.map(({ device }) => (
@@ -38,6 +57,7 @@ export function ConfigsStep({ project, site, configs }: ProjectState) {
             aria-pressed={device.id === current.device.id}
             onClick={() => setSelected(device.id)}
           >
+            <Icon name={profileOf(device).kind} />
             {device.hostname}
           </button>
         ))}
@@ -59,7 +79,17 @@ export function ConfigsStep({ project, site, configs }: ProjectState) {
       <section>
         <h2>{t('configs.manual')}</h2>
         <p>{t('configs.manualIntro')}</p>
-        <ConfigText text={manualSteps(managementZone(site) !== undefined).join('\n')} />
+        <ConfigText text={manualSteps(remoteAccess).join('\n')} />
+        {explanations && (
+          <dl className="command-list">
+            {manualTopics.map(([topic, command]) => (
+              <div key={topic}>
+                <dt className="mono">{command}</dt>
+                <dd>{t(`configs.manualExplain.${topic}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </section>
     </>
   );
@@ -70,14 +100,18 @@ function ExplainedConfig({ config }: { config: DeviceConfig }) {
   return (
     <ol className="explained">
       {config.blocks.map(({ topic, subject, lines }, index) => {
-        // The same text for every zone would be noise, so repeated topics only keep their heading.
-        const isFirst = config.blocks.findIndex((other) => other.topic === topic) === index;
+        // The same text for every zone would be noise, so repeated topics refer to the first one.
+        const first = config.blocks.find((other) => other.topic === topic)!;
+        const isFirst = config.blocks.indexOf(first) === index;
         return (
           <li key={index}>
             <ConfigText text={lines.join('\n')} />
             <div>
               <h3>{t(`explain.${topic}.title`, { subject })}</h3>
               {isFirst && <p>{t(`explain.${topic}.text`)}</p>}
+              {!isFirst && subject && first.subject && (
+                <p>{t('configs.sameAs', { first: first.subject, subject })}</p>
+              )}
             </div>
           </li>
         );

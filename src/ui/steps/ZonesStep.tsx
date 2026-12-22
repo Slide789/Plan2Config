@@ -11,7 +11,9 @@ import {
   type Zone,
 } from '../../core/model';
 import { addZone, defaultDhcp, resetToSuggestions } from '../../core/planner';
+import { addressUsage } from '../address-usage';
 import { CheckField, NumberField, SelectField, TextField } from '../fields';
+import { Meter } from '../Meter';
 import type { ProjectState } from '../project-state';
 import { zoneColor } from '../ZoneTag';
 
@@ -65,6 +67,8 @@ function ZoneCard({ zone, site, editSite }: { zone: Zone; site: Site; editSite: 
   const isNameTaken = (name: string) =>
     site.zones.some((other) => other.id !== zone.id && other.name.toUpperCase() === name) ? 'nameTaken' : undefined;
 
+  const usage = addressUsage(site, zone);
+
   return (
     <li className={`zone ${zoneColor(site, zone.id)}`} aria-label={zone.name}>
       <div className="zone-main">
@@ -101,10 +105,33 @@ function ZoneCard({ zone, site, editSite }: { zone: Zone; site: Site; editSite: 
           onCommit={(ports) => edit((draft) => (draft.wiredPorts = ports))}
         />
       </div>
+      <dl className="facts">
+        <div>
+          <dt>{t('zones.vlanShort')}</dt>
+          <dd className="mono">{zone.vlan}</dd>
+        </div>
+        <div>
+          <dt>{t('zones.subnet')}</dt>
+          <dd className="mono">{zone.subnet}</dd>
+        </div>
+        <div>
+          <dt>{t('zones.gateway')}</dt>
+          <dd className="mono">{zone.gateway}</dd>
+        </div>
+        <div>
+          <dt>{t('zones.dhcpShort')}</dt>
+          <dd>{t(zone.dhcp.enabled ? 'zones.dhcpOn' : 'zones.dhcpOff')}</dd>
+        </div>
+        <div>
+          <dt>{t('zones.usage')}</dt>
+          <dd>
+            {t('addressPlan.usage', usage)}
+            <Meter {...usage} />
+          </dd>
+        </div>
+      </dl>
       <details className="more">
-        <summary>
-          {t('zones.addresses', { vlan: zone.vlan, subnet: zone.subnet, gateway: zone.gateway })}
-        </summary>
+        <summary>{t('zones.addresses')}</summary>
         <div className="form-grid">
           <NumberField
             label={t('zones.vlan')}

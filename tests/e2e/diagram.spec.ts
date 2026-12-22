@@ -31,7 +31,7 @@ test('the whole network is visible with a margin', async ({ page }) => {
 
 test('links can be removed and drawn again', async ({ page }) => {
   await page.locator('.react-flow__edge[data-id="link-0"] .react-flow__edge-textbg').click();
-  await page.getByRole('button', { name: 'Remove link' }).click();
+  await page.getByRole('button', { name: 'Remove cable' }).click();
   await expect(page.locator('.react-flow__edge')).toHaveCount(1);
   await expect(page.getByText('SW-HQ-01 has no connection to the router.')).toBeVisible();
 

@@ -4,6 +4,7 @@ import de from '../../src/i18n/de.json';
 import { TOPICS } from '../../src/core/generate';
 import { FINDING_VARIANTS } from '../../src/core/verify';
 import en from '../../src/i18n/en.json';
+import { TERMS } from '../../src/ui/Terms';
 
 function flatten(node: object, prefix = ''): [string, unknown][] {
   return Object.entries(node).flatMap(([key, value]) =>
@@ -55,6 +56,13 @@ test('every finding has a title, an explanation, a message and a fix', () => {
   ]);
   const existing = keys({ checks: en.checks });
   expect(existing).toEqual(needed.sort());
+});
+
+test('the terms of every step are explained', () => {
+  const needed = Object.entries(TERMS).flatMap(([step, terms]) =>
+    terms.flatMap((term) => [`terms.${step}.${term}.name`, `terms.${step}.${term}.text`]),
+  );
+  expect(keys({ terms: en.terms })).toEqual(needed.sort());
 });
 
 test('both languages use the same placeholders', () => {

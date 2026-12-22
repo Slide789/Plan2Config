@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { hostnameSchema, ipSchema, type Device } from '../../core/model';
-import { setDeviceCount } from '../../core/planner';
+import { hostnameSchema, ipSchema, routingDevice, type Device } from '../../core/model';
+import { freeAccessPorts, setDeviceCount } from '../../core/planner';
 import { profileOf, PROFILES } from '../../core/profiles';
 import { Choice, TextField } from '../fields';
+import { Icon } from '../Icon';
+import { Meter } from '../Meter';
 import type { ProjectState } from '../project-state';
 
 const MAX_PER_MODEL = 8;
@@ -12,6 +14,9 @@ const switches = PROFILES.filter((profile) => profile.kind === 'switch');
 export function DevicesStep({ site, setSite, editSite }: ProjectState) {
   const { t } = useTranslation();
   const router = site.devices.find((device) => device.role === 'gateway');
+
+  const planned = site.zones.reduce((sum, zone) => sum + zone.wiredPorts, 0);
+  const available = freeAccessPorts(site).reduce((sum, { ports }) => sum + ports.length, 0);
 
   const replaceRouter = (profile: string) => {
     if (!router) return setSite(setDeviceCount(site, profile, 1));
@@ -68,10 +73,20 @@ export function DevicesStep({ site, setSite, editSite }: ProjectState) {
           );
         })}
       </fieldset>
+      <p className="capacity">
+        <strong>{t('devices.capacity')}</strong> {t('devices.capacityText', { planned, available })}
+        <Meter used={planned} total={available} />
+      </p>
       <h2>{t('devices.names')}</h2>
       <ul className="device-list">
         {site.devices.map((device) => (
-          <DeviceRow key={device.id} device={device} devices={site.devices} editSite={editSite} />
+          <DeviceRow
+            key={device.id}
+            device={device}
+            devices={site.devices}
+            routes={routingDevice(site)?.id === device.id}
+            editSite={editSite}
+          />
         ))}
       </ul>
     </>
@@ -81,10 +96,13 @@ export function DevicesStep({ site, setSite, editSite }: ProjectState) {
 function DeviceRow({
   device,
   devices,
+  routes,
   editSite,
 }: {
   device: Device;
   devices: Device[];
+  /** True if this device routes between the zones. */
+  routes: boolean;
   editSite: ProjectState['editSite'];
 }) {
   const { t } = useTranslation();
@@ -95,10 +113,14 @@ function DeviceRow({
       ? 'nameTaken'
       : undefined;
   return (
-    <li>
+    <li aria-label={device.hostname}>
+      <p className="device-title">
+        <Icon name={profileOf(device).kind} />
+        <strong>{profileOf(device).displayName}</strong>
+        <span>{t(`devices.roles.${device.role === 'gateway' && routes ? 'gatewayRouting' : device.role}`)}</span>
+      </p>
       <TextField
-        label={profileOf(device).displayName}
-        hint={t(`devices.roles.${device.role}`)}
+        label={t('devices.nameOf')}
         value={device.hostname}
         schema={hostnameSchema}
         validate={isTaken}
