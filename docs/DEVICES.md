@@ -16,9 +16,9 @@ Read by the project owner on 2026-12-22 with `show version` and `show ip interfa
 - All six devices also list a `Vlan1` interface that is administratively down.
 - Router ports are administratively down by default, so the generated configuration needs `no shutdown`. Switch ports are enabled by default.
 - The 3650 needed power connected by hand before it could be used.
+- The ISR 4321 has two free NIM slots (seen in the Physical tab).
 
 ## Not checked yet
 
-- NIM slots of the ISR 4321
-- Packet Tracer version for `verifiedIn`
+- Exact Packet Tracer version. `verifiedIn` stays `null` in the profiles until it is known.
 - Whether the devices accept the commands Plan2Config will generate. This is part of the acceptance test in work package 8.
