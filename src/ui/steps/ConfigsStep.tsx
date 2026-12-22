@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { manualSteps, type DeviceConfig } from '../../core/generate';
 import { managementZone } from '../../core/model';
+import { ConfigText } from '../ConfigText';
 import { downloadText, toFileName } from '../download';
 import { useExplanations } from '../explanations';
 import type { ProjectState } from '../project-state';
@@ -53,12 +54,12 @@ export function ConfigsStep({ project, site, configs }: ProjectState) {
             {t('configs.downloadAll')}
           </button>
         </div>
-        {explanations ? <ExplainedConfig config={current} /> : <pre tabIndex={0}>{current.text}</pre>}
+        {explanations ? <ExplainedConfig config={current} /> : <ConfigText text={current.text} />}
       </section>
       <section>
         <h2>{t('configs.manual')}</h2>
         <p>{t('configs.manualIntro')}</p>
-        <pre tabIndex={0}>{manualSteps(managementZone(site) !== undefined).join('\n')}</pre>
+        <ConfigText text={manualSteps(managementZone(site) !== undefined).join('\n')} />
       </section>
     </>
   );
@@ -73,7 +74,7 @@ function ExplainedConfig({ config }: { config: DeviceConfig }) {
         const isFirst = config.blocks.findIndex((other) => other.topic === topic) === index;
         return (
           <li key={index}>
-            <pre tabIndex={0}>{lines.join('\n')}</pre>
+            <ConfigText text={lines.join('\n')} />
             <div>
               <h3>{t(`explain.${topic}.title`, { subject })}</h3>
               {isFirst && <p>{t(`explain.${topic}.text`)}</p>}

@@ -4,6 +4,7 @@ import type { Finding } from '../core/verify';
 import { ExplanationsContext } from './explanations';
 import { CheckField, SelectField } from './fields';
 import { FindingList } from './FindingList';
+import { Icon } from './Icon';
 import { ProjectFileButtons } from './ProjectFileButtons';
 import { useProject, type ProjectState } from './project-state';
 import { AccessStep } from './steps/AccessStep';
@@ -115,6 +116,7 @@ export function App() {
                     aria-current={id === step ? 'step' : undefined}
                     onClick={() => goTo(id)}
                   >
+                    <Icon name={id} />
                     {t(`steps.${id}.title`)}
                     {problems > 0 && <span className="badge">{t('nav.errors', { number: problems })}</span>}
                   </button>

@@ -18,6 +18,7 @@ import { connectDevices, removeDevice, setDeviceCount } from '../../core/planner
 import { profileOf, PROFILES } from '../../core/profiles';
 import { layoutDevices, shortPort } from '../diagram-layout';
 import { SelectField, TextField } from '../fields';
+import { Icon } from '../Icon';
 import type { ProjectState } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
 
@@ -37,6 +38,7 @@ function DeviceBox({ data: { site, deviceId } }: NodeProps<DeviceNode>) {
   return (
     <div className={`diagram-device diagram-${device.role}`}>
       <Handle type="target" position={Position.Top} />
+      <Icon name={profileOf(device).kind} />
       <strong>{device.hostname}</strong>
       <span>{profileOf(device).displayName}</span>
       {zones.length > 0 && (
@@ -105,6 +107,8 @@ function buildEdges(site: Site, selected: string | undefined): Edge[] {
       source: upper.device,
       target: lower.device,
       label: `${shortPort(upper.port)} – ${shortPort(lower.port)}`,
+      labelBgPadding: [8, 4],
+      labelBgBorderRadius: 8,
       className: `link-${link.type}`,
       ariaLabel: names.join(' – '),
       selected: selected === id,
