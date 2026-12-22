@@ -9,44 +9,47 @@
     "label": "Steps",
     "next": "Next: {{step}}",
     "back": "Back: {{step}}",
-    "errors": "{{number}} to fix"
+    "errors": "{{number}} to fix",
+    "plan": "Plan",
+    "result": "Result",
+    "position": "Step {{number}} of {{total}}"
   },
   "steps": {
     "project": {
       "title": "Project",
-      "intro": "Name the project and choose the private address range for all your networks. The suggested values work for most small offices."
+      "intro": "Decide what your network is called and which addresses it uses. A small example network is already filled in, and you can change every value."
     },
     "zones": {
       "title": "Zones",
-      "intro": "A zone is a group of devices that belong together, for example an office or a guest Wi-Fi. Each zone gets its own VLAN and subnet."
+      "intro": "Divide your network into zones, for example office, guests and servers. Each zone is a separate network of its own."
     },
     "internet": {
       "title": "Internet",
-      "intro": "Choose how the router gets its address from the provider, and which zones may use the internet."
+      "intro": "Decide how your router is connected to the internet and which zones may go online."
     },
     "devices": {
       "title": "Devices",
-      "intro": "Choose one router and at least one switch. If you add a layer 3 switch, it routes between the zones and the router only handles the internet."
+      "intro": "Choose one router and at least one switch. The router connects your network to the internet, and your devices plug into the switches."
     },
     "access": {
       "title": "Access",
-      "intro": "All zones are separated at first. Tick a box if devices in one zone may open connections to another zone."
+      "intro": "Decide which zone may reach which. Without a tick, access is blocked."
     },
     "ports": {
       "title": "Ports and links",
-      "intro": "This is where the cables go. Pick a zone and click ports to change the suggestion."
+      "intro": "This is the front of your switches. The colour shows which zone a port belongs to. The ports are already assigned, so you only need to change something if you want it differently."
     },
     "configs": {
       "title": "Configurations",
-      "intro": "One configuration per device, for a device without earlier settings. Connect to the console, type \"enable\" and \"configure terminal\", then paste the text."
+      "intro": "Every device now has a finished configuration. This is how you put it on a device that has no settings yet:"
     },
     "check": {
       "title": "Check",
-      "intro": "The plan and the generated configurations are checked automatically. You can also paste the output of a real device and compare it with the plan."
+      "intro": "The tool has checked your plan and the configurations for typical mistakes. Further down you can also compare a real device with your plan."
     },
     "diagram": {
       "title": "Network diagram",
-      "intro": "This is your network. Drag devices to arrange them, and drag from one device to another to add a link."
+      "intro": "This is how your network fits together, from the internet at the top down to the switches. Click a device or a link to see its details."
     }
   },
   "errors": {
@@ -67,21 +70,21 @@
   "project": {
     "name": "Project name",
     "domain": "Domain name",
-    "domainHint": "Internal name, needed for the SSH key.",
+    "domainHint": "An internal name for your network. The devices need it for the SSH key.",
     "supernet": "Private address range",
-    "supernetHint": "All zones get their subnets from this range.",
-    "mode": "How to divide the range",
-    "readable": "Easy to read",
-    "readableHint": "256 addresses per zone. The VLAN ID is part of the address: VLAN 10 becomes 10.10.10.0/24.",
-    "compact": "Compact",
-    "compactHint": "Each subnet is only as large as needed (VLSM). Saves addresses but is harder to read.",
-    "infrastructure": "VLANs and networks for the infrastructure",
+    "supernetHint": "Every zone gets its own part of this range. The suggestion works for most offices.",
+    "mode": "How large should the subnets be?",
+    "readable": "All the same size (recommended)",
+    "readableHint": "Every zone gets 256 addresses, and the VLAN number is part of the address: VLAN 10 is 10.10.10.0/24.",
+    "compact": "As small as possible",
+    "compactHint": "Every zone only gets as many addresses as it needs (VLSM). This saves space but is harder to read.",
+    "infrastructure": "Advanced: technical VLANs",
     "native": "Native VLAN",
-    "nativeHint": "Unused VLAN for untagged frames on trunks.",
+    "nativeHint": "Used on links between devices for data without a VLAN number. It is left empty on purpose.",
     "parking": "Parking VLAN",
-    "parkingHint": "Unused ports are switched off and put here.",
+    "parkingHint": "All unused ports go here. They are switched off so that nobody can simply plug in.",
     "transit": "Transit network",
-    "transitHint": "Connects the router and the layer 3 switch."
+    "transitHint": "Small network just for the link between the router and the layer 3 switch."
   },
   "roles": {
     "user": "Users",
@@ -91,11 +94,11 @@
   },
   "zones": {
     "name": "Name",
-    "role": "Used for",
+    "role": "Purpose",
     "hosts": "Devices",
     "reserve": "Reserve in %",
     "wiredPorts": "Cable connections",
-    "addresses": "VLAN {{vlan}}, subnet {{subnet}}, gateway {{gateway}}",
+    "addresses": "Set the addresses yourself",
     "vlan": "VLAN ID",
     "subnet": "Subnet",
     "gateway": "Gateway",
@@ -105,66 +108,93 @@
     "dns": "DNS server",
     "add": "Add zone",
     "remove": "Remove {{zone}}",
-    "reset": "Use suggested addresses"
+    "reset": "Reset addresses to the suggestion",
+    "vlanShort": "VLAN",
+    "dhcpShort": "Addresses given out",
+    "dhcpOn": "automatically (DHCP)",
+    "dhcpOff": "by hand",
+    "usage": "Planned addresses"
   },
   "internet": {
-    "type": "Address from the provider",
+    "type": "How does the router get its internet address?",
     "dhcp": "Automatic (DHCP)",
-    "dhcpHint": "The provider assigns the address. Choose this if you are not sure.",
+    "dhcpHint": "The internet provider assigns the address. Choose this if you are not sure.",
     "static": "Fixed address",
-    "staticHint": "The provider gave you an address and a gateway.",
+    "staticHint": "Your internet provider gave you an address and a gateway.",
     "address": "Address of the router",
-    "addressHint": "With prefix, for example /30.",
+    "addressHint": "See the documents from your provider. With prefix, for example /30.",
     "gateway": "Gateway of the provider",
-    "gatewayHint": "The next router on the provider side.",
+    "gatewayHint": "The device on the provider side to which your router sends everything.",
     "port": "Router port to the provider",
-    "zones": "Zones with internet access"
+    "zones": "Which zones may use the internet?",
+    "portHint": "The cable from the provider goes into this port.",
+    "zonesHint": "The management zone is best left without internet. It is only for managing the devices.",
+    "figure": "The way to the internet",
+    "provider": "Internet provider",
+    "noZones": "no zone"
   },
   "devices": {
-    "router": "Router",
-    "switches": "Switches",
-    "names": "Names and addresses",
+    "router": "Router: connects your network to the internet",
+    "switches": "Switches: this is where devices are plugged in",
+    "names": "Your devices",
     "more": "Add one {{model}}",
     "less": "Remove one {{model}}",
     "count": "Number of {{model}}",
-    "managementIp": "Management address",
-    "managementIpHint": "For SSH access to this switch.",
+    "managementIp": "Address for management",
+    "managementIpHint": "You reach the switch over SSH at this address.",
     "models": {
-      "isr-1941": "2 gigabit ports, one for the provider and one for the network.",
-      "isr-2911": "3 gigabit ports, one stays free as a spare.",
-      "isr-4321": "2 gigabit ports, newer model with IOS XE.",
-      "c2960-24tt": "Layer 2, 24 ports with 100 Mbit/s and 2 gigabit ports.",
-      "c3560-24ps": "Layer 3, 24 ports with 100 Mbit/s and 2 gigabit ports.",
-      "c3650-24ps": "Layer 3, 24 gigabit ports and 4 slots for fibre modules. Needs a power supply in Packet Tracer."
+      "isr-1941": "2 gigabit ports: one for the internet, one for your network.",
+      "isr-2911": "3 gigabit ports: like the 1941, plus one spare.",
+      "isr-4321": "2 gigabit ports: newer model with IOS XE.",
+      "c2960-24tt": "Layer 2: 24 ports with 100 Mbit/s, plus 2 gigabit ports. Enough for most networks.",
+      "c3560-24ps": "Layer 3: 24 ports with 100 Mbit/s, plus 2 gigabit ports. Can route between the zones.",
+      "c3650-24ps": "Layer 3: 24 gigabit ports, plus 4 slots for fibre modules. Can route between the zones. Needs a power supply in Packet Tracer."
     },
     "roles": {
-      "gateway": "Router to the internet",
+      "gateway": "Connects your network to the internet",
       "core": "Routes between the zones",
-      "access": "Connects the devices"
-    }
+      "access": "Connects the devices",
+      "gatewayRouting": "Connects your network to the internet and the zones with each other"
+    },
+    "capacity": "Are there enough ports?",
+    "capacityText": "{{planned}} cable connections planned, {{available}} ports available",
+    "nameOf": "Name"
   },
   "access": {
-    "caption": "Rows are the zones that open a connection, columns are the zones they reach.",
-    "from": "From",
+    "caption": "Read the table from left to top: a tick means that the zone on the left may reach the zone at the top.",
+    "from": "May reach",
     "cell": "{{from}} may reach {{to}}",
-    "oneWay": "{{from}} may reach {{to}}, but not the other way round.",
-    "oneWayNote": "One-way access only lets replies to TCP connections and pings back in. Replies to UDP are blocked, because access lists do not remember connections. Services such as DNS or SNMP need access in both directions."
+    "oneWayNote": "Replies to pings and to normal TCP connections such as websites or SSH come back. Replies over UDP are blocked, because the router does not remember connections. Services such as DNS or SNMP therefore need ticks in both directions.",
+    "summary": "What your choice means",
+    "reaches": "reaches",
+    "nothing": "no other zone",
+    "internet": "Internet",
+    "both": "in both directions",
+    "only": "only in this direction",
+    "oneWayTitle": "Good to know about \"only in this direction\""
   },
   "ports": {
-    "brush": "Zone for the ports you click",
+    "brush": "To change ports, pick a zone and then click the ports below",
     "unused": "Unused",
     "linkTo": "Link to {{device}}",
-    "links": "Links between devices",
+    "links": "Cables between router and switches",
     "link": "Link {{number}}",
-    "endA": "From",
-    "endB": "To",
+    "endA": "From device",
+    "endB": "To device",
     "port": "Port",
-    "trunk": "Trunk, carries all VLANs",
-    "routed": "Routed, transit network",
-    "addLink": "Add link",
-    "removeLink": "Remove link",
-    "resetPorts": "Use suggested ports",
-    "resetLinks": "Use suggested links"
+    "trunk": "Trunk: this cable carries all zones at the same time.",
+    "routed": "Routed: this cable is a small network of its own (transit network).",
+    "addLink": "Add cable",
+    "removeLink": "Remove cable",
+    "resetPorts": "Reset ports to the suggestion",
+    "resetLinks": "Reset cables to the suggestion",
+    "assigned": "{{assigned}} of {{planned}}",
+    "assignedLabel": "{{assigned}} of {{planned}} ports assigned",
+    "legendZone": "Coloured: belongs to a zone",
+    "legendLink": "Black: cable to another router or switch",
+    "legendUnused": "Grey: unused and switched off",
+    "linksIntro": "Plug the cables into exactly these ports, because the configurations are made for them.",
+    "wan": "From the internet provider to {{device}}, port {{port}}. You can change this port in the step \"Internet\"."
   },
   "configs": {
     "blocked": "The plan still has errors. Fix the steps marked in the list, then the configurations appear here.",
@@ -172,10 +202,36 @@
     "devices": "Device",
     "copy": "Copy configuration",
     "copied": "Copied",
-    "manual": "Passwords and SSH key",
-    "manualIntro": "Type these commands on each device after you have pasted the configuration. Replace the parts in angle brackets with your own passwords. They are never part of a configuration or a project file, and SSH does not work without this step.",
+    "manual": "Last step: passwords, SSH key and saving",
+    "manualIntro": "Type these commands on every device by hand. Replace the parts in angle brackets with your own passwords. The tool never stores passwords, so they are not part of the configuration.",
     "download": "Download configuration",
-    "downloadAll": "Download all"
+    "downloadAll": "Download all",
+    "howTo": {
+      "open": {
+        "title": "Open the device",
+        "text": "Packet Tracer: click the device and open the tab \"CLI\". Real device: connect with the console cable. If it asks about the \"initial configuration dialog\", answer \"no\"."
+      },
+      "mode": {
+        "title": "Switch to configuration",
+        "text": "Type these two commands one after the other:"
+      },
+      "paste": {
+        "title": "Paste the configuration",
+        "text": "Choose the device below, copy the text and paste it. Lines with a % sign in the output can point to errors."
+      },
+      "finish": {
+        "title": "Set passwords and save",
+        "text": "Finally, type the commands at the bottom of this page. Without them SSH does not work, and everything is lost after a restart."
+      }
+    },
+    "sameAs": "Same principle as for {{first}} above, here with the values for {{subject}}.",
+    "manualExplain": {
+      "enable": "Password for the mode in which the device can be configured.",
+      "username": "Creates the user \"admin\" that you log in with.",
+      "crypto": "Creates the key for SSH. The 2048 answers the question about its length.",
+      "console": "From now on, a login is also needed on the console cable.",
+      "save": "Saves everything permanently. Confirm the question about the file name with Enter."
+    }
   },
   "severity": {
     "error": "Error",
@@ -185,11 +241,11 @@
   "report": {
     "why": "Why this matters",
     "here": "What to look at in this step",
-    "plan": "Plan",
+    "plan": "Your plan",
     "configs": "Generated configurations",
     "passed": "All checks passed.",
-    "device": "Real device",
-    "deviceIntro": "Paste the output of one or more devices. It stays in memory until you leave this step and is never saved or sent.",
+    "device": "Compare a real device",
+    "deviceIntro": "Is the configuration already on a device? Then you can check whether everything is set as planned. The text only stays in this browser window until you leave the step. It is never saved or sent.",
     "pasteRunning": "Output of \"show running-config\" on {{device}}",
     "pasteVlans": "Output of \"show vlan brief\" on {{device}}",
     "deviceResult": "Result for the pasted devices",
@@ -200,6 +256,26 @@
       "version": "\"show ip ssh\" reports version 2.0.",
       "users": "A user and an enable secret exist, both with strong passwords.",
       "saved": "The configuration is saved with \"copy running-config startup-config\"."
+    },
+    "checked": "These points were checked. Click one to see why it matters.",
+    "checkedShort": "These points were checked:",
+    "found": "not passed",
+    "ok": "all right",
+    "fix": "Solution:",
+    "goTo": "Go to the step \"{{step}}\"",
+    "howTo": {
+      "show": {
+        "title": "Show the settings",
+        "text": "On the device, type \"enable\" and then this command. Press the space bar until everything is shown."
+      },
+      "copy": {
+        "title": "Copy the output",
+        "text": "Select the whole output, from \"Building configuration\" to \"end\"."
+      },
+      "paste": {
+        "title": "Paste it here",
+        "text": "Choose the device below and paste the text. The result appears at once."
+      }
     }
   },
   "checks": {
@@ -576,9 +652,9 @@
     "addButton": "Add",
     "arrange": "Arrange automatically",
     "noPort": "{{a}} and {{b}} cannot be connected because one of them has no free port.",
-    "selectHint": "Select a device or a link to change it.",
-    "selectedDevice": "Selected device: {{name}}",
-    "selectedLink": "Selected link: {{a}} to {{b}}",
+    "selectHint": "Click a device or a link to see its details and change it. Drag a device to move it. For a new link, drag from the blue dot of one device to the blue dot of another.",
+    "selectedDevice": "Device {{name}}",
+    "selectedLink": "Link {{a}} to {{b}}",
     "hostname": "Name",
     "removeDevice": "Remove {{name}}",
     "linkPorts": "{{portA}} to {{portB}}. Other ports can be chosen in the step \"Ports and links\".",
@@ -591,16 +667,25 @@
       "fit": "Show everything",
       "controls": "Zoom",
       "handle": "Start or end of a link"
-    }
+    },
+    "legend": "Legend",
+    "legendTrunk": "Trunk: carries all zones",
+    "legendRouted": "Routed: transit network",
+    "legendWan": "Line to the internet provider",
+    "legendPorts": "Gi0/1 is short for GigabitEthernet0/1, Fa0/1 for FastEthernet0/1",
+    "model": "Model",
+    "role": "Task",
+    "portsUsed": "Ports in use",
+    "zones": "Connected zones"
   },
   "explain": {
     "basics": {
       "title": "Basics",
-      "text": "Sets the name of the device. \"service password-encryption\" hides simple passwords in the configuration, \"no ip domain-lookup\" stops the device from treating typing errors as names to look up. The domain name is needed to create the SSH key."
+      "text": "The first command gives the device its name. \"service password-encryption\" makes simple passwords in the configuration unreadable. \"no ip domain-lookup\" avoids delays after typing errors. The domain name is needed for the SSH key."
     },
     "vlans": {
       "title": "Create VLANs",
-      "text": "A VLAN splits one switch into several separate networks. Every VLAN has to exist on every switch that forwards it. PARKING collects unused ports, NATIVE is only used for untagged frames on trunks."
+      "text": "A VLAN splits one switch into several separate networks. A switch only forwards a VLAN that has been created on it. PARKING holds the unused ports. NATIVE is for data without a VLAN number and stays empty."
     },
     "ipRouting": {
       "title": "Switch on routing",
@@ -612,27 +697,27 @@
     },
     "routerTrunk": {
       "title": "Physical port to the switch",
-      "text": "All VLANs share this one cable (router on a stick). The port itself has no address, the subinterfaces below have one each."
+      "text": "All VLANs use this one cable. The port itself has no address. Instead, every VLAN gets a virtual port of its own below (subinterface). This design is called \"router on a stick\"."
     },
     "subinterface": {
       "title": "Gateway for {{subject}}",
-      "text": "A virtual part of the port that belongs to one VLAN. \"encapsulation dot1Q\" names the VLAN, the address is the gateway for its devices. \"ip access-group ... in\" filters packets as they arrive. \"ip nat inside\" is only set for zones with internet access."
+      "text": "A virtual port just for this VLAN. \"encapsulation dot1Q\" gives the VLAN number. The address is the gateway through which the devices reach other networks. \"ip access-group ... in\" checks arriving packets against the access rules. \"ip nat inside\" is only set for zones with internet access."
     },
     "nativeSubinterface": {
       "title": "Native VLAN on the router",
-      "text": "Tells the router which VLAN is untagged on this trunk. It must match the switch. The VLAN is unused and has no address, so untagged frames lead nowhere."
+      "text": "Tells the router which VLAN is sent without a number on this cable. Router and switch need the same setting here. The VLAN has no address, so data without a number leads nowhere."
     },
     "transit": {
       "title": "Transit network",
-      "text": "A small network with only two addresses between the router and the layer 3 switch. Packets to the internet pass through it. On the switch, \"no switchport\" turns the port into a routed port."
+      "text": "A small network in which only the router and the layer 3 switch have an address. Everything going to the internet passes through it. On the switch, \"no switchport\" turns the port into one with its own address."
     },
     "svi": {
       "title": "Gateway for {{subject}}",
-      "text": "A virtual interface of the switch in this VLAN (SVI). Its address is the gateway for the devices. \"ip access-group ... in\" filters packets as they arrive."
+      "text": "A virtual port of the switch in this VLAN (SVI). Its address is the gateway through which the devices reach other networks. \"ip access-group ... in\" checks arriving packets against the access rules."
     },
     "trunk": {
       "title": "Trunk to another device",
-      "text": "A trunk carries several VLANs over one cable and marks every frame with its VLAN ID. Only the listed VLANs are allowed. \"switchport nonegotiate\" switches off automatic negotiation (DTP), so the trunk is fixed."
+      "text": "A trunk carries several VLANs over one cable. Every packet gets the number of its VLAN attached. Only the listed VLANs are allowed. \"switchport nonegotiate\" switches off automatic negotiation, so the trunk is fixed."
     },
     "accessPorts": {
       "title": "Ports for {{subject}}",
@@ -656,7 +741,7 @@
     },
     "acl": {
       "title": "What {{subject}} may reach",
-      "text": "The device checks the lines from top to bottom, the first match decides. The order is: DHCP, ping to the own gateway, permitted zones, replies for one-way access, block all other internal networks, then the internet if permitted. Whatever matches no line is blocked. \"established\" only recognises replies to TCP connections."
+      "text": "The device reads the rules from top to bottom, and the first match decides. Permitted in this order are DHCP, ping to the own gateway, the zones you allowed, and replies for access in only one direction. Then all other internal networks are blocked, and finally the internet is permitted if wanted. Whatever matches no rule is blocked. \"established\" stands for replies to TCP connections."
     },
     "nat": {
       "title": "Address translation (NAT)",
@@ -683,5 +768,126 @@
     "invalid": "This project file contains values that do not fit:",
     "close": "Close message",
     "done": "Project \"{{name}}\" opened."
-  }
+  },
+  "start": {
+    "plan": {
+      "title": "Plan",
+      "text": "Describe your network in six steps. The tool suggests suitable values."
+    },
+    "generate": {
+      "title": "Get the configurations",
+      "text": "You get the right commands for every router and switch, with explanations."
+    },
+    "check": {
+      "title": "Check",
+      "text": "The tool looks for mistakes and can compare real devices with the plan."
+    }
+  },
+  "addressPlan": {
+    "title": "How the addresses are divided",
+    "zone": "Zone",
+    "subnet": "Subnet",
+    "range": "First to last address",
+    "used": "Planned",
+    "usage": "{{used}} of {{total}}"
+  },
+  "terms": {
+    "project": {
+      "range": {
+        "name": "Private address range",
+        "text": "Addresses that are only valid inside your own network. Every device gets one of them."
+      },
+      "subnet": {
+        "name": "Subnet",
+        "text": "A part of the address range. The number after the slash gives its size: /24 is 256 addresses."
+      },
+      "vlan": {
+        "name": "VLAN",
+        "text": "Separates devices into networks of their own, even if they share a switch. Every VLAN has a number."
+      }
+    },
+    "zones": {
+      "devices": {
+        "name": "Devices and reserve",
+        "text": "Count all devices, including those on Wi-Fi. The reserve leaves room for new ones. Together they decide how many addresses are needed."
+      },
+      "cables": {
+        "name": "Cable connections",
+        "text": "The number of switch ports the zone needs. A Wi-Fi with 60 devices only needs one port per access point."
+      },
+      "management": {
+        "name": "Management",
+        "text": "The zone for you as the administrator. Only from here can you reach router and switches over SSH."
+      },
+      "gateway": {
+        "name": "Gateway",
+        "text": "The exit of a zone. A device sends everything meant for another network to this address."
+      },
+      "dhcp": {
+        "name": "DHCP",
+        "text": "Gives addresses to the devices automatically, so you do not have to set them one by one."
+      }
+    },
+    "internet": {
+      "nat": {
+        "name": "NAT",
+        "text": "Your private addresses are not valid on the internet. The router replaces them with its own internet address."
+      },
+      "wan": {
+        "name": "WAN port",
+        "text": "The port on the router that leads out to the internet provider."
+      }
+    },
+    "devices": {
+      "layer2": {
+        "name": "Layer 2 switch",
+        "text": "Connects devices in the same zone. It needs another device for the way to other zones."
+      },
+      "layer3": {
+        "name": "Layer 3 switch",
+        "text": "Can also route between zones. The router then only takes care of the internet."
+      },
+      "routing": {
+        "name": "Routing",
+        "text": "Forwarding data from one network to another, for example from the office to the servers."
+      }
+    },
+    "access": {
+      "acl": {
+        "name": "ACL (access list)",
+        "text": "A list of rules about what is let through and what is blocked. The tool creates it from your table."
+      },
+      "direction": {
+        "name": "Direction",
+        "text": "What counts is who starts the connection. For example, management may reach the office, but the office may not reach management."
+      }
+    },
+    "ports": {
+      "access": {
+        "name": "Access port",
+        "text": "A port for a normal device such as a PC or a printer. It belongs to exactly one zone."
+      },
+      "trunk": {
+        "name": "Trunk",
+        "text": "A link between router and switch or two switches. All zones use this one cable but stay separate."
+      }
+    },
+    "configs": {
+      "console": {
+        "name": "Console",
+        "text": "Direct access to the device, where you type commands as text."
+      },
+      "ssh": {
+        "name": "SSH",
+        "text": "Encrypted access over the network. Later you can use it to manage the device from your desk."
+      }
+    },
+    "check": {
+      "running": {
+        "name": "running-config",
+        "text": "The settings the device is working with right now."
+      }
+    }
+  },
+  "termsTitle": "In short"
 }

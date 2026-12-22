@@ -33,7 +33,7 @@ test('changes appear in the configuration', async ({ page }) => {
 
   await openStep(page, 'Access');
   await page.getByRole('checkbox', { name: 'BUERO-2 may reach OFFICE' }).check();
-  await expect(page.getByText('BUERO-2 may reach OFFICE, but not the other way round.')).toBeVisible();
+  await expect(page.getByRole('listitem').filter({ hasText: 'BUERO-2reachesOFFICEonly in this direction' })).toBeVisible();
 
   await openStep(page, 'Configurations');
   await expect(page.getByRole('region', { name: 'RT-HQ-01' })).toContainText('ip address 198.51.100.6 255.255.255.248');
@@ -53,21 +53,23 @@ test('invalid input and errors in the plan are explained', async ({ page }) => {
   const office = page.getByRole('listitem', { name: 'OFFICE' });
   await office.getByLabel('Cable connections').fill('40');
   await office.getByLabel('Cable connections').press('Enter');
-  await expect(page.getByRole('button', { name: 'Ports and links 1 to fix' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Devices 1 to fix' })).toBeVisible();
 
   await openStep(page, 'Configurations');
   await expect(page.getByText('The plan still has errors.')).toBeVisible();
-  await openStep(page, 'Ports and links');
+  await openStep(page, 'Check');
+  await page.getByRole('button', { name: 'Go to the step "Devices"' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Devices' })).toBeFocused();
   await expect(page.getByText('44 cable connections are planned')).toBeVisible();
 });
 
 test('ports can be assigned by clicking', async ({ page }) => {
   await page.goto('./');
   await openStep(page, 'Ports and links');
-  await page.getByRole('button', { name: 'GUEST', exact: true }).click();
+  await page.getByRole('button', { name: 'GUEST 2 of 2' }).click();
   await page.getByRole('button', { name: 'FastEthernet0/20: Unused' }).click();
   await expect(page.getByRole('button', { name: 'FastEthernet0/20: GUEST' })).toBeVisible();
-  await page.getByRole('button', { name: 'Use suggested ports' }).click();
+  await page.getByRole('button', { name: 'Reset ports to the suggestion' }).click();
   await expect(page.getByRole('button', { name: 'FastEthernet0/20: Unused' })).toBeVisible();
 });
 

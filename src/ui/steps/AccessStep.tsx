@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { AccessRule, Site } from '../../core/model';
+import { Icon } from '../Icon';
 import type { ProjectState } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
 
@@ -22,8 +23,6 @@ function setConnection(site: Site, from: string, to: string, allowed: boolean): 
 
 export function AccessStep({ site, editSite }: ProjectState) {
   const { t } = useTranslation();
-  const name = (id: string) => site.zones.find((zone) => zone.id === id)?.name;
-  const oneWay = site.access.filter((rule) => rule.mode === 'oneWay');
   return (
     <>
       <p id="matrix-note">{t('access.caption')}</p>
@@ -65,16 +64,39 @@ export function AccessStep({ site, editSite }: ProjectState) {
           </tbody>
         </table>
       </div>
-      {oneWay.length > 0 && (
-        <div className="note">
-          <p>{t('access.oneWayNote')}</p>
-          <ul>
-            {oneWay.map((rule) => (
-              <li key={`${rule.from} ${rule.to}`}>
-                {t('access.oneWay', { from: name(rule.from), to: name(rule.to) })}
+      <section>
+        <h2>{t('access.summary')}</h2>
+        <ul className="access-summary">
+          {site.zones.map((from) => {
+            const targets = site.zones.filter((to) => to.id !== from.id && mayConnect(site, from.id, to.id));
+            return (
+              <li key={from.id}>
+                <ZoneTag site={site} zoneId={from.id} />
+                <span>{t('access.reaches')}</span>
+                {targets.map((to) => (
+                  <span key={to.id} className="access-target">
+                    <ZoneTag site={site} zoneId={to.id} />
+                    <span>{t(mayConnect(site, to.id, from.id) ? 'access.both' : 'access.only')}</span>
+                  </span>
+                ))}
+                {targets.length === 0 && <span>{t('access.nothing')}</span>}
+                {from.internet && (
+                  <span className="access-internet">
+                    <Icon name="internet" />
+                    {t('access.internet')}
+                  </span>
+                )}
               </li>
-            ))}
-          </ul>
+            );
+          })}
+        </ul>
+      </section>
+      {site.access.some((rule) => rule.mode === 'oneWay') && (
+        <div className="note">
+          <p>
+            <strong>{t('access.oneWayTitle')}</strong>
+          </p>
+          <p>{t('access.oneWayNote')}</p>
         </div>
       )}
     </>

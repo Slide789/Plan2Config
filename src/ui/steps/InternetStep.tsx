@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { gatewayRouter, interfaceAddressSchema, ipSchema, linksOf, wanPort } from '../../core/model';
 import { portsOf, profileOf } from '../../core/profiles';
 import { CheckField, Choice, SelectField, TextField } from '../fields';
+import { Icon } from '../Icon';
 import type { ProjectState } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
 
@@ -16,8 +17,32 @@ export function InternetStep({ site, editSite }: ProjectState) {
   const freePorts = router ? portsOf(profileOf(router)).filter((port) => !linked.has(port.name)) : [];
   const currentPort = wanPort(site);
 
+  const allowed = site.zones.filter((zone) => zone.internet);
+
   return (
     <>
+      <ol className="path" aria-label={t('internet.figure')}>
+        <li>
+          <Icon name="internet" />
+          <strong>{t('internet.provider')}</strong>
+          {wan.type === 'static' && <span className="mono">{wan.gateway}</span>}
+        </li>
+        <li>
+          <Icon name="router" />
+          <strong>{router?.hostname ?? t('devices.roles.gateway')}</strong>
+          <span>{currentPort}</span>
+          <span className="mono">{wan.type === 'static' ? wan.address : t('internet.dhcp')}</span>
+        </li>
+        <li>
+          <Icon name="zones" />
+          <span className="path-zones">
+            {allowed.map((zone) => (
+              <ZoneTag key={zone.id} site={site} zoneId={zone.id} />
+            ))}
+            {allowed.length === 0 && t('internet.noZones')}
+          </span>
+        </li>
+      </ol>
       <Choice
         legend={t('internet.type')}
         value={wan.type}
@@ -57,6 +82,7 @@ export function InternetStep({ site, editSite }: ProjectState) {
         {currentPort && (
           <SelectField
             label={t('internet.port')}
+            hint={t('internet.portHint')}
             value={currentPort}
             options={[...new Set([currentPort, ...freePorts.map((port) => port.name)])].map((name) => ({
               value: name,
@@ -66,7 +92,7 @@ export function InternetStep({ site, editSite }: ProjectState) {
           />
         )}
       </div>
-      <fieldset className="checks">
+      <fieldset className="checks" aria-describedby="zones-hint">
         <legend>{t('internet.zones')}</legend>
         {site.zones.map((zone) => (
           <CheckField
@@ -78,6 +104,9 @@ export function InternetStep({ site, editSite }: ProjectState) {
             }
           />
         ))}
+        <p id="zones-hint" className="field-hint">
+          {t('internet.zonesHint')}
+        </p>
       </fieldset>
     </>
   );

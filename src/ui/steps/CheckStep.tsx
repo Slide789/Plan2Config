@@ -1,8 +1,10 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { checkConfigs, readDevice, type Finding } from '../../core/verify';
+import { checkConfigs, readDevice, type Finding, type FindingCode } from '../../core/verify';
+import { CheckList, CONFIG_CHECKS, PLAN_CHECKS } from '../CheckList';
 import { FindingList } from '../FindingList';
-import type { ProjectState } from '../project-state';
+import { HowTo } from '../HowTo';
+import type { ProjectState, StepProps } from '../project-state';
 
 interface Paste {
   running: string;
@@ -11,12 +13,14 @@ interface Paste {
 
 const NOTHING: Paste = { running: '', vlans: '' };
 
-export function CheckStep({ project, site, planFindings, configs, configFindings }: ProjectState) {
+export function CheckStep({ project, site, planFindings, configs, configFindings, stepLink }: StepProps) {
   const { t } = useTranslation();
   return (
     <>
-      <Report title={t('report.plan')} findings={planFindings} />
-      {configs.length > 0 && <Report title={t('report.configs')} findings={configFindings} />}
+      <Report title={t('report.plan')} findings={planFindings} checks={PLAN_CHECKS} stepLink={stepLink} />
+      {configs.length > 0 && (
+        <Report title={t('report.configs')} findings={configFindings} checks={CONFIG_CHECKS} />
+      )}
       <section>
         <h2>{t('report.device')}</h2>
         {configs.length > 0 ? (
@@ -30,12 +34,25 @@ export function CheckStep({ project, site, planFindings, configs, configFindings
   );
 }
 
-function Report({ title, findings }: { title: string; findings: Finding[] }) {
+interface ReportProps {
+  title: string;
+  findings: Finding[];
+  /** Lists these checks below the result. */
+  checks?: FindingCode[];
+  stepLink?: StepProps['stepLink'];
+}
+
+function Report({ title, findings, checks, stepLink }: ReportProps) {
   const { t } = useTranslation();
   return (
     <section>
       <h2>{title}</h2>
-      {findings.length > 0 ? <FindingList findings={findings} /> : <p className="passed">{t('report.passed')}</p>}
+      {findings.length > 0 ? (
+        <FindingList findings={findings} {...(stepLink ? { stepLink } : {})} />
+      ) : (
+        <p className="passed">{t('report.passed')}</p>
+      )}
+      {checks && <CheckList checks={checks} findings={findings} />}
     </section>
   );
 }
@@ -60,6 +77,13 @@ function DeviceCheck({ project, site }: Pick<ProjectState, 'project' | 'site'>) 
   return (
     <>
       <p>{t('report.deviceIntro')}</p>
+      <HowTo
+        steps={(['show', 'copy', 'paste'] as const).map((part) => ({
+          title: t(`report.howTo.${part}.title`),
+          text: t(`report.howTo.${part}.text`),
+          ...(part === 'show' ? { code: 'show running-config' } : {}),
+        }))}
+      />
       <div className="tabs" role="group" aria-label={t('configs.devices')}>
         {site.devices.map(({ id: key, hostname }) => (
           <button key={key} type="button" aria-pressed={key === selected} onClick={() => setSelected(key)}>

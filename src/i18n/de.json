@@ -9,44 +9,47 @@
     "label": "Schritte",
     "next": "Weiter: {{step}}",
     "back": "Zurück: {{step}}",
-    "errors": "{{number}} zu beheben"
+    "errors": "{{number}} zu beheben",
+    "plan": "Planen",
+    "result": "Ergebnis",
+    "position": "Schritt {{number}} von {{total}}"
   },
   "steps": {
     "project": {
       "title": "Projekt",
-      "intro": "Gib dem Projekt einen Namen und wähle den privaten Adressbereich für alle deine Netze. Die vorgeschlagenen Werte passen für die meisten kleinen Büros."
+      "intro": "Lege fest, wie dein Netz heißt und aus welchen Adressen es besteht. Ein kleines Beispielnetz ist schon eingetragen, du kannst jeden Wert ändern."
     },
     "zones": {
       "title": "Bereiche",
-      "intro": "Ein Bereich ist eine Gruppe von Geräten, die zusammengehören, zum Beispiel ein Büro oder ein Gäste-WLAN. Jeder Bereich bekommt ein eigenes VLAN und ein eigenes Subnetz."
+      "intro": "Teile dein Netz in Bereiche auf, zum Beispiel Büro, Gäste und Server. Jeder Bereich ist ein eigenes, getrenntes Netz."
     },
     "internet": {
       "title": "Internet",
-      "intro": "Wähle, wie der Router seine Adresse vom Provider bekommt und welche Bereiche ins Internet dürfen."
+      "intro": "Lege fest, wie dein Router ans Internet angeschlossen ist und welche Bereiche surfen dürfen."
     },
     "devices": {
       "title": "Geräte",
-      "intro": "Wähle einen Router und mindestens einen Switch. Nimmst du einen Layer-3-Switch dazu, routet er zwischen den Bereichen und der Router kümmert sich nur ums Internet."
+      "intro": "Wähle einen Router und mindestens einen Switch. Der Router verbindet dein Netz mit dem Internet, an den Switches hängen deine Geräte."
     },
     "access": {
       "title": "Zugriff",
-      "intro": "Zuerst sind alle Bereiche voneinander getrennt. Setz einen Haken, wenn Geräte aus einem Bereich Verbindungen zu einem anderen aufbauen dürfen."
+      "intro": "Lege fest, welcher Bereich auf welchen zugreifen darf. Ohne Haken ist der Zugriff gesperrt."
     },
     "ports": {
       "title": "Ports und Kabel",
-      "intro": "Hier siehst du, wohin die Kabel kommen. Wähle einen Bereich und klick auf Ports, um den Vorschlag zu ändern."
+      "intro": "Hier siehst du die Vorderseite deiner Switches. Die Farbe zeigt, zu welchem Bereich ein Port gehört. Die Ports sind schon verteilt, du musst nur etwas ändern, wenn du es anders haben willst."
     },
     "configs": {
       "title": "Konfigurationen",
-      "intro": "Eine Konfiguration pro Gerät, gedacht für ein Gerät ohne frühere Einstellungen. Verbinde dich mit der Konsole, gib „enable“ und „configure terminal“ ein und füge dann den Text ein."
+      "intro": "Für jedes Gerät ist eine fertige Konfiguration entstanden. So bringst du sie auf ein Gerät, das noch keine Einstellungen hat:"
     },
     "check": {
       "title": "Prüfung",
-      "intro": "Der Plan und die erzeugten Konfigurationen werden automatisch geprüft. Du kannst auch die Ausgabe eines echten Geräts einfügen und mit dem Plan vergleichen."
+      "intro": "Das Tool hat deinen Plan und die Konfigurationen auf typische Fehler geprüft. Unten kannst du auch ein echtes Gerät mit deinem Plan vergleichen."
     },
     "diagram": {
       "title": "Netzplan",
-      "intro": "Das ist dein Netz. Verschiebe Geräte mit der Maus und zieh eine Linie von einem Gerät zum anderen, um eine Verbindung hinzuzufügen."
+      "intro": "So hängt dein Netz zusammen, vom Internet oben bis zu den Switches unten. Klick auf ein Gerät oder eine Verbindung, um Details zu sehen."
     }
   },
   "errors": {
@@ -67,21 +70,21 @@
   "project": {
     "name": "Projektname",
     "domain": "Domainname",
-    "domainHint": "Interner Name, wird für den SSH-Schlüssel gebraucht.",
+    "domainHint": "Ein interner Name für dein Netz. Die Geräte brauchen ihn für den SSH-Schlüssel.",
     "supernet": "Privater Adressbereich",
-    "supernetHint": "Alle Bereiche bekommen ihre Subnetze aus diesem Adressbereich.",
-    "mode": "Aufteilung des Adressbereichs",
-    "readable": "Gut lesbar",
-    "readableHint": "256 Adressen pro Bereich. Die VLAN-ID steckt in der Adresse: VLAN 10 wird zu 10.10.10.0/24.",
-    "compact": "Kompakt",
-    "compactHint": "Jedes Subnetz ist nur so groß wie nötig (VLSM). Das spart Adressen, ist aber schwerer zu lesen.",
-    "infrastructure": "VLANs und Netze für die Infrastruktur",
+    "supernetHint": "Daraus bekommt jeder Bereich ein eigenes Stück. Der Vorschlag passt für die meisten Büros.",
+    "mode": "Wie groß sollen die Subnetze sein?",
+    "readable": "Alle gleich groß (empfohlen)",
+    "readableHint": "Jeder Bereich bekommt 256 Adressen und die VLAN-Nummer steht in der Adresse: VLAN 10 ist 10.10.10.0/24.",
+    "compact": "So klein wie möglich",
+    "compactHint": "Jeder Bereich bekommt nur so viele Adressen, wie er braucht (VLSM). Das spart Platz, ist aber schwerer zu lesen.",
+    "infrastructure": "Für Fortgeschrittene: technische VLANs",
     "native": "Native VLAN",
-    "nativeHint": "Ungenutztes VLAN für Frames ohne Markierung auf Trunks.",
+    "nativeHint": "Auf Verbindungen zwischen Geräten für Daten ohne VLAN-Nummer. Bleibt absichtlich leer.",
     "parking": "Parkplatz-VLAN",
-    "parkingHint": "Freie Ports werden abgeschaltet und hierher gelegt.",
+    "parkingHint": "Hier landen alle freien Ports. Sie sind abgeschaltet, damit sich niemand einfach anschließen kann.",
     "transit": "Transitnetz",
-    "transitHint": "Verbindet Router und Layer-3-Switch."
+    "transitHint": "Kleines Netz nur für die Verbindung zwischen Router und Layer-3-Switch."
   },
   "roles": {
     "user": "Benutzer",
@@ -95,7 +98,7 @@
     "hosts": "Geräte",
     "reserve": "Reserve in %",
     "wiredPorts": "Kabelanschlüsse",
-    "addresses": "VLAN {{vlan}}, Subnetz {{subnet}}, Gateway {{gateway}}",
+    "addresses": "Adressen selbst einstellen",
     "vlan": "VLAN-ID",
     "subnet": "Subnetz",
     "gateway": "Gateway",
@@ -105,66 +108,93 @@
     "dns": "DNS-Server",
     "add": "Bereich hinzufügen",
     "remove": "{{zone}} entfernen",
-    "reset": "Vorgeschlagene Adressen verwenden"
+    "reset": "Adressen auf Vorschlag zurücksetzen",
+    "vlanShort": "VLAN",
+    "dhcpShort": "Adressvergabe",
+    "dhcpOn": "automatisch (DHCP)",
+    "dhcpOff": "von Hand",
+    "usage": "Verplante Adressen"
   },
   "internet": {
-    "type": "Adresse vom Provider",
+    "type": "Wie bekommt der Router seine Internetadresse?",
     "dhcp": "Automatisch (DHCP)",
-    "dhcpHint": "Der Provider vergibt die Adresse. Nimm das, wenn du unsicher bist.",
+    "dhcpHint": "Der Internetanbieter vergibt die Adresse. Nimm das, wenn du unsicher bist.",
     "static": "Feste Adresse",
-    "staticHint": "Du hast vom Provider eine Adresse und ein Gateway bekommen.",
+    "staticHint": "Dein Internetanbieter hat dir eine Adresse und ein Gateway genannt.",
     "address": "Adresse des Routers",
-    "addressHint": "Mit Präfix, zum Beispiel /30.",
+    "addressHint": "Steht in den Unterlagen des Anbieters. Mit Präfix, zum Beispiel /30.",
     "gateway": "Gateway des Providers",
-    "gatewayHint": "Der nächste Router auf der Seite des Providers.",
+    "gatewayHint": "Das Gerät beim Anbieter, an das dein Router alles schickt.",
     "port": "Router-Port zum Provider",
-    "zones": "Bereiche mit Internetzugang"
+    "zones": "Welche Bereiche dürfen ins Internet?",
+    "portHint": "In diesen Port kommt das Kabel vom Anbieter.",
+    "zonesHint": "Der Management-Bereich bleibt am besten ohne Internet. Dort verwaltest du nur die Geräte.",
+    "figure": "Weg ins Internet",
+    "provider": "Internetanbieter",
+    "noZones": "kein Bereich"
   },
   "devices": {
-    "router": "Router",
-    "switches": "Switches",
-    "names": "Namen und Adressen",
+    "router": "Router: verbindet dein Netz mit dem Internet",
+    "switches": "Switches: hier werden die Geräte angeschlossen",
+    "names": "Deine Geräte",
     "more": "Einen {{model}} hinzufügen",
     "less": "Einen {{model}} entfernen",
     "count": "Anzahl {{model}}",
-    "managementIp": "Management-Adresse",
-    "managementIpHint": "Für den SSH-Zugriff auf diesen Switch.",
+    "managementIp": "Adresse zum Verwalten",
+    "managementIpHint": "Unter dieser Adresse erreichst du den Switch per SSH.",
     "models": {
-      "isr-1941": "2 Gigabit-Ports, einer für den Provider und einer für das Netz.",
-      "isr-2911": "3 Gigabit-Ports, einer bleibt als Reserve frei.",
-      "isr-4321": "2 Gigabit-Ports, neueres Modell mit IOS XE.",
-      "c2960-24tt": "Layer 2, 24 Ports mit 100 Mbit/s und 2 Gigabit-Ports.",
-      "c3560-24ps": "Layer 3, 24 Ports mit 100 Mbit/s und 2 Gigabit-Ports.",
-      "c3650-24ps": "Layer 3, 24 Gigabit-Ports und 4 Steckplätze für Glasfasermodule. Braucht in Packet Tracer ein Netzteil."
+      "isr-1941": "2 Gigabit-Ports: einer fürs Internet, einer für dein Netz.",
+      "isr-2911": "3 Gigabit-Ports: wie der 1941, dazu einer als Reserve.",
+      "isr-4321": "2 Gigabit-Ports: neueres Modell mit IOS XE.",
+      "c2960-24tt": "Layer 2: 24 Ports mit 100 Mbit/s, dazu 2 Gigabit-Ports. Reicht für die meisten Netze.",
+      "c3560-24ps": "Layer 3: 24 Ports mit 100 Mbit/s, dazu 2 Gigabit-Ports. Kann zwischen den Bereichen vermitteln.",
+      "c3650-24ps": "Layer 3: 24 Gigabit-Ports, dazu 4 Steckplätze für Glasfasermodule. Kann zwischen den Bereichen vermitteln. Braucht in Packet Tracer ein Netzteil."
     },
     "roles": {
-      "gateway": "Router zum Internet",
-      "core": "Routet zwischen den Bereichen",
-      "access": "Schließt die Geräte an"
-    }
+      "gateway": "Verbindet dein Netz mit dem Internet",
+      "core": "Vermittelt zwischen den Bereichen",
+      "access": "Schließt die Geräte an",
+      "gatewayRouting": "Verbindet dein Netz mit dem Internet und die Bereiche untereinander"
+    },
+    "capacity": "Reichen die Ports?",
+    "capacityText": "{{planned}} Kabelanschlüsse geplant, {{available}} Ports vorhanden",
+    "nameOf": "Name"
   },
   "access": {
-    "caption": "Die Zeilen sind die Bereiche, die eine Verbindung aufbauen, die Spalten die Bereiche, die sie erreichen.",
-    "from": "Von",
+    "caption": "Lies die Tabelle von links nach oben: Ein Haken heißt, der Bereich links darf auf den Bereich oben zugreifen.",
+    "from": "Darf zugreifen auf",
     "cell": "{{from}} darf {{to}} erreichen",
-    "oneWay": "{{from}} darf {{to}} erreichen, aber nicht umgekehrt.",
-    "oneWayNote": "Bei Zugriff in eine Richtung kommen nur Antworten auf TCP-Verbindungen und Pings zurück. UDP-Antworten werden gesperrt, weil sich ACLs keine Verbindungen merken. Dienste wie DNS oder SNMP brauchen Zugriff in beide Richtungen."
+    "oneWayNote": "Antworten auf Pings und normale TCP-Verbindungen wie Webseiten oder SSH kommen zurück. Antworten über UDP werden gesperrt, weil sich der Router Verbindungen nicht merkt. Dienste wie DNS oder SNMP brauchen deshalb Haken in beide Richtungen.",
+    "summary": "Das bedeutet deine Auswahl",
+    "reaches": "erreicht",
+    "nothing": "keinen anderen Bereich",
+    "internet": "Internet",
+    "both": "in beide Richtungen",
+    "only": "nur in diese Richtung",
+    "oneWayTitle": "Gut zu wissen bei „nur in diese Richtung“"
   },
   "ports": {
-    "brush": "Bereich für die Ports, die du anklickst",
+    "brush": "Ports ändern: Wähle einen Bereich und klick dann unten auf die Ports",
     "unused": "Frei",
     "linkTo": "Verbindung zu {{device}}",
-    "links": "Verbindungen zwischen Geräten",
+    "links": "Kabel zwischen Router und Switches",
     "link": "Verbindung {{number}}",
-    "endA": "Von",
-    "endB": "Zu",
+    "endA": "Von Gerät",
+    "endB": "Zu Gerät",
     "port": "Port",
-    "trunk": "Trunk, überträgt alle VLANs",
-    "routed": "Geroutet, Transitnetz",
-    "addLink": "Verbindung hinzufügen",
-    "removeLink": "Verbindung entfernen",
-    "resetPorts": "Vorgeschlagene Ports verwenden",
-    "resetLinks": "Vorgeschlagene Verbindungen verwenden"
+    "trunk": "Trunk: Dieses Kabel überträgt alle Bereiche gleichzeitig.",
+    "routed": "Geroutet: Dieses Kabel ist ein eigenes kleines Netz (Transitnetz).",
+    "addLink": "Kabel hinzufügen",
+    "removeLink": "Kabel entfernen",
+    "resetPorts": "Ports auf Vorschlag zurücksetzen",
+    "resetLinks": "Kabel auf Vorschlag zurücksetzen",
+    "assigned": "{{assigned}} von {{planned}}",
+    "assignedLabel": "{{assigned}} von {{planned}} Ports zugewiesen",
+    "legendZone": "Farbig: gehört zu einem Bereich",
+    "legendLink": "Schwarz: Kabel zu einem anderen Router oder Switch",
+    "legendUnused": "Grau: frei und abgeschaltet",
+    "linksIntro": "Stecke die Kabel genau in diese Ports, denn die Konfigurationen sind darauf eingestellt.",
+    "wan": "Vom Internetanbieter zu {{device}}, Port {{port}}. Diesen Port änderst du im Schritt „Internet“."
   },
   "configs": {
     "blocked": "Der Plan enthält noch Fehler. Behebe sie in den markierten Schritten, dann erscheinen hier die Konfigurationen.",
@@ -172,10 +202,36 @@
     "devices": "Gerät",
     "copy": "Konfiguration kopieren",
     "copied": "Kopiert",
-    "manual": "Passwörter und SSH-Schlüssel",
-    "manualIntro": "Gib diese Befehle auf jedem Gerät ein, nachdem du die Konfiguration eingefügt hast. Ersetze die Teile in spitzen Klammern durch eigene Passwörter. Sie stehen nie in einer Konfiguration oder Projektdatei, und ohne diesen Schritt funktioniert SSH nicht.",
+    "manual": "Zum Schluss: Passwörter, SSH-Schlüssel und Speichern",
+    "manualIntro": "Gib diese Befehle auf jedem Gerät von Hand ein. Ersetze die Teile in spitzen Klammern durch eigene Passwörter. Das Tool speichert nie Passwörter, deshalb stehen sie nicht in der Konfiguration.",
     "download": "Konfiguration herunterladen",
-    "downloadAll": "Alle herunterladen"
+    "downloadAll": "Alle herunterladen",
+    "howTo": {
+      "open": {
+        "title": "Gerät öffnen",
+        "text": "Packet Tracer: Gerät anklicken und den Tab „CLI“ öffnen. Echtes Gerät: über das Konsolenkabel verbinden. Fragt es nach dem „initial configuration dialog“, antworte mit „no“."
+      },
+      "mode": {
+        "title": "Zum Einstellen wechseln",
+        "text": "Gib diese beiden Befehle nacheinander ein:"
+      },
+      "paste": {
+        "title": "Konfiguration einfügen",
+        "text": "Wähle unten das Gerät, kopiere den Text und füge ihn ein. Zeilen mit einem %-Zeichen in der Ausgabe können auf Fehler hinweisen."
+      },
+      "finish": {
+        "title": "Passwörter setzen und speichern",
+        "text": "Gib zum Schluss die Befehle ganz unten auf dieser Seite ein. Ohne sie funktioniert SSH nicht und nach einem Neustart ist alles weg."
+      }
+    },
+    "sameAs": "Gleiches Prinzip wie bei {{first}} weiter oben, hier mit den Werten für {{subject}}.",
+    "manualExplain": {
+      "enable": "Passwort für den Modus, in dem man das Gerät einstellen darf.",
+      "username": "Legt den Benutzer „admin“ an, mit dem du dich anmeldest.",
+      "crypto": "Erzeugt den Schlüssel für SSH. Die 2048 ist die Antwort auf die Frage nach der Länge.",
+      "console": "Auch am Konsolenkabel muss man sich ab jetzt anmelden.",
+      "save": "Speichert alles dauerhaft. Bestätige die Frage nach dem Dateinamen mit der Eingabetaste."
+    }
   },
   "severity": {
     "error": "Fehler",
@@ -185,11 +241,11 @@
   "report": {
     "why": "Warum das wichtig ist",
     "here": "Was in diesem Schritt auffällt",
-    "plan": "Plan",
+    "plan": "Dein Plan",
     "configs": "Erzeugte Konfigurationen",
     "passed": "Alle Prüfungen bestanden.",
-    "device": "Echtes Gerät",
-    "deviceIntro": "Füge die Ausgabe von einem oder mehreren Geräten ein. Sie bleibt nur im Arbeitsspeicher, bis du diesen Schritt verlässt, und wird nie gespeichert oder gesendet.",
+    "device": "Ein echtes Gerät vergleichen",
+    "deviceIntro": "Hast du die Konfiguration schon auf einem Gerät? Dann kannst du prüfen, ob dort alles so eingestellt ist wie geplant. Der Text bleibt nur in diesem Browserfenster, bis du den Schritt verlässt. Er wird nie gespeichert oder gesendet.",
     "pasteRunning": "Ausgabe von „show running-config“ auf {{device}}",
     "pasteVlans": "Ausgabe von „show vlan brief“ auf {{device}}",
     "deviceResult": "Ergebnis für die eingefügten Geräte",
@@ -200,6 +256,26 @@
       "version": "„show ip ssh“ meldet Version 2.0.",
       "users": "Ein Benutzer und ein enable secret sind angelegt, beide mit sicheren Passwörtern.",
       "saved": "Die Konfiguration ist mit „copy running-config startup-config“ gespeichert."
+    },
+    "checked": "Das wurde geprüft. Klick auf einen Punkt, um zu sehen, warum er wichtig ist.",
+    "checkedShort": "Das wurde geprüft:",
+    "found": "nicht bestanden",
+    "ok": "in Ordnung",
+    "fix": "Lösung:",
+    "goTo": "Zum Schritt „{{step}}“",
+    "howTo": {
+      "show": {
+        "title": "Einstellungen anzeigen",
+        "text": "Gib auf dem Gerät „enable“ und dann diesen Befehl ein. Drück die Leertaste, bis alles zu sehen ist."
+      },
+      "copy": {
+        "title": "Ausgabe kopieren",
+        "text": "Markiere die ganze Ausgabe, von „Building configuration“ bis „end“."
+      },
+      "paste": {
+        "title": "Hier einfügen",
+        "text": "Wähle unten das Gerät und füge den Text ein. Das Ergebnis erscheint sofort."
+      }
     }
   },
   "checks": {
@@ -576,9 +652,9 @@
     "addButton": "Hinzufügen",
     "arrange": "Automatisch anordnen",
     "noPort": "{{a}} und {{b}} lassen sich nicht verbinden, weil einer davon keinen freien Port hat.",
-    "selectHint": "Wähle ein Gerät oder eine Verbindung aus, um sie zu ändern.",
-    "selectedDevice": "Ausgewähltes Gerät: {{name}}",
-    "selectedLink": "Ausgewählte Verbindung: {{a}} zu {{b}}",
+    "selectHint": "Klick auf ein Gerät oder eine Verbindung, um Details zu sehen und etwas zu ändern. Zum Verschieben zieh ein Gerät mit der Maus. Für eine neue Verbindung zieh vom blauen Punkt eines Geräts zum blauen Punkt eines anderen.",
+    "selectedDevice": "Gerät {{name}}",
+    "selectedLink": "Verbindung {{a}} zu {{b}}",
     "hostname": "Name",
     "removeDevice": "{{name}} entfernen",
     "linkPorts": "{{portA}} zu {{portB}}. Andere Ports wählst du im Schritt „Ports und Kabel“.",
@@ -591,16 +667,25 @@
       "fit": "Alles anzeigen",
       "controls": "Zoom",
       "handle": "Anfang oder Ende einer Verbindung"
-    }
+    },
+    "legend": "Legende",
+    "legendTrunk": "Trunk: überträgt alle Bereiche",
+    "legendRouted": "Geroutet: Transitnetz",
+    "legendWan": "Leitung zum Internetanbieter",
+    "legendPorts": "Gi0/1 ist kurz für GigabitEthernet0/1, Fa0/1 für FastEthernet0/1",
+    "model": "Modell",
+    "role": "Aufgabe",
+    "portsUsed": "Belegte Ports",
+    "zones": "Angeschlossene Bereiche"
   },
   "explain": {
     "basics": {
       "title": "Grundeinstellungen",
-      "text": "Gibt dem Gerät seinen Namen. „service password-encryption“ verschleiert einfache Passwörter in der Konfiguration, „no ip domain-lookup“ verhindert, dass das Gerät Tippfehler als Namen nachschlägt. Der Domainname wird für den SSH-Schlüssel gebraucht."
+      "text": "Der erste Befehl gibt dem Gerät seinen Namen. „service password-encryption“ macht einfache Passwörter in der Konfiguration unleserlich. „no ip domain-lookup“ verhindert Wartezeiten nach Tippfehlern. Der Domainname wird für den SSH-Schlüssel gebraucht."
     },
     "vlans": {
       "title": "VLANs anlegen",
-      "text": "Ein VLAN teilt einen Switch in mehrere getrennte Netze. Jedes VLAN muss auf jedem Switch angelegt sein, der es weiterleitet. In PARKING liegen freie Ports, NATIVE wird nur für Frames ohne Markierung auf Trunks verwendet."
+      "text": "Ein VLAN teilt einen Switch in mehrere getrennte Netze. Damit ein Switch ein VLAN weiterleitet, muss es auf ihm angelegt sein. In PARKING liegen die freien Ports. NATIVE ist für Daten ohne VLAN-Nummer und bleibt leer."
     },
     "ipRouting": {
       "title": "Routing einschalten",
@@ -612,27 +697,27 @@
     },
     "routerTrunk": {
       "title": "Physischer Port zum Switch",
-      "text": "Alle VLANs teilen sich dieses eine Kabel (Router-on-a-Stick). Der Port selbst hat keine Adresse, dafür hat jedes Subinterface darunter eine eigene."
+      "text": "Über dieses eine Kabel laufen alle VLANs. Der Port selbst hat keine Adresse. Stattdessen bekommt jedes VLAN weiter unten einen eigenen virtuellen Port (Subinterface). Diese Bauweise heißt „Router-on-a-Stick“."
     },
     "subinterface": {
       "title": "Gateway für {{subject}}",
-      "text": "Ein virtueller Teil des Ports, der zu einem VLAN gehört. „encapsulation dot1Q“ nennt das VLAN, die Adresse ist das Gateway für dessen Geräte. „ip access-group ... in“ filtert Pakete beim Eintreffen. „ip nat inside“ steht nur bei Bereichen mit Internetzugang."
+      "text": "Ein virtueller Port nur für dieses VLAN. „encapsulation dot1Q“ nennt die VLAN-Nummer. Die Adresse ist das Gateway, über das die Geräte in andere Netze kommen. „ip access-group ... in“ prüft ankommende Pakete mit den Zugriffsregeln. „ip nat inside“ steht nur bei Bereichen mit Internetzugang."
     },
     "nativeSubinterface": {
       "title": "Native VLAN auf dem Router",
-      "text": "Sagt dem Router, welches VLAN auf diesem Trunk keine Markierung hat. Es muss mit dem Switch übereinstimmen. Das VLAN ist ungenutzt und hat keine Adresse, Frames ohne Markierung laufen also ins Leere."
+      "text": "Sagt dem Router, welches VLAN auf diesem Kabel ohne Nummer übertragen wird. Router und Switch müssen hier gleich eingestellt sein. Das VLAN hat keine Adresse, Daten ohne Nummer laufen also ins Leere."
     },
     "transit": {
       "title": "Transitnetz",
-      "text": "Ein kleines Netz mit nur zwei Adressen zwischen Router und Layer-3-Switch. Hier laufen die Pakete ins Internet durch. Auf dem Switch macht „no switchport“ aus dem Port einen gerouteten Port."
+      "text": "Ein kleines Netz, in dem nur Router und Layer-3-Switch eine Adresse haben. Alles, was ins Internet geht, läuft hier durch. Auf dem Switch macht „no switchport“ aus dem Port einen Port mit eigener Adresse."
     },
     "svi": {
       "title": "Gateway für {{subject}}",
-      "text": "Ein virtuelles Interface des Switches in diesem VLAN (SVI). Seine Adresse ist das Gateway für die Geräte. „ip access-group ... in“ filtert Pakete beim Eintreffen."
+      "text": "Ein virtueller Port des Switches in diesem VLAN (SVI). Seine Adresse ist das Gateway, über das die Geräte in andere Netze kommen. „ip access-group ... in“ prüft ankommende Pakete mit den Zugriffsregeln."
     },
     "trunk": {
       "title": "Trunk zu einem anderen Gerät",
-      "text": "Ein Trunk überträgt mehrere VLANs über ein Kabel und markiert jeden Frame mit seiner VLAN-ID. Nur die aufgeführten VLANs sind erlaubt. „switchport nonegotiate“ schaltet die automatische Aushandlung (DTP) auf diesem Port ab, der Trunk ist also fest eingestellt."
+      "text": "Über einen Trunk laufen mehrere VLANs auf einem Kabel. Dabei bekommt jedes Datenpaket die Nummer seines VLANs angehängt. Nur die aufgeführten VLANs sind erlaubt. „switchport nonegotiate“ schaltet die automatische Aushandlung ab, der Trunk ist also fest eingestellt."
     },
     "accessPorts": {
       "title": "Ports für {{subject}}",
@@ -656,7 +741,7 @@
     },
     "acl": {
       "title": "Was {{subject}} erreichen darf",
-      "text": "Das Gerät prüft die Zeilen von oben nach unten, der erste Treffer entscheidet. Die Reihenfolge ist: DHCP, Ping zum eigenen Gateway, erlaubte Bereiche, Antworten bei Zugriff in eine Richtung, alle übrigen internen Netze sperren und zum Schluss das Internet, falls erlaubt. Was zu keiner Zeile passt, wird gesperrt. „established“ erkennt nur Antworten auf TCP-Verbindungen."
+      "text": "Das Gerät liest die Regeln von oben nach unten, die erste passende entscheidet. Erlaubt werden nacheinander DHCP, Ping zum eigenen Gateway, die freigegebenen Bereiche und Antworten bei Zugriff in nur eine Richtung. Danach werden alle anderen internen Netze gesperrt und zum Schluss das Internet erlaubt, falls gewünscht. Was zu keiner Regel passt, wird gesperrt. „established“ steht für Antworten auf TCP-Verbindungen."
     },
     "nat": {
       "title": "Adressübersetzung (NAT)",
@@ -683,5 +768,126 @@
     "invalid": "Diese Projektdatei enthält Werte, die nicht passen:",
     "close": "Meldung schließen",
     "done": "Projekt „{{name}}“ geöffnet."
-  }
+  },
+  "start": {
+    "plan": {
+      "title": "Planen",
+      "text": "In sechs Schritten beschreibst du dein Netz. Das Tool schlägt passende Werte vor."
+    },
+    "generate": {
+      "title": "Konfigurationen holen",
+      "text": "Für jeden Router und Switch bekommst du die passenden Befehle, mit Erklärung."
+    },
+    "check": {
+      "title": "Prüfen",
+      "text": "Das Tool sucht nach Fehlern und vergleicht auf Wunsch echte Geräte mit dem Plan."
+    }
+  },
+  "addressPlan": {
+    "title": "So werden die Adressen aufgeteilt",
+    "zone": "Bereich",
+    "subnet": "Subnetz",
+    "range": "Erste bis letzte Adresse",
+    "used": "Verplant",
+    "usage": "{{used}} von {{total}}"
+  },
+  "terms": {
+    "project": {
+      "range": {
+        "name": "Privater Adressbereich",
+        "text": "Adressen, die nur in deinem eigenen Netz gelten. Jedes Gerät bekommt eine davon."
+      },
+      "subnet": {
+        "name": "Subnetz",
+        "text": "Ein Stück aus dem Adressbereich. Die Zahl nach dem Schrägstrich gibt die Größe an: /24 sind 256 Adressen."
+      },
+      "vlan": {
+        "name": "VLAN",
+        "text": "Trennt Geräte in eigene Netze, auch wenn sie am selben Switch hängen. Jedes VLAN hat eine Nummer."
+      }
+    },
+    "zones": {
+      "devices": {
+        "name": "Geräte und Reserve",
+        "text": "Zähl alle Geräte mit, auch die im WLAN. Mit der Reserve bleibt Platz für neue. Beides bestimmt, wie viele Adressen gebraucht werden."
+      },
+      "cables": {
+        "name": "Kabelanschlüsse",
+        "text": "So viele Ports am Switch braucht der Bereich. Ein WLAN mit 60 Geräten braucht nur einen Port pro Access Point."
+      },
+      "management": {
+        "name": "Management",
+        "text": "Der Bereich für dich als Admin. Nur von hier kommst du per SSH auf Router und Switches."
+      },
+      "gateway": {
+        "name": "Gateway",
+        "text": "Der Ausgang eines Bereichs. Alles, was in ein anderes Netz soll, schickt ein Gerät an diese Adresse."
+      },
+      "dhcp": {
+        "name": "DHCP",
+        "text": "Verteilt Adressen automatisch an die Geräte, damit du sie nicht einzeln einstellen musst."
+      }
+    },
+    "internet": {
+      "nat": {
+        "name": "NAT",
+        "text": "Deine privaten Adressen gelten im Internet nicht. Der Router tauscht sie gegen seine eigene Internetadresse aus."
+      },
+      "wan": {
+        "name": "WAN-Port",
+        "text": "Der Port am Router, der nach draußen zum Internetanbieter führt."
+      }
+    },
+    "devices": {
+      "layer2": {
+        "name": "Layer-2-Switch",
+        "text": "Verbindet Geräte im selben Bereich. Für den Weg in andere Bereiche braucht er ein anderes Gerät."
+      },
+      "layer3": {
+        "name": "Layer-3-Switch",
+        "text": "Kann zusätzlich zwischen Bereichen vermitteln. Der Router kümmert sich dann nur noch ums Internet."
+      },
+      "routing": {
+        "name": "Routing",
+        "text": "Daten von einem Netz in ein anderes weiterleiten, zum Beispiel vom Büro zu den Servern."
+      }
+    },
+    "access": {
+      "acl": {
+        "name": "ACL (Zugriffsliste)",
+        "text": "Eine Liste mit Regeln, was durchgelassen und was gesperrt wird. Das Tool macht sie aus deiner Tabelle."
+      },
+      "direction": {
+        "name": "Richtung",
+        "text": "Entscheidend ist, wer die Verbindung beginnt. Management darf zum Beispiel ins Büro, das Büro aber nicht ins Management."
+      }
+    },
+    "ports": {
+      "access": {
+        "name": "Access-Port",
+        "text": "Ein Port für ein normales Gerät wie PC oder Drucker. Er gehört zu genau einem Bereich."
+      },
+      "trunk": {
+        "name": "Trunk",
+        "text": "Eine Verbindung zwischen Router und Switch oder zwei Switches. Alle Bereiche laufen über dieses eine Kabel, bleiben aber getrennt."
+      }
+    },
+    "configs": {
+      "console": {
+        "name": "Konsole",
+        "text": "Der direkte Zugang zum Gerät, bei dem du Befehle als Text eingibst."
+      },
+      "ssh": {
+        "name": "SSH",
+        "text": "Verschlüsselter Zugang über das Netz. Damit verwaltest du das Gerät später vom Schreibtisch aus."
+      }
+    },
+    "check": {
+      "running": {
+        "name": "running-config",
+        "text": "Die Einstellungen, mit denen das Gerät gerade arbeitet."
+      }
+    }
+  },
+  "termsTitle": "Kurz erklärt"
 }

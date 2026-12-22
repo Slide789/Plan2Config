@@ -1,13 +1,25 @@
 import { useTranslation } from 'react-i18next';
 import { domainSchema, projectNameSchema, subnetSchema, supernetSchema, vlanSchema } from '../../core/model';
 import { transitIn } from '../../core/planner';
+import { AddressPlan } from '../AddressPlan';
+import { useExplanations } from '../explanations';
 import { Choice, NumberField, TextField } from '../fields';
+import { HowTo } from '../HowTo';
 import type { ProjectState } from '../project-state';
 
 export function ProjectStep({ project, site, setDetails, editSite }: ProjectState) {
   const { t } = useTranslation();
+  const explanations = useExplanations();
   return (
     <>
+      {explanations && (
+        <HowTo
+          steps={(['plan', 'generate', 'check'] as const).map((part) => ({
+            title: t(`start.${part}.title`),
+            text: t(`start.${part}.text`),
+          }))}
+        />
+      )}
       <div className="form-grid">
         <TextField
           label={t('project.name')}
@@ -42,6 +54,7 @@ export function ProjectStep({ project, site, setDetails, editSite }: ProjectStat
         }))}
         onChange={(mode) => editSite((draft) => (draft.addressing.mode = mode))}
       />
+      <AddressPlan site={site} />
       <details className="more">
         <summary>{t('project.infrastructure')}</summary>
         <div className="form-grid">
