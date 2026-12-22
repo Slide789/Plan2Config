@@ -1,0 +1,5 @@
+#!/bin/sh
+if grep -qiE '^(co-authored-by|claude-session):|generated with .*claude' "$1"; then
+  echo "Commit abgelehnt: Co-Autor oder KI-Hinweis in der Nachricht." >&2
+  exit 1
+fi
