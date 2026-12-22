@@ -94,8 +94,14 @@ export function suggestTransit(site: Site): Site['transit'] {
   const supernet = parseSubnet(site.addressing.supernet);
   const taken = site.zones.map((zone) => parseSubnet(zone.subnet));
   const subnet = findFreeSubnet(supernet, 30, taken, 'end') ?? { network: supernet.network, prefix: 30 };
+  return transitIn(formatSubnet(subnet));
+}
+
+/** The router gets the first address of the transit network, the switch the last one. */
+export function transitIn(subnetText: string): NonNullable<Site['transit']> {
+  const subnet = parseSubnet(subnetText);
   return {
-    subnet: formatSubnet(subnet),
+    subnet: subnetText,
     routerAddress: formatIp(firstHost(subnet)),
     switchAddress: formatIp(lastHost(subnet)),
   };

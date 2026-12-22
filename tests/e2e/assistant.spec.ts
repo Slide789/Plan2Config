@@ -1,0 +1,86 @@
+import { expect, test } from '@playwright/test';
+import { openStep } from './helpers';
+
+test('leads from the start to a configuration with the suggested values', async ({ page }) => {
+  await page.goto('./');
+  for (const step of ['Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Configurations']) {
+    await page.getByRole('button', { name: `Next: ${step}`, exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1, name: step })).toBeFocused();
+  }
+  await expect(page.getByRole('region', { name: 'RT-HQ-01' })).toContainText('hostname RT-HQ-01');
+  await page.getByRole('button', { name: 'SW-HQ-01' }).click();
+  await expect(page.getByRole('region', { name: 'SW-HQ-01' })).toContainText('switchport access vlan 10');
+  await page.getByRole('button', { name: 'Next: Check' }).click();
+  await expect(page.getByText('All checks passed.')).toHaveCount(2);
+});
+
+test('changes appear in the configuration', async ({ page }) => {
+  await page.goto('./');
+  await openStep(page, 'Zones');
+  await page.getByRole('button', { name: 'Add zone' }).click();
+  const zone = page.getByRole('listitem', { name: 'ZONE-1' });
+  await zone.getByLabel('Name').fill('Büro 2');
+  await zone.getByLabel('Name').press('Enter');
+
+  await openStep(page, 'Internet');
+  await page.getByRole('radio', { name: 'Fixed address' }).check();
+  await page.getByLabel('Address of the router').fill('198.51.100.6/29');
+  await page.getByLabel('Gateway of the provider').fill('198.51.100.1');
+
+  await openStep(page, 'Devices');
+  await page.getByRole('radio', { name: 'ISR 4321' }).check();
+  await page.getByRole('button', { name: 'Add one Catalyst 3650-24PS' }).click();
+
+  await openStep(page, 'Access');
+  await page.getByRole('checkbox', { name: 'BUERO-2 may reach OFFICE' }).check();
+  await expect(page.getByText('BUERO-2 may reach OFFICE, but not the other way round.')).toBeVisible();
+
+  await openStep(page, 'Configurations');
+  await expect(page.getByRole('region', { name: 'RT-HQ-01' })).toContainText('ip address 198.51.100.6 255.255.255.248');
+  await page.getByRole('button', { name: 'SW-HQ-02' }).click();
+  const config = page.getByRole('region', { name: 'SW-HQ-02' });
+  await expect(config).toContainText('ip routing');
+  await expect(config).toContainText('permit ip 10.10.30.0 0.0.0.255 10.10.10.0 0.0.0.255');
+});
+
+test('invalid input and errors in the plan are explained', async ({ page }) => {
+  await page.goto('./');
+  await page.getByLabel('Private address range').fill('8.8.0.0/16');
+  await page.getByLabel('Private address range').blur();
+  await expect(page.getByRole('alert')).toContainText('Use a private range');
+
+  await openStep(page, 'Zones');
+  const office = page.getByRole('listitem', { name: 'OFFICE' });
+  await office.getByLabel('Cable connections').fill('40');
+  await office.getByLabel('Cable connections').press('Enter');
+  await expect(page.getByRole('button', { name: 'Ports and links 1 to fix' })).toBeVisible();
+
+  await openStep(page, 'Configurations');
+  await expect(page.getByText('The plan still has errors.')).toBeVisible();
+  await openStep(page, 'Ports and links');
+  await expect(page.getByText('44 cable connections are planned')).toBeVisible();
+});
+
+test('ports can be assigned by clicking', async ({ page }) => {
+  await page.goto('./');
+  await openStep(page, 'Ports and links');
+  await page.getByRole('button', { name: 'GUEST', exact: true }).click();
+  await page.getByRole('button', { name: 'FastEthernet0/20: Unused' }).click();
+  await expect(page.getByRole('button', { name: 'FastEthernet0/20: GUEST' })).toBeVisible();
+  await page.getByRole('button', { name: 'Use suggested ports' }).click();
+  await expect(page.getByRole('button', { name: 'FastEthernet0/20: Unused' })).toBeVisible();
+});
+
+test('pasted output of a device is compared with the plan', async ({ page }) => {
+  await page.goto('./');
+  await openStep(page, 'Configurations');
+  await page.getByRole('button', { name: 'SW-HQ-01' }).click();
+  const text = await page.getByRole('region', { name: 'SW-HQ-01' }).locator('pre').innerText();
+
+  await openStep(page, 'Check');
+  await page.getByRole('button', { name: 'SW-HQ-01' }).click();
+  await page.getByLabel('Output of "show running-config"').fill(text);
+  await expect(page.getByText('All checks passed.')).toHaveCount(3);
+  await page.getByLabel('Output of "show running-config"').fill(text.replace('input ssh', 'input telnet'));
+  await expect(page.getByText('accepts more than SSH')).toBeVisible();
+});

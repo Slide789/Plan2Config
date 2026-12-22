@@ -1,12 +1,114 @@
+import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { Finding } from '../core/verify';
+import { FindingList } from './FindingList';
+import { useProject, type ProjectState } from './project-state';
+import { AccessStep } from './steps/AccessStep';
+import { CheckStep } from './steps/CheckStep';
+import { ConfigsStep } from './steps/ConfigsStep';
+import { DevicesStep } from './steps/DevicesStep';
+import { InternetStep } from './steps/InternetStep';
+import { PortsStep } from './steps/PortsStep';
+import { ProjectStep } from './steps/ProjectStep';
+import { ZonesStep } from './steps/ZonesStep';
+
+const STEPS = [
+  ['project', ProjectStep],
+  ['zones', ZonesStep],
+  ['internet', InternetStep],
+  ['devices', DevicesStep],
+  ['access', AccessStep],
+  ['ports', PortsStep],
+  ['configs', ConfigsStep],
+  ['check', CheckStep],
+] as const satisfies [string, ComponentType<ProjectState>][];
+
+type StepId = (typeof STEPS)[number][0];
+
+/** The step in which a problem of the plan can be fixed. */
+function stepOf({ code, variant, params }: Finding): StepId {
+  if (variant.startsWith('transit') || params.zone === 'NATIVE' || params.zone === 'PARKING') return 'project';
+  if (variant === 'wanGateway' || variant === 'noWanPort') return 'internet';
+  if (code === 'P05' || code === 'P07') return 'ports';
+  if (code === 'P06') return variant.startsWith('no') || variant === 'multipleRouters' ? 'devices' : 'ports';
+  return 'zones';
+}
 
 export function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const state = useProject();
+  const [step, setStep] = useState<StepId>('project');
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    document.documentElement.lang = i18n.language;
+  }, [i18n.language]);
+
+  const goTo = (next: StepId) => {
+    setStep(next);
+    window.scrollTo(0, 0);
+    // Screen readers announce the new step.
+    heading.current?.focus();
+  };
+
+  const index = STEPS.findIndex(([id]) => id === step);
+  const [, Step] = STEPS[index]!;
+  const next = STEPS[index + 1]?.[0];
+  const previous = STEPS[index - 1]?.[0];
+  const ownFindings = step === 'check' ? [] : state.planFindings.filter((finding) => stepOf(finding) === step);
+
   return (
-    <main>
-      <h1>{t('app.title')}</h1>
-      <p>{t('app.tagline')}</p>
-      <p>{t('app.status')}</p>
-    </main>
+    <div className="layout">
+      <header>
+        <p className="brand">{t('app.title')}</p>
+        <p className="tagline">{t('app.tagline')}</p>
+      </header>
+      <nav aria-label={t('nav.label')}>
+        <ol>
+          {STEPS.map(([id]) => {
+            const problems = state.planFindings.filter(
+              (finding) => finding.severity === 'error' && stepOf(finding) === id,
+            ).length;
+            return (
+              <li key={id}>
+                <button type="button" aria-current={id === step ? 'step' : undefined} onClick={() => goTo(id)}>
+                  {t(`steps.${id}.title`)}
+                  {problems > 0 && <span className="badge">{t('nav.errors', { number: problems })}</span>}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+      <main>
+        <h1 ref={heading} tabIndex={-1}>
+          {t(`steps.${step}.title`)}
+        </h1>
+        <p className="intro">{t(`steps.${step}.intro`)}</p>
+        <Step key={step} {...state} />
+        {ownFindings.length > 0 && (
+          <section aria-live="polite">
+            <h2>{t('report.here')}</h2>
+            <FindingList findings={ownFindings} />
+          </section>
+        )}
+        <div className="button-row step-buttons">
+          {previous && (
+            <button type="button" className="quiet" onClick={() => goTo(previous)}>
+              {t('nav.back', { step: t(`steps.${previous}.title`) })}
+            </button>
+          )}
+          {next && (
+            <button type="button" className="primary" onClick={() => goTo(next)}>
+              {t('nav.next', { step: t(`steps.${next}.title`) })}
+            </button>
+          )}
+        </div>
+      </main>
+      <footer>
+        <p>{t('app.disclaimer')}</p>
+        <p>{t('app.privacy')}</p>
+      </footer>
+    </div>
   );
 }

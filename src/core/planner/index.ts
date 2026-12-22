@@ -1,5 +1,14 @@
-import type { AccessRule, Device, ProjectFile, Site, Zone, ZoneRole } from '../model';
-import { findProfile, PROFILES } from '../profiles';
+import {
+  assignedPorts,
+  deviceOf,
+  type AccessRule,
+  type Device,
+  type ProjectFile,
+  type Site,
+  type Zone,
+  type ZoneRole,
+} from '../model';
+import { findProfile, portsOf, profileOf, PROFILES } from '../profiles';
 import {
   suggestHostAddresses,
   suggestManagementIps,
@@ -211,4 +220,55 @@ export function proposeProject(input: PlanInput): ProjectFile {
     sites: [{ ...site, access: input.access ?? [] }],
     siteLinks: [],
   };
+}
+
+/** Discards manual changes and returns to the suggested values. */
+export function resetToSuggestions(site: Site, part: 'addresses' | 'links' | 'ports'): Site {
+  const next = structuredClone(site);
+  if (part === 'links') {
+    next.links = suggestLinks(next);
+    return next;
+  }
+  if (part === 'ports') {
+    next.portAssignments = suggestPortAssignments(next);
+    return next;
+  }
+  const subnets = suggestSubnets(next);
+  for (const zone of next.zones) {
+    zone.subnet = subnets[zone.id]!;
+    const { gateway, start, end } = suggestHostAddresses(zone.subnet);
+    zone.gateway = gateway;
+    if (zone.dhcp.enabled) Object.assign(zone.dhcp, { start, end });
+  }
+  const managementIps = suggestManagementIps(next);
+  for (const device of next.devices) {
+    if (managementIps[device.id]) device.managementIp = managementIps[device.id];
+  }
+  const transit = suggestTransit(next);
+  if (transit) next.transit = transit;
+  return next;
+}
+
+/** Puts one port into a zone, or takes it out of use with zoneId null. */
+export function assignPort(site: Site, deviceId: string, portName: string, zoneId: string | null): Site {
+  const portAssignments = site.portAssignments.filter((assignment) => assignment.device !== deviceId);
+  const zoneOf = new Map(
+    site.portAssignments
+      .filter((assignment) => assignment.device === deviceId)
+      .flatMap((assignment) => assignedPorts(assignment).map((port) => [port, assignment.zone] as const)),
+  );
+  if (zoneId === null) zoneOf.delete(portName);
+  else zoneOf.set(portName, zoneId);
+
+  for (const { name, prefix, number } of portsOf(profileOf(deviceOf(site, deviceId)))) {
+    const zone = zoneOf.get(name);
+    if (!zone) continue;
+    const last = portAssignments.at(-1);
+    if (last?.device === deviceId && last.zone === zone && last.prefix === prefix && last.to === number - 1) {
+      portAssignments[portAssignments.length - 1] = { ...last, to: number };
+    } else {
+      portAssignments.push({ device: deviceId, prefix, from: number, to: number, zone });
+    }
+  }
+  return { ...site, portAssignments };
 }

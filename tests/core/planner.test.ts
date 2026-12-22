@@ -2,7 +2,9 @@ import { describe, expect, test } from 'vitest';
 import { loadProject, saveProject, siteOf, type Site } from '../../src/core/model';
 import {
   addZone,
+  assignPort,
   replan,
+  resetToSuggestions,
   setDeviceCount,
   suggestHostAddresses,
   suggestVlan,
@@ -132,5 +134,26 @@ describe('replan', () => {
     const site = edit(siteOf(exampleProject()), (next) => next.zones.splice(1, 1));
     expect(site.access).toEqual([{ from: 'mgmt', to: 'office', mode: 'oneWay' }]);
     expect(site.portAssignments.some(({ zone }) => zone === 'tech')).toBe(false);
+  });
+});
+
+describe('editing', () => {
+  test('assignPort splits and merges ranges', () => {
+    const site = siteOf(exampleProject());
+    const split = assignPort(site, 'sw1', 'FastEthernet0/4', null);
+    expect(split.portAssignments.slice(0, 2)).toMatchObject([{ from: 1, to: 3 }, { from: 5, to: 8 }]);
+    expect(assignPort(split, 'sw1', 'FastEthernet0/4', 'office')).toEqual(site);
+  });
+
+  test('resetToSuggestions discards manual changes', () => {
+    const site = siteOf(network('large'));
+    const changed = structuredClone(site);
+    changed.zones[0]!.gateway = '10.10.2.9';
+    changed.devices[1]!.managementIp = '10.10.3.40';
+    changed.links = [];
+    changed.portAssignments = [];
+    let reset = resetToSuggestions(changed, 'addresses');
+    reset = resetToSuggestions(reset, 'links');
+    expect(resetToSuggestions(reset, 'ports')).toEqual({ ...site, devices: reset.devices });
   });
 });

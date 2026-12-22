@@ -1,7 +1,565 @@
 {
   "app": {
     "title": "Plan2Config",
-    "tagline": "Plan a Cisco network, generate the configurations and verify them.",
-    "status": "Under construction."
+    "tagline": "Plan a Cisco network, generate the configurations and check them.",
+    "disclaimer": "Not affiliated with or endorsed by Cisco.",
+    "privacy": "Everything runs in your browser. Nothing is sent to a server."
+  },
+  "nav": {
+    "label": "Steps",
+    "next": "Next: {{step}}",
+    "back": "Back: {{step}}",
+    "errors": "{{number}} to fix"
+  },
+  "steps": {
+    "project": {
+      "title": "Project",
+      "intro": "Name the project and choose the private address range for all your networks. The suggested values work for most small offices."
+    },
+    "zones": {
+      "title": "Zones",
+      "intro": "A zone is a group of devices that belong together, for example an office or a guest Wi-Fi. Each zone gets its own VLAN and subnet."
+    },
+    "internet": {
+      "title": "Internet",
+      "intro": "Choose how the router gets its address from the provider, and which zones may use the internet."
+    },
+    "devices": {
+      "title": "Devices",
+      "intro": "Choose one router and at least one switch. If you add a layer 3 switch, it routes between the zones and the router only handles the internet."
+    },
+    "access": {
+      "title": "Access",
+      "intro": "All zones are separated at first. Tick a box if devices in one zone may open connections to another zone."
+    },
+    "ports": {
+      "title": "Ports and links",
+      "intro": "This is where the cables go. Pick a zone and click ports to change the suggestion."
+    },
+    "configs": {
+      "title": "Configurations",
+      "intro": "One configuration per device, for a device without earlier settings. Connect to the console, type \"enable\" and \"configure terminal\", then paste the text."
+    },
+    "check": {
+      "title": "Check",
+      "intro": "The plan and the generated configurations are checked automatically. You can also paste the output of a real device and compare it with the plan."
+    }
+  },
+  "errors": {
+    "required": "Enter a value.",
+    "tooLong": "Use at most 80 characters.",
+    "invalidIp": "Enter an IPv4 address, for example 10.10.10.1.",
+    "invalidSubnet": "Enter a network address with a prefix up to /30, for example 10.10.10.0/24.",
+    "invalidInterfaceAddress": "Enter an address with a prefix up to /30, for example 203.0.113.2/30.",
+    "notPrivate": "Use a private range: 10.0.0.0/8, 172.16.0.0/12 or 192.168.0.0/16.",
+    "invalidName": "Start with a letter. Use only A to Z, digits, hyphen and underscore, at most 32 characters.",
+    "reservedName": "This name is used internally. Choose another one.",
+    "nameTaken": "This name is already used.",
+    "invalidHostname": "Start with a letter. Use only letters, digits and hyphens.",
+    "invalidDomain": "Enter a domain name, for example example.internal.",
+    "invalidVlan": "Enter a VLAN ID from 1 to 4094.",
+    "invalidNumber": "Enter a whole number in the possible range."
+  },
+  "project": {
+    "name": "Project name",
+    "domain": "Domain name",
+    "domainHint": "Internal name, needed for the SSH key.",
+    "supernet": "Private address range",
+    "supernetHint": "All zones get their subnets from this range.",
+    "mode": "How to divide the range",
+    "readable": "Easy to read",
+    "readableHint": "256 addresses per zone. The VLAN ID is part of the address: VLAN 10 becomes 10.10.10.0/24.",
+    "compact": "Compact",
+    "compactHint": "Each subnet is only as large as needed (VLSM). Saves addresses but is harder to read.",
+    "infrastructure": "VLANs and networks for the infrastructure",
+    "native": "Native VLAN",
+    "nativeHint": "Unused VLAN for untagged frames on trunks.",
+    "parking": "Parking VLAN",
+    "parkingHint": "Unused ports are switched off and put here.",
+    "transit": "Transit network",
+    "transitHint": "Connects the router and the layer 3 switch."
+  },
+  "roles": {
+    "user": "Users",
+    "guest": "Guests",
+    "server": "Servers",
+    "management": "Management"
+  },
+  "zones": {
+    "name": "Name",
+    "role": "Used for",
+    "hosts": "Devices",
+    "reserve": "Reserve in %",
+    "wiredPorts": "Cable connections",
+    "addresses": "VLAN {{vlan}}, subnet {{subnet}}, gateway {{gateway}}",
+    "vlan": "VLAN ID",
+    "subnet": "Subnet",
+    "gateway": "Gateway",
+    "dhcp": "Assign addresses automatically (DHCP)",
+    "dhcpStart": "First DHCP address",
+    "dhcpEnd": "Last DHCP address",
+    "dns": "DNS server",
+    "add": "Add zone",
+    "remove": "Remove {{zone}}",
+    "reset": "Use suggested addresses"
+  },
+  "internet": {
+    "type": "Address from the provider",
+    "dhcp": "Automatic (DHCP)",
+    "dhcpHint": "The provider assigns the address. Choose this if you are not sure.",
+    "static": "Fixed address",
+    "staticHint": "The provider gave you an address and a gateway.",
+    "address": "Address of the router",
+    "addressHint": "With prefix, for example /30.",
+    "gateway": "Gateway of the provider",
+    "gatewayHint": "The next router on the provider side.",
+    "port": "Router port to the provider",
+    "zones": "Zones with internet access"
+  },
+  "devices": {
+    "router": "Router",
+    "switches": "Switches",
+    "names": "Names and addresses",
+    "more": "Add one {{model}}",
+    "less": "Remove one {{model}}",
+    "count": "Number of {{model}}",
+    "managementIp": "Management address",
+    "managementIpHint": "For SSH access to this switch.",
+    "models": {
+      "isr-1941": "2 gigabit ports, one for the provider and one for the network.",
+      "isr-2911": "3 gigabit ports, one stays free as a spare.",
+      "isr-4321": "2 gigabit ports, newer model with IOS XE.",
+      "c2960-24tt": "Layer 2, 24 ports with 100 Mbit/s and 2 gigabit ports.",
+      "c3560-24ps": "Layer 3, 24 ports with 100 Mbit/s and 2 gigabit ports.",
+      "c3650-24ps": "Layer 3, 24 gigabit ports and 4 slots for fibre modules. Needs a power supply in Packet Tracer."
+    },
+    "roles": {
+      "gateway": "Router to the internet",
+      "core": "Routes between the zones",
+      "access": "Connects the devices"
+    }
+  },
+  "access": {
+    "caption": "Rows are the zones that open a connection, columns are the zones they reach.",
+    "from": "From",
+    "cell": "{{from}} may reach {{to}}",
+    "oneWay": "{{from}} may reach {{to}}, but not the other way round.",
+    "oneWayNote": "One-way access only lets replies to TCP connections and pings back in. Replies to UDP are blocked, because access lists do not remember connections. Services such as DNS or SNMP need access in both directions."
+  },
+  "ports": {
+    "brush": "Zone for the ports you click",
+    "unused": "Unused",
+    "linkTo": "Link to {{device}}",
+    "links": "Links between devices",
+    "link": "Link {{number}}",
+    "endA": "From",
+    "endB": "To",
+    "port": "Port",
+    "trunk": "Trunk, carries all VLANs",
+    "routed": "Routed, transit network",
+    "addLink": "Add link",
+    "removeLink": "Remove link",
+    "resetPorts": "Use suggested ports",
+    "resetLinks": "Use suggested links"
+  },
+  "configs": {
+    "blocked": "The plan still has errors. Fix the steps marked in the list, then the configurations appear here.",
+    "warning": "Check every configuration before you use it on real devices. These configurations have not been tested in Packet Tracer yet.",
+    "devices": "Device",
+    "copy": "Copy configuration",
+    "copied": "Copied",
+    "manual": "Passwords and SSH key",
+    "manualIntro": "Type these commands on each device after you have pasted the configuration. Replace the parts in angle brackets with your own passwords. They are never part of a configuration or a project file, and SSH does not work without this step."
+  },
+  "severity": {
+    "error": "Error",
+    "warning": "Warning",
+    "hint": "Hint"
+  },
+  "report": {
+    "why": "Why this matters",
+    "here": "What to look at in this step",
+    "plan": "Plan",
+    "configs": "Generated configurations",
+    "passed": "All checks passed.",
+    "device": "Real device",
+    "deviceIntro": "Paste the output of one or more devices. It stays in memory until you leave this step and is never saved or sent.",
+    "pasteRunning": "Output of \"show running-config\" on {{device}}",
+    "pasteVlans": "Output of \"show vlan brief\" on {{device}}",
+    "deviceResult": "Result for the pasted devices",
+    "checklist": "Check by hand",
+    "checklistIntro": "The configuration does not show these points, or the tool does not check them:",
+    "manual": {
+      "rsa": "\"show crypto key mypubkey rsa\" lists a key with at least 2048 bits.",
+      "version": "\"show ip ssh\" reports version 2.0.",
+      "users": "A user and an enable secret exist, both with strong passwords.",
+      "saved": "The configuration is saved with \"copy running-config startup-config\"."
+    }
+  },
+  "checks": {
+    "P01": {
+      "title": "Subnets",
+      "explain": "Every address may exist only once. If subnets overlap, the router does not know where to send a packet.",
+      "overlap": {
+        "message": "{{zone}} ({{subnet}}) overlaps with {{other}} ({{otherSubnet}}).",
+        "fix": "Change one of the two subnets or use the suggested addresses."
+      },
+      "outside": {
+        "message": "{{zone}} ({{subnet}}) is outside the address range {{supernet}}.",
+        "fix": "Choose a subnet inside the range or a larger range."
+      },
+      "transit": {
+        "message": "The transit network {{subnet}} overlaps with a zone or is outside {{supernet}}.",
+        "fix": "Choose a free /30 network for the link between router and layer 3 switch."
+      },
+      "notReadable": {
+        "message": "{{zone}} uses {{subnet}}, so VLAN {{vlan}} is not visible in the address.",
+        "fix": "Nothing has to be fixed. The easy scheme needs a VLAN ID up to 255 and at most 253 devices including the reserve."
+      }
+    },
+    "P02": {
+      "title": "Subnet size",
+      "explain": "A subnet needs one address per device, one for the gateway, and a reserve so that it does not have to be rebuilt soon.",
+      "tooSmall": {
+        "message": "{{zone}} needs {{required}} addresses, but {{subnet}} only has {{available}}.",
+        "fix": "Choose a larger subnet, fewer devices or a smaller reserve."
+      },
+      "poolTooSmall": {
+        "message": "{{zone}} has {{hosts}} devices, but DHCP can only assign {{leases}} addresses.",
+        "fix": "Start the DHCP range earlier or choose a larger subnet."
+      }
+    },
+    "P03": {
+      "title": "Gateway and DHCP range",
+      "explain": "Devices only reach a gateway that is in their own subnet.",
+      "gateway": {
+        "message": "The gateway {{gateway}} of {{zone}} is not a usable address in {{subnet}}.",
+        "fix": "Use the first address of the subnet."
+      },
+      "dhcpRange": {
+        "message": "The DHCP range {{start}} to {{end}} of {{zone}} is not completely inside {{subnet}}.",
+        "fix": "Choose the first and last DHCP address inside the subnet."
+      },
+      "dhcpOrder": {
+        "message": "The DHCP range of {{zone}} starts at {{start}} but ends earlier, at {{end}}.",
+        "fix": "Swap the first and last address."
+      },
+      "gatewayInPool": {
+        "message": "The gateway {{gateway}} of {{zone}} is inside the DHCP range.",
+        "fix": "The configuration excludes this address. A gateway outside the range is easier to understand."
+      },
+      "wanGateway": {
+        "message": "{{address}} and the gateway {{gateway}} are not two different addresses in the same network.",
+        "fix": "Compare both values with the letter from your provider."
+      },
+      "transitAddress": {
+        "message": "Router and layer 3 switch need two different addresses in {{subnet}}.",
+        "fix": "Enter the transit network again. The addresses are then set automatically."
+      }
+    },
+    "P04": {
+      "title": "VLAN IDs",
+      "explain": "The VLAN ID separates the zones from each other. Two zones with the same ID would be one network.",
+      "duplicate": {
+        "message": "{{zone}} and {{other}} both use VLAN {{vlan}}.",
+        "fix": "Give one of them another ID."
+      },
+      "reserved": {
+        "message": "{{zone}} uses VLAN {{vlan}}, which is reserved.",
+        "fix": "Choose another ID. 1 and 1002 to 1005 are not available."
+      },
+      "defaultVlan": {
+        "message": "{{zone}} uses VLAN 1.",
+        "fix": "Choose another ID. VLAN 1 is the default for all ports, so new ports would belong to this zone by accident."
+      },
+      "infrastructure": {
+        "message": "{{zone}} uses VLAN {{vlan}}, which is planned as native or parking VLAN.",
+        "fix": "Choose another ID for the zone."
+      }
+    },
+    "P05": {
+      "title": "Number of ports",
+      "explain": "Every cable needs its own port on a switch.",
+      "notEnoughPorts": {
+        "message": "{{planned}} cable connections are planned, but only {{available}} ports are available.",
+        "fix": "Add a switch or reduce the cable connections of a zone."
+      },
+      "zoneShort": {
+        "message": "{{zone}} needs {{planned}} ports, but only {{assigned}} are assigned.",
+        "fix": "Assign more ports or use the suggested ports."
+      }
+    },
+    "P06": {
+      "title": "Routing between the zones",
+      "explain": "A switch only connects devices in the same VLAN. Between VLANs and to the internet, a router or layer 3 switch has to forward the packets.",
+      "noRoutingDevice": {
+        "message": "No device can route between the zones.",
+        "fix": "Choose a router."
+      },
+      "noInternetRouter": {
+        "message": "There is no router for the internet connection.",
+        "fix": "Choose a router. The layer 3 switches cannot translate addresses (NAT)."
+      },
+      "multipleRouters": {
+        "message": "The plan contains {{count}} routers.",
+        "fix": "Use one router. Several routers are planned for a later version."
+      },
+      "noSwitch": {
+        "message": "The plan contains no switch.",
+        "fix": "Add at least one switch."
+      },
+      "unconnected": {
+        "message": "{{device}} has no connection to the router.",
+        "fix": "Add a link or use the suggested links."
+      },
+      "multipleRouterLinks": {
+        "message": "{{device}} is connected to more than one switch port.",
+        "fix": "Keep one link. The same VLAN cannot use two router ports."
+      },
+      "coreNotAtRouter": {
+        "message": "{{device}} routes between the zones but is not directly connected to {{router}}.",
+        "fix": "Connect the router directly to this switch."
+      },
+      "wrongLinkType": {
+        "message": "The link between {{a}} and {{b}} has the wrong type.",
+        "fix": "Remove the link and add it again."
+      }
+    },
+    "P07": {
+      "title": "Port usage",
+      "explain": "One port can only do one job, and port names differ between models.",
+      "unknownPort": {
+        "message": "{{device}} has no port {{port}}.",
+        "fix": "Choose a port of this model or use the suggestion."
+      },
+      "usedTwice": {
+        "message": "{{port}} on {{device}} is used more than once.",
+        "fix": "Choose another port for one of the uses."
+      },
+      "noWanPort": {
+        "message": "{{device}} has no free port for the provider.",
+        "fix": "Remove a link from the router."
+      },
+      "needsModule": {
+        "message": "{{port}} on {{device}} is an empty slot.",
+        "fix": "Install a matching module or use a built-in port."
+      }
+    },
+    "C01": {
+      "title": "VLANs on trunks",
+      "explain": "A trunk carries several VLANs over one cable. If a VLAN is missing, its devices are cut off behind this link.",
+      "missing": {
+        "message": "{{port}} on {{device}} does not carry VLAN {{vlans}}.",
+        "fix": "Add it: switchport trunk allowed vlan add {{vlans}}"
+      },
+      "notTrunk": {
+        "message": "{{port}} on {{device}} is not a trunk.",
+        "fix": "Set the port: switchport mode trunk"
+      }
+    },
+    "C02": {
+      "title": "VLANs on the switch",
+      "explain": "A switch only forwards a VLAN that has been created on it.",
+      "missing": {
+        "message": "VLAN {{vlan}} is used on {{device}} but does not exist there.",
+        "fix": "Create it: vlan {{vlan}}"
+      },
+      "notCheckable": {
+        "message": "The VLANs of {{device}} cannot be checked.",
+        "fix": "Paste the output of \"show vlan brief\" as well. The running configuration usually does not list VLANs."
+      }
+    },
+    "C03": {
+      "title": "Native VLAN",
+      "explain": "Frames of the native VLAN have no tag. If both ends disagree, they end up in the wrong VLAN.",
+      "mismatch": {
+        "message": "{{a}} uses native VLAN {{vlanA}}, {{b}} uses {{vlanB}}.",
+        "fix": "Set the same native VLAN on both ends."
+      },
+      "notPlanned": {
+        "message": "{{port}} on {{device}} uses native VLAN {{vlan}}, planned is {{expected}}.",
+        "fix": "Set the planned VLAN and check the other end of the link."
+      }
+    },
+    "C04": {
+      "title": "Gateway",
+      "explain": "Without a working gateway, a zone cannot reach other zones or the internet.",
+      "missing": {
+        "message": "{{device}} has no gateway for {{zone}} (VLAN {{vlan}}).",
+        "fix": "Create the interface with the address {{expected}}."
+      },
+      "wrongAddress": {
+        "message": "{{port}} on {{device}} has the address {{actual}}, planned for {{zone}} is {{expected}}.",
+        "fix": "Correct it: ip address {{expected}}"
+      },
+      "shutdown": {
+        "message": "The gateway {{port}} for {{zone}} on {{device}} is switched off.",
+        "fix": "Switch on the interface and, on a router, its physical port: no shutdown"
+      }
+    },
+    "C05": {
+      "title": "Gateway from DHCP",
+      "explain": "DHCP also tells the devices which gateway to use. With a wrong one they get an address but no connection.",
+      "missing": {
+        "message": "{{device}} has no DHCP pool for {{zone}} ({{subnet}}).",
+        "fix": "Create a pool with the network {{subnet}}."
+      },
+      "wrongGateway": {
+        "message": "The DHCP pool for {{zone}} on {{device}} assigns the gateway {{actual}}, correct is {{gateway}}.",
+        "fix": "Correct it: default-router {{gateway}}"
+      }
+    },
+    "C06": {
+      "title": "Fixed addresses",
+      "explain": "DHCP could assign an address that a printer or server already uses. Then neither of them works reliably.",
+      "notExcluded": {
+        "message": "{{device}} may assign {{count}} addresses of {{zone}} that must stay free, between {{first}} and {{last}}.",
+        "fix": "Exclude them with: ip dhcp excluded-address"
+      }
+    },
+    "C07": {
+      "title": "Address translation (NAT)",
+      "explain": "Private addresses do not work on the internet. The router has to replace them with its public address.",
+      "noRule": {
+        "message": "{{device}} has no NAT rule for {{port}}.",
+        "fix": "Add: ip nat inside source list NAT-INSIDE interface {{port}} overload"
+      },
+      "noOverload": {
+        "message": "The NAT rule on {{device}} lacks the word \"overload\".",
+        "fix": "Add \"overload\". Otherwise only one device can use the public address at a time."
+      },
+      "missing": {
+        "message": "{{zone}} ({{subnet}}) is missing in the NAT rule on {{device}}.",
+        "fix": "Permit the subnet in the access list {{list}}."
+      }
+    },
+    "C08": {
+      "title": "NAT interfaces",
+      "explain": "The router only translates packets that go from an inside to an outside interface.",
+      "inside": {
+        "message": "\"ip nat inside\" is missing on {{port}} of {{device}}.",
+        "fix": "Add the command on this interface."
+      },
+      "outside": {
+        "message": "\"ip nat outside\" is missing on {{port}} of {{device}}.",
+        "fix": "Add the command on the port to the provider."
+      }
+    },
+    "C09": {
+      "title": "Access lists",
+      "explain": "Access lists enforce your access table. The first matching line decides, so the order matters.",
+      "missing": {
+        "message": "{{port}} on {{device}} has no access list, so {{zone}} can reach everything.",
+        "fix": "Add the access list in direction \"in\"."
+      },
+      "direction": {
+        "message": "The access list on {{port}} of {{device}} works in the wrong direction.",
+        "fix": "Use \"in\", so that packets from {{zone}} are filtered when they arrive."
+      },
+      "undefinedList": {
+        "message": "{{port}} on {{device}} uses the access list {{list}}, which does not exist.",
+        "fix": "Create the list or correct its name. Until then nothing is blocked."
+      },
+      "tooOpen": {
+        "message": "{{list}} on {{device}} permits traffic from {{zone}} to {{target}} that should be blocked.",
+        "fix": "Compare the list with the access table and check the order of its lines."
+      },
+      "tooStrict": {
+        "message": "{{list}} on {{device}} blocks traffic from {{zone}} to {{target}} that should be permitted.",
+        "fix": "Compare the list with the access table and check the order of its lines."
+      },
+      "notCheckable": {
+        "message": "{{list}} on {{device}} contains a line that this tool does not understand.",
+        "fix": "Check this list by hand."
+      }
+    },
+    "C10": {
+      "title": "Remote access",
+      "explain": "Telnet sends passwords as plain text. SSH is encrypted and should only be reachable from the management zone.",
+      "telnet": {
+        "message": "{{line}} on {{device}} accepts more than SSH, for example Telnet.",
+        "fix": "Set on this line: transport input ssh"
+      },
+      "noAccessClass": {
+        "message": "{{line}} on {{device}} is not limited to the management zone.",
+        "fix": "Add: access-class SSH-ACCESS in"
+      },
+      "accessClassOpen": {
+        "message": "The access list for {{line}} on {{device}} also permits addresses outside the management zone.",
+        "fix": "Only permit the management subnet in this list."
+      },
+      "accessClassBlocks": {
+        "message": "The access list for {{line}} on {{device}} blocks addresses of the management zone.",
+        "fix": "Permit the whole management subnet in this list."
+      },
+      "shouldBeOff": {
+        "message": "{{line}} on {{device}} is open, but the plan has no management zone.",
+        "fix": "Add a management zone or set: transport input none"
+      },
+      "noVty": {
+        "message": "The text for {{device}} contains no \"line vty\" section.",
+        "fix": "Paste the complete output of \"show running-config\"."
+      }
+    },
+    "D01": {
+      "title": "Hostname",
+      "explain": "A different name can mean that you pasted the output of another device.",
+      "hostname": {
+        "message": "The device is called {{actual}}, planned is {{device}}.",
+        "fix": "Check the device or set: hostname {{device}}"
+      }
+    },
+    "D02": {
+      "title": "Switch ports",
+      "explain": "The port decides which zone a device belongs to. Open unused ports let anyone connect.",
+      "wrongVlan": {
+        "message": "{{port}} on {{device}} is in VLAN {{actual}}, planned for {{zone}} is {{expected}}.",
+        "fix": "Set on this port: switchport access vlan {{expected}}"
+      },
+      "notAccess": {
+        "message": "{{port}} on {{device}} is a trunk, but it is planned for devices in {{zone}}.",
+        "fix": "Set on this port: switchport mode access"
+      },
+      "shutdown": {
+        "message": "{{port}} on {{device}} is planned for {{zone}} but switched off.",
+        "fix": "Switch it on: no shutdown"
+      },
+      "unusedOpen": {
+        "message": "Unused ports on {{device}} are switched on: {{ports}}.",
+        "fix": "Switch them off: shutdown"
+      }
+    },
+    "D03": {
+      "title": "Addresses of the infrastructure",
+      "explain": "Router and switches need the planned addresses so that they can reach each other.",
+      "address": {
+        "message": "{{port}} on {{device}} has the address {{actual}}, planned is {{expected}}.",
+        "fix": "Correct it: ip address {{expected}}"
+      },
+      "shutdown": {
+        "message": "{{port}} on {{device}} is switched off.",
+        "fix": "Switch it on: no shutdown"
+      }
+    },
+    "D04": {
+      "title": "Routes",
+      "explain": "A route tells a device where to send packets for networks it is not connected to.",
+      "route": {
+        "message": "A route is missing on {{device}}.",
+        "fix": "Add: ip route {{route}}"
+      },
+      "defaultGateway": {
+        "message": "{{device}} uses the gateway {{actual}}, planned is {{expected}}.",
+        "fix": "Set: ip default-gateway {{expected}}"
+      }
+    },
+    "D05": {
+      "title": "Routing on the switch",
+      "explain": "A layer 3 switch only forwards packets between VLANs after routing has been switched on.",
+      "ipRouting": {
+        "message": "Routing is switched off on {{device}}.",
+        "fix": "Switch it on: ip routing"
+      }
+    }
   }
 }

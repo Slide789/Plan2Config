@@ -1,5 +1,7 @@
+import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import de from '../../src/i18n/de.json';
+import { FINDING_VARIANTS } from '../../src/core/verify';
 import en from '../../src/i18n/en.json';
 
 function flatten(node: object, prefix = ''): [string, unknown][] {
@@ -22,4 +24,40 @@ test.each([
 ])('%s has no empty texts', (_language, texts) => {
   const empty = flatten(texts).filter(([, value]) => typeof value !== 'string' || value.trim() === '');
   expect(empty).toEqual([]);
+});
+
+const sources = readdirSync('src', { recursive: true, encoding: 'utf8' })
+  .filter((file) => /\.tsx?$/.test(file))
+  .map((file) => readFileSync(`src/${file}`, 'utf8'))
+  .join('\n');
+
+test('every key in the code exists', () => {
+  const used = [...sources.matchAll(/\bt\(\s*'([^']+)'/g)].map((match) => match[1]!);
+  expect(used.length).toBeGreaterThan(50);
+  expect(used.filter((key) => !keys(en).includes(key))).toEqual([]);
+});
+
+test('every validation message has a text', () => {
+  const schema = readFileSync('src/core/model/schema.ts', 'utf8');
+  const codes = [...schema.matchAll(/, '([a-z]+[A-Z]\w*|required)'\)/g)].map((match) => match[1]!);
+  expect(codes.length).toBeGreaterThan(10);
+  // Ids and port names are not typed in by the user.
+  const missing = new Set(codes.filter((code) => !Object.keys(en.errors).includes(code)));
+  expect([...missing].sort()).toEqual(['invalidId', 'invalidPort']);
+});
+
+test('every finding has a title, an explanation, a message and a fix', () => {
+  const needed = Object.entries(FINDING_VARIANTS).flatMap(([code, variants]) => [
+    `checks.${code}.title`,
+    `checks.${code}.explain`,
+    ...variants.flatMap((variant) => [`checks.${code}.${variant}.message`, `checks.${code}.${variant}.fix`]),
+  ]);
+  const existing = keys({ checks: en.checks });
+  expect(existing).toEqual(needed.sort());
+});
+
+test('both languages use the same placeholders', () => {
+  const placeholders = (node: object) =>
+    flatten(node).map(([key, text]) => `${key}: ${[...new Set(String(text).match(/{{\w+}}/g))].sort().join(' ')}`);
+  expect(placeholders(de).sort()).toEqual(placeholders(en).sort());
 });
