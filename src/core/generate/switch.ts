@@ -1,0 +1,150 @@
+import { netmask, parseSubnet } from '../ip';
+import { assignedPorts, deviceOf, linksOf, managementZone, type Device, type Site } from '../model';
+import { portsOf, profileOf } from '../profiles';
+import { block, type ConfigBlock } from './blocks';
+import { zoneMask } from './router';
+import { aclBlocks, aclName, basicsBlock, dhcpBlocks, sshBlock } from './services';
+
+export function switchBlocks(site: Site, device: Device, domain: string): ConfigBlock[] {
+  const { features } = profileOf(device);
+  const routesVlans = device.role === 'core';
+  const blocks = [basicsBlock(device.hostname, domain), vlanBlock(site)];
+  if (routesVlans && features.needsIpRoutingCommand) blocks.push(block('ipRouting', ['ip routing']));
+
+  for (const { link, own, peer } of linksOf(site, device.id)) {
+    const peerName = deviceOf(site, peer.device).hostname;
+    blocks.push(
+      link.type === 'routed'
+        ? transitBlock(site, own.port, peerName)
+        : trunkBlock(site, own.port, peerName, features.needsTrunkEncapsulation),
+    );
+  }
+  blocks.push(...accessPortBlocks(site, device), ...unusedPortBlocks(site, device));
+
+  if (routesVlans) {
+    blocks.push(...sviBlocks(site), ...dhcpBlocks(site), ...aclBlocks(site));
+    if (site.transit) blocks.push(block('routes', [`ip route 0.0.0.0 0.0.0.0 ${site.transit.routerAddress}`]));
+  } else {
+    blocks.push(...managementBlocks(site, device));
+  }
+  return [...blocks, sshBlock(site)];
+}
+
+function vlanBlock(site: Site): ConfigBlock {
+  return block('vlans', [
+    ...site.zones.flatMap((zone) => [`vlan ${zone.vlan}`, ` name ${zone.name}`]),
+    `vlan ${site.vlans.parking}`,
+    ' name PARKING',
+    `vlan ${site.vlans.native}`,
+    ' name NATIVE',
+  ]);
+}
+
+function trunkBlock(site: Site, port: string, peerName: string, needsEncapsulation: boolean): ConfigBlock {
+  const vlans = site.zones.map((zone) => zone.vlan).sort((a, b) => a - b);
+  return block(
+    'trunk',
+    [
+      `interface ${port}`,
+      ` description Trunk to ${peerName}`,
+      ...(needsEncapsulation ? [' switchport trunk encapsulation dot1q'] : []),
+      ' switchport mode trunk',
+      ` switchport trunk native vlan ${site.vlans.native}`,
+      ` switchport trunk allowed vlan ${vlans.length > 0 ? vlans.join(',') : 'none'}`,
+      ' switchport nonegotiate',
+      ' no shutdown',
+    ],
+    port,
+  );
+}
+
+function transitBlock(site: Site, port: string, peerName: string): ConfigBlock {
+  const transit = site.transit!;
+  return block(
+    'transit',
+    [
+      `interface ${port}`,
+      ` description Transit to ${peerName}`,
+      ' no switchport',
+      ` ip address ${transit.switchAddress} ${netmask(parseSubnet(transit.subnet).prefix)}`,
+      ' no shutdown',
+    ],
+    port,
+  );
+}
+
+function interfaceCommand(prefix: string, from: number, to: number): string {
+  return from === to ? `interface ${prefix}${from}` : `interface range ${prefix}${from} - ${to}`;
+}
+
+function accessPortBlocks(site: Site, device: Device): ConfigBlock[] {
+  return site.portAssignments
+    .filter((assignment) => assignment.device === device.id)
+    .map(({ prefix, from, to, zone: zoneId }) => {
+      const zone = site.zones.find((candidate) => candidate.id === zoneId)!;
+      return block(
+        'accessPorts',
+        [
+          interfaceCommand(prefix, from, to),
+          ` description ${zone.name}`,
+          ' switchport mode access',
+          ` switchport access vlan ${zone.vlan}`,
+          ' no shutdown',
+        ],
+        zone.name,
+      );
+    });
+}
+
+function unusedPortBlocks(site: Site, device: Device): ConfigBlock[] {
+  const used = new Set([
+    ...linksOf(site, device.id).map(({ own }) => own.port),
+    ...site.portAssignments.filter((assignment) => assignment.device === device.id).flatMap(assignedPorts),
+  ]);
+  const ranges: { prefix: string; from: number; to: number }[] = [];
+  for (const { name, prefix, number } of portsOf(profileOf(device))) {
+    if (used.has(name)) continue;
+    const last = ranges.at(-1);
+    if (last?.prefix === prefix && last.to === number - 1) last.to = number;
+    else ranges.push({ prefix, from: number, to: number });
+  }
+  return ranges.map(({ prefix, from, to }) =>
+    block('unusedPorts', [
+      interfaceCommand(prefix, from, to),
+      ' description Unused',
+      ' switchport mode access',
+      ` switchport access vlan ${site.vlans.parking}`,
+      ' shutdown',
+    ]),
+  );
+}
+
+function sviBlocks(site: Site): ConfigBlock[] {
+  return site.zones.map((zone) =>
+    block(
+      'svi',
+      [
+        `interface Vlan${zone.vlan}`,
+        ` description ${zone.name}`,
+        ` ip address ${zone.gateway} ${zoneMask(zone)}`,
+        ` ip access-group ${aclName(zone)} in`,
+        ' no shutdown',
+      ],
+      zone.name,
+    ),
+  );
+}
+
+function managementBlocks(site: Site, device: Device): ConfigBlock[] {
+  const zone = managementZone(site);
+  if (!zone || !device.managementIp) return [];
+  return [
+    block('managementAddress', [
+      `interface Vlan${zone.vlan}`,
+      ` description ${zone.name}`,
+      ` ip address ${device.managementIp} ${zoneMask(zone)}`,
+      ' no shutdown',
+    ]),
+    block('defaultGateway', [`ip default-gateway ${zone.gateway}`]),
+  ];
+}
