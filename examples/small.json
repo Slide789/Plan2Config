@@ -1,0 +1,179 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Demo Small",
+    "domain": "example.internal"
+  },
+  "sites": [
+    {
+      "id": "hq",
+      "name": "HQ",
+      "addressing": {
+        "supernet": "10.10.0.0/16",
+        "mode": "readable"
+      },
+      "vlans": {
+        "native": 999,
+        "parking": 998
+      },
+      "wan": {
+        "type": "static",
+        "address": "203.0.113.2/30",
+        "gateway": "203.0.113.1"
+      },
+      "zones": [
+        {
+          "id": "office",
+          "name": "OFFICE",
+          "role": "user",
+          "vlan": 10,
+          "hosts": 20,
+          "reservePercent": 30,
+          "wiredPorts": 8,
+          "subnet": "10.10.10.0/24",
+          "gateway": "10.10.10.1",
+          "dhcp": {
+            "enabled": true,
+            "start": "10.10.10.51",
+            "end": "10.10.10.254",
+            "dns": [
+              "9.9.9.9"
+            ]
+          },
+          "internet": true
+        },
+        {
+          "id": "tech",
+          "name": "TECH",
+          "role": "user",
+          "vlan": 20,
+          "hosts": 15,
+          "reservePercent": 30,
+          "wiredPorts": 8,
+          "subnet": "10.10.20.0/24",
+          "gateway": "10.10.20.1",
+          "dhcp": {
+            "enabled": true,
+            "start": "10.10.20.51",
+            "end": "10.10.20.254",
+            "dns": [
+              "9.9.9.9"
+            ]
+          },
+          "internet": true
+        },
+        {
+          "id": "guest",
+          "name": "GUEST",
+          "role": "guest",
+          "vlan": 30,
+          "hosts": 60,
+          "reservePercent": 30,
+          "wiredPorts": 4,
+          "subnet": "10.10.30.0/24",
+          "gateway": "10.10.30.1",
+          "dhcp": {
+            "enabled": true,
+            "start": "10.10.30.51",
+            "end": "10.10.30.254",
+            "dns": [
+              "9.9.9.9"
+            ]
+          },
+          "internet": true
+        },
+        {
+          "id": "mgmt",
+          "name": "MGMT",
+          "role": "management",
+          "vlan": 99,
+          "hosts": 5,
+          "reservePercent": 30,
+          "wiredPorts": 2,
+          "subnet": "10.10.99.0/24",
+          "gateway": "10.10.99.1",
+          "dhcp": {
+            "enabled": false
+          },
+          "internet": false
+        }
+      ],
+      "access": [
+        {
+          "from": "office",
+          "to": "tech",
+          "mode": "both"
+        },
+        {
+          "from": "mgmt",
+          "to": "office",
+          "mode": "oneWay"
+        },
+        {
+          "from": "mgmt",
+          "to": "tech",
+          "mode": "oneWay"
+        }
+      ],
+      "devices": [
+        {
+          "id": "rt1",
+          "profile": "isr-1941",
+          "hostname": "RT-HQ-01",
+          "role": "gateway"
+        },
+        {
+          "id": "sw1",
+          "profile": "c2960-24tt",
+          "hostname": "SW-HQ-01",
+          "role": "access",
+          "managementIp": "10.10.99.11"
+        }
+      ],
+      "links": [
+        {
+          "type": "trunk",
+          "a": {
+            "device": "rt1",
+            "port": "GigabitEthernet0/1"
+          },
+          "b": {
+            "device": "sw1",
+            "port": "GigabitEthernet0/1"
+          }
+        }
+      ],
+      "portAssignments": [
+        {
+          "device": "sw1",
+          "prefix": "FastEthernet0/",
+          "from": 1,
+          "to": 8,
+          "zone": "office"
+        },
+        {
+          "device": "sw1",
+          "prefix": "FastEthernet0/",
+          "from": 9,
+          "to": 16,
+          "zone": "tech"
+        },
+        {
+          "device": "sw1",
+          "prefix": "FastEthernet0/",
+          "from": 17,
+          "to": 20,
+          "zone": "guest"
+        },
+        {
+          "device": "sw1",
+          "prefix": "FastEthernet0/",
+          "from": 21,
+          "to": 22,
+          "zone": "mgmt"
+        }
+      ]
+    }
+  ],
+  "siteLinks": []
+}

@@ -1,0 +1,17 @@
+{
+  "id": "isr-2911",
+  "displayName": "ISR 2911",
+  "kind": "router",
+  "os": "ios",
+  "ports": [
+    { "prefix": "GigabitEthernet0/", "from": 0, "to": 2, "use": "routed" }
+  ],
+  "features": {
+    "layer3": true,
+    "needsIpRoutingCommand": false,
+    "needsTrunkEncapsulation": false,
+    "nat": true,
+    "dhcpServer": true
+  },
+  "verifiedIn": null
+}

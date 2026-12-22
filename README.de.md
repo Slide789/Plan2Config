@@ -1,0 +1,17 @@
+# Plan2Config
+
+Plant ein Cisco-Netzwerk, erzeugt daraus die Konfiguration für jedes Gerät und prüft sie gegen den Plan.
+
+**[Plan2Config öffnen](https://slide789.github.io/Plan2Config/)** | [Full version in English](README.md)
+
+> **Stand:** Alle drei Schritte funktionieren und sind automatisch getestet. Die Abnahme in Packet Tracer steht noch aus, siehe [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). Prüfe jede Konfiguration, bevor du sie auf echten Geräten verwendest.
+
+1. **Planen:** Ein Assistent fragt nach Bereichen, Internetanschluss, Geräten und Zugriffsrechten. VLANs, Subnetze, DHCP-Bereiche, Ports und Kabel schlägt er vor, jeder Wert lässt sich ändern.
+2. **Generieren:** Jeder Router und Switch bekommt eine vollständige Konfiguration mit Erklärungen, die man ausblenden kann.
+3. **Prüfen:** Das Tool sucht nach typischen Fehlern, im Plan, in den erzeugten Konfigurationen und in eingefügten Ausgaben echter Geräte.
+
+Unterstützt werden die Router ISR 1941, 2911 und 4321 sowie die Switches Catalyst 2960-24TT, 3560-24PS und 3650-24PS.
+
+Alles läuft im Browser, es werden keine Daten gesendet. Passwörter stehen nie in einer Konfiguration oder Projektdatei.
+
+Lizenz: [MIT](LICENSE). Kein Angebot von Cisco und nicht von Cisco geprüft oder unterstützt.

@@ -17,8 +17,10 @@ Read by the project owner on 2026-12-22 with `show version` and `show ip interfa
 - Router ports are administratively down by default, so the generated configuration needs `no shutdown`. Switch ports are enabled by default.
 - The 3650 needed power connected by hand before it could be used.
 - The ISR 4321 has two free NIM slots (seen in the Physical tab).
+- GigabitEthernet1/1/1–4 on the 3650 are slots for SFP modules (Cisco data sheet: 4 x 1G SFP uplinks). Without a module no cable can be connected, so the planner prefers the built-in copper ports GigabitEthernet1/0/x for links.
 
 ## Not checked yet
 
+- Whether the empty SFP slots of the 3650 behave the same way in Packet Tracer.
 - Exact Packet Tracer version. `verifiedIn` stays `null` in the profiles until it is known.
 - Whether the devices accept the commands Plan2Config will generate. This is part of the acceptance test in work package 8.

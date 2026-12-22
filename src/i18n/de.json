@@ -2,6 +2,686 @@
   "app": {
     "title": "Plan2Config",
     "tagline": "Cisco-Netzwerk planen, Konfigurationen erzeugen und prüfen.",
-    "status": "Im Aufbau."
+    "disclaimer": "Kein Angebot von Cisco und nicht von Cisco geprüft oder unterstützt.",
+    "privacy": "Alles läuft in deinem Browser. Es wird nichts an einen Server gesendet."
+  },
+  "nav": {
+    "label": "Schritte",
+    "next": "Weiter: {{step}}",
+    "back": "Zurück: {{step}}",
+    "errors": "{{number}} zu beheben"
+  },
+  "steps": {
+    "project": {
+      "title": "Projekt",
+      "intro": "Gib dem Projekt einen Namen und wähle den privaten Adressbereich für alle deine Netze. Die vorgeschlagenen Werte passen für die meisten kleinen Büros."
+    },
+    "zones": {
+      "title": "Bereiche",
+      "intro": "Ein Bereich ist eine Gruppe von Geräten, die zusammengehören, zum Beispiel ein Büro oder ein Gäste-WLAN. Jeder Bereich bekommt ein eigenes VLAN und ein eigenes Subnetz."
+    },
+    "internet": {
+      "title": "Internet",
+      "intro": "Wähle, wie der Router seine Adresse vom Provider bekommt und welche Bereiche ins Internet dürfen."
+    },
+    "devices": {
+      "title": "Geräte",
+      "intro": "Wähle einen Router und mindestens einen Switch. Nimmst du einen Layer-3-Switch dazu, routet er zwischen den Bereichen und der Router kümmert sich nur ums Internet."
+    },
+    "access": {
+      "title": "Zugriff",
+      "intro": "Zuerst sind alle Bereiche voneinander getrennt. Setz einen Haken, wenn Geräte aus einem Bereich Verbindungen zu einem anderen aufbauen dürfen."
+    },
+    "ports": {
+      "title": "Ports und Kabel",
+      "intro": "Hier siehst du, wohin die Kabel kommen. Wähle einen Bereich und klick auf Ports, um den Vorschlag zu ändern."
+    },
+    "configs": {
+      "title": "Konfigurationen",
+      "intro": "Eine Konfiguration pro Gerät, gedacht für ein Gerät ohne frühere Einstellungen. Verbinde dich mit der Konsole, gib „enable“ und „configure terminal“ ein und füge dann den Text ein."
+    },
+    "check": {
+      "title": "Prüfung",
+      "intro": "Der Plan und die erzeugten Konfigurationen werden automatisch geprüft. Du kannst auch die Ausgabe eines echten Geräts einfügen und mit dem Plan vergleichen."
+    },
+    "diagram": {
+      "title": "Netzplan",
+      "intro": "Das ist dein Netz. Verschiebe Geräte mit der Maus und zieh eine Linie von einem Gerät zum anderen, um eine Verbindung hinzuzufügen."
+    }
+  },
+  "errors": {
+    "required": "Gib einen Wert ein.",
+    "tooLong": "Nimm höchstens 80 Zeichen.",
+    "invalidIp": "Gib eine IPv4-Adresse ein, zum Beispiel 10.10.10.1.",
+    "invalidSubnet": "Gib eine Netzadresse mit Präfix bis /30 ein, zum Beispiel 10.10.10.0/24.",
+    "invalidInterfaceAddress": "Gib eine Adresse mit Präfix bis /30 ein, zum Beispiel 203.0.113.2/30.",
+    "notPrivate": "Nimm einen privaten Bereich: 10.0.0.0/8, 172.16.0.0/12 oder 192.168.0.0/16.",
+    "invalidName": "Beginne mit einem Buchstaben. Erlaubt sind A bis Z, Ziffern, Binde- und Unterstrich, höchstens 32 Zeichen.",
+    "reservedName": "Dieser Name wird intern verwendet. Wähle einen anderen.",
+    "nameTaken": "Dieser Name ist schon vergeben.",
+    "invalidHostname": "Beginne mit einem Buchstaben. Erlaubt sind nur Buchstaben, Ziffern und Bindestriche.",
+    "invalidDomain": "Gib einen Domainnamen ein, zum Beispiel example.internal.",
+    "invalidVlan": "Gib eine VLAN-ID von 1 bis 4094 ein.",
+    "invalidNumber": "Gib eine ganze Zahl im möglichen Bereich ein."
+  },
+  "project": {
+    "name": "Projektname",
+    "domain": "Domainname",
+    "domainHint": "Interner Name, wird für den SSH-Schlüssel gebraucht.",
+    "supernet": "Privater Adressbereich",
+    "supernetHint": "Alle Bereiche bekommen ihre Subnetze aus diesem Adressbereich.",
+    "mode": "Aufteilung des Adressbereichs",
+    "readable": "Gut lesbar",
+    "readableHint": "256 Adressen pro Bereich. Die VLAN-ID steckt in der Adresse: VLAN 10 wird zu 10.10.10.0/24.",
+    "compact": "Kompakt",
+    "compactHint": "Jedes Subnetz ist nur so groß wie nötig (VLSM). Das spart Adressen, ist aber schwerer zu lesen.",
+    "infrastructure": "VLANs und Netze für die Infrastruktur",
+    "native": "Native VLAN",
+    "nativeHint": "Ungenutztes VLAN für Frames ohne Markierung auf Trunks.",
+    "parking": "Parkplatz-VLAN",
+    "parkingHint": "Freie Ports werden abgeschaltet und hierher gelegt.",
+    "transit": "Transitnetz",
+    "transitHint": "Verbindet Router und Layer-3-Switch."
+  },
+  "roles": {
+    "user": "Benutzer",
+    "guest": "Gäste",
+    "server": "Server",
+    "management": "Management"
+  },
+  "zones": {
+    "name": "Name",
+    "role": "Zweck",
+    "hosts": "Geräte",
+    "reserve": "Reserve in %",
+    "wiredPorts": "Kabelanschlüsse",
+    "addresses": "VLAN {{vlan}}, Subnetz {{subnet}}, Gateway {{gateway}}",
+    "vlan": "VLAN-ID",
+    "subnet": "Subnetz",
+    "gateway": "Gateway",
+    "dhcp": "Adressen automatisch vergeben (DHCP)",
+    "dhcpStart": "Erste DHCP-Adresse",
+    "dhcpEnd": "Letzte DHCP-Adresse",
+    "dns": "DNS-Server",
+    "add": "Bereich hinzufügen",
+    "remove": "{{zone}} entfernen",
+    "reset": "Vorgeschlagene Adressen verwenden"
+  },
+  "internet": {
+    "type": "Adresse vom Provider",
+    "dhcp": "Automatisch (DHCP)",
+    "dhcpHint": "Der Provider vergibt die Adresse. Nimm das, wenn du unsicher bist.",
+    "static": "Feste Adresse",
+    "staticHint": "Du hast vom Provider eine Adresse und ein Gateway bekommen.",
+    "address": "Adresse des Routers",
+    "addressHint": "Mit Präfix, zum Beispiel /30.",
+    "gateway": "Gateway des Providers",
+    "gatewayHint": "Der nächste Router auf der Seite des Providers.",
+    "port": "Router-Port zum Provider",
+    "zones": "Bereiche mit Internetzugang"
+  },
+  "devices": {
+    "router": "Router",
+    "switches": "Switches",
+    "names": "Namen und Adressen",
+    "more": "Einen {{model}} hinzufügen",
+    "less": "Einen {{model}} entfernen",
+    "count": "Anzahl {{model}}",
+    "managementIp": "Management-Adresse",
+    "managementIpHint": "Für den SSH-Zugriff auf diesen Switch.",
+    "models": {
+      "isr-1941": "2 Gigabit-Ports, einer für den Provider und einer für das Netz.",
+      "isr-2911": "3 Gigabit-Ports, einer bleibt als Reserve frei.",
+      "isr-4321": "2 Gigabit-Ports, neueres Modell mit IOS XE.",
+      "c2960-24tt": "Layer 2, 24 Ports mit 100 Mbit/s und 2 Gigabit-Ports.",
+      "c3560-24ps": "Layer 3, 24 Ports mit 100 Mbit/s und 2 Gigabit-Ports.",
+      "c3650-24ps": "Layer 3, 24 Gigabit-Ports und 4 Steckplätze für Glasfasermodule. Braucht in Packet Tracer ein Netzteil."
+    },
+    "roles": {
+      "gateway": "Router zum Internet",
+      "core": "Routet zwischen den Bereichen",
+      "access": "Schließt die Geräte an"
+    }
+  },
+  "access": {
+    "caption": "Die Zeilen sind die Bereiche, die eine Verbindung aufbauen, die Spalten die Bereiche, die sie erreichen.",
+    "from": "Von",
+    "cell": "{{from}} darf {{to}} erreichen",
+    "oneWay": "{{from}} darf {{to}} erreichen, aber nicht umgekehrt.",
+    "oneWayNote": "Bei Zugriff in eine Richtung kommen nur Antworten auf TCP-Verbindungen und Pings zurück. UDP-Antworten werden gesperrt, weil sich ACLs keine Verbindungen merken. Dienste wie DNS oder SNMP brauchen Zugriff in beide Richtungen."
+  },
+  "ports": {
+    "brush": "Bereich für die Ports, die du anklickst",
+    "unused": "Frei",
+    "linkTo": "Verbindung zu {{device}}",
+    "links": "Verbindungen zwischen Geräten",
+    "link": "Verbindung {{number}}",
+    "endA": "Von",
+    "endB": "Zu",
+    "port": "Port",
+    "trunk": "Trunk, überträgt alle VLANs",
+    "routed": "Geroutet, Transitnetz",
+    "addLink": "Verbindung hinzufügen",
+    "removeLink": "Verbindung entfernen",
+    "resetPorts": "Vorgeschlagene Ports verwenden",
+    "resetLinks": "Vorgeschlagene Verbindungen verwenden"
+  },
+  "configs": {
+    "blocked": "Der Plan enthält noch Fehler. Behebe sie in den markierten Schritten, dann erscheinen hier die Konfigurationen.",
+    "warning": "Prüfe jede Konfiguration, bevor du sie auf echten Geräten verwendest. Diese Konfigurationen sind noch nicht in Packet Tracer getestet.",
+    "devices": "Gerät",
+    "copy": "Konfiguration kopieren",
+    "copied": "Kopiert",
+    "manual": "Passwörter und SSH-Schlüssel",
+    "manualIntro": "Gib diese Befehle auf jedem Gerät ein, nachdem du die Konfiguration eingefügt hast. Ersetze die Teile in spitzen Klammern durch eigene Passwörter. Sie stehen nie in einer Konfiguration oder Projektdatei, und ohne diesen Schritt funktioniert SSH nicht.",
+    "download": "Konfiguration herunterladen",
+    "downloadAll": "Alle herunterladen"
+  },
+  "severity": {
+    "error": "Fehler",
+    "warning": "Warnung",
+    "hint": "Hinweis"
+  },
+  "report": {
+    "why": "Warum das wichtig ist",
+    "here": "Was in diesem Schritt auffällt",
+    "plan": "Plan",
+    "configs": "Erzeugte Konfigurationen",
+    "passed": "Alle Prüfungen bestanden.",
+    "device": "Echtes Gerät",
+    "deviceIntro": "Füge die Ausgabe von einem oder mehreren Geräten ein. Sie bleibt nur im Arbeitsspeicher, bis du diesen Schritt verlässt, und wird nie gespeichert oder gesendet.",
+    "pasteRunning": "Ausgabe von „show running-config“ auf {{device}}",
+    "pasteVlans": "Ausgabe von „show vlan brief“ auf {{device}}",
+    "deviceResult": "Ergebnis für die eingefügten Geräte",
+    "checklist": "Von Hand prüfen",
+    "checklistIntro": "Diese Punkte sieht man in der Konfiguration nicht oder das Tool prüft sie nicht:",
+    "manual": {
+      "rsa": "„show crypto key mypubkey rsa“ zeigt einen Schlüssel mit mindestens 2048 Bit.",
+      "version": "„show ip ssh“ meldet Version 2.0.",
+      "users": "Ein Benutzer und ein enable secret sind angelegt, beide mit sicheren Passwörtern.",
+      "saved": "Die Konfiguration ist mit „copy running-config startup-config“ gespeichert."
+    }
+  },
+  "checks": {
+    "P01": {
+      "title": "Subnetze",
+      "explain": "Jede Adresse darf es nur einmal geben. Überlappen sich Subnetze, weiß der Router nicht, wohin ein Paket gehört.",
+      "overlap": {
+        "message": "{{zone}} ({{subnet}}) überlappt sich mit {{other}} ({{otherSubnet}}).",
+        "fix": "Ändere eines der beiden Subnetze oder nimm die vorgeschlagenen Adressen."
+      },
+      "outside": {
+        "message": "{{zone}} ({{subnet}}) liegt außerhalb des Adressbereichs {{supernet}}.",
+        "fix": "Wähle ein Subnetz innerhalb des Adressbereichs oder einen größeren Adressbereich."
+      },
+      "transit": {
+        "message": "Das Transitnetz {{subnet}} überlappt sich mit einem Bereich oder liegt außerhalb von {{supernet}}.",
+        "fix": "Wähle ein freies /30-Netz für die Verbindung zwischen Router und Layer-3-Switch."
+      },
+      "notReadable": {
+        "message": "{{zone}} nutzt {{subnet}}, deshalb ist VLAN {{vlan}} nicht an der Adresse erkennbar.",
+        "fix": "Du musst nichts ändern. Das lesbare Schema braucht eine VLAN-ID bis 255 und höchstens 253 Geräte samt Reserve."
+      }
+    },
+    "P02": {
+      "title": "Größe des Subnetzes",
+      "explain": "Ein Subnetz braucht eine Adresse pro Gerät, eine für das Gateway und eine Reserve, damit es nicht bald umgebaut werden muss.",
+      "tooSmall": {
+        "message": "{{zone}} braucht {{required}} Adressen, {{subnet}} hat aber nur {{available}}.",
+        "fix": "Wähle ein größeres Subnetz, weniger Geräte oder eine kleinere Reserve."
+      },
+      "poolTooSmall": {
+        "message": "{{zone}} hat {{hosts}} Geräte, DHCP kann aber nur {{leases}} Adressen vergeben.",
+        "fix": "Lass den DHCP-Bereich früher beginnen oder wähle ein größeres Subnetz."
+      }
+    },
+    "P03": {
+      "title": "Gateway und DHCP-Bereich",
+      "explain": "Geräte erreichen nur ein Gateway, das in ihrem eigenen Subnetz liegt.",
+      "gateway": {
+        "message": "Das Gateway {{gateway}} von {{zone}} ist keine nutzbare Adresse in {{subnet}}.",
+        "fix": "Nimm die erste Adresse des Subnetzes."
+      },
+      "dhcpRange": {
+        "message": "Der DHCP-Bereich {{start}} bis {{end}} von {{zone}} liegt nicht vollständig in {{subnet}}.",
+        "fix": "Wähle die erste und letzte DHCP-Adresse innerhalb des Subnetzes."
+      },
+      "dhcpOrder": {
+        "message": "Der DHCP-Bereich von {{zone}} beginnt bei {{start}}, endet aber schon vorher bei {{end}}.",
+        "fix": "Tausche die erste und letzte Adresse."
+      },
+      "gatewayInPool": {
+        "message": "Das Gateway {{gateway}} von {{zone}} liegt im DHCP-Bereich.",
+        "fix": "Die Konfiguration nimmt diese Adresse aus. Übersichtlicher ist ein Gateway außerhalb des DHCP-Bereichs."
+      },
+      "wanGateway": {
+        "message": "{{address}} und das Gateway {{gateway}} sind keine zwei verschiedenen Adressen im selben Netz.",
+        "fix": "Vergleiche beide Werte mit den Unterlagen deines Providers."
+      },
+      "transitAddress": {
+        "message": "Router und Layer-3-Switch brauchen zwei verschiedene Adressen in {{subnet}}.",
+        "fix": "Gib das Transitnetz neu ein. Die Adressen werden dann automatisch gesetzt."
+      }
+    },
+    "P04": {
+      "title": "VLAN-IDs",
+      "explain": "Die VLAN-ID trennt die Bereiche voneinander. Zwei Bereiche mit derselben ID wären ein gemeinsames Netz.",
+      "duplicate": {
+        "message": "{{zone}} und {{other}} nutzen beide VLAN {{vlan}}.",
+        "fix": "Gib einem von beiden eine andere ID."
+      },
+      "reserved": {
+        "message": "{{zone}} nutzt VLAN {{vlan}}, das reserviert ist.",
+        "fix": "Wähle eine andere ID. 1 und 1002 bis 1005 sind nicht verfügbar."
+      },
+      "defaultVlan": {
+        "message": "{{zone}} nutzt VLAN 1.",
+        "fix": "Wähle eine andere ID. VLAN 1 ist der Standard für alle Ports, neue Ports wären also versehentlich in diesem Bereich."
+      },
+      "infrastructure": {
+        "message": "{{zone}} nutzt VLAN {{vlan}}, das als Native oder Parkplatz-VLAN vorgesehen ist.",
+        "fix": "Wähle eine andere ID für den Bereich."
+      }
+    },
+    "P05": {
+      "title": "Anzahl der Ports",
+      "explain": "Jedes Kabel braucht einen eigenen Port an einem Switch.",
+      "notEnoughPorts": {
+        "message": "{{planned}} Kabelanschlüsse sind geplant, aber nur {{available}} Ports sind verfügbar.",
+        "fix": "Füge einen Switch hinzu oder verringere die Kabelanschlüsse eines Bereichs."
+      },
+      "zoneShort": {
+        "message": "{{zone}} braucht {{planned}} Ports, zugewiesen sind aber nur {{assigned}}.",
+        "fix": "Weise mehr Ports zu oder nimm die vorgeschlagenen Ports."
+      }
+    },
+    "P06": {
+      "title": "Routing zwischen den Bereichen",
+      "explain": "Ein Switch verbindet nur Geräte im selben VLAN. Zwischen VLANs und ins Internet muss ein Router oder Layer-3-Switch die Pakete weiterleiten.",
+      "noRoutingDevice": {
+        "message": "Kein Gerät kann zwischen den Bereichen routen.",
+        "fix": "Wähle einen Router."
+      },
+      "noInternetRouter": {
+        "message": "Es gibt keinen Router für die Internetverbindung.",
+        "fix": "Wähle einen Router. Die Layer-3-Switches können keine Adressen übersetzen (NAT)."
+      },
+      "multipleRouters": {
+        "message": "Der Plan enthält {{count}} Router.",
+        "fix": "Nimm einen Router. Mehrere Router sind für eine spätere Version geplant."
+      },
+      "noSwitch": {
+        "message": "Der Plan enthält keinen Switch.",
+        "fix": "Füge mindestens einen Switch hinzu."
+      },
+      "unconnected": {
+        "message": "{{device}} hat keine Verbindung zum Router.",
+        "fix": "Füge eine Verbindung hinzu oder nimm die vorgeschlagenen Verbindungen."
+      },
+      "multipleRouterLinks": {
+        "message": "{{device}} ist mit mehr als einem Switch-Port verbunden.",
+        "fix": "Behalte eine Verbindung. Dasselbe VLAN kann nicht an zwei Router-Ports liegen."
+      },
+      "coreNotAtRouter": {
+        "message": "{{device}} routet zwischen den Bereichen, ist aber nicht direkt mit {{router}} verbunden.",
+        "fix": "Verbinde den Router direkt mit diesem Switch."
+      },
+      "wrongLinkType": {
+        "message": "Die Verbindung zwischen {{a}} und {{b}} hat den falschen Typ.",
+        "fix": "Entferne die Verbindung und füge sie neu hinzu."
+      }
+    },
+    "P07": {
+      "title": "Belegung der Ports",
+      "explain": "Ein Port kann nur eine Aufgabe haben, und die Portnamen unterscheiden sich je nach Modell.",
+      "unknownPort": {
+        "message": "{{device}} hat keinen Port {{port}}.",
+        "fix": "Wähle einen Port dieses Modells oder nimm den Vorschlag."
+      },
+      "usedTwice": {
+        "message": "{{port}} an {{device}} ist mehrfach belegt.",
+        "fix": "Wähle für eine der Verwendungen einen anderen Port."
+      },
+      "noWanPort": {
+        "message": "{{device}} hat keinen freien Port für den Provider.",
+        "fix": "Entferne eine Verbindung vom Router."
+      },
+      "needsModule": {
+        "message": "{{port}} an {{device}} ist ein leerer Steckplatz.",
+        "fix": "Bau ein passendes Modul ein oder nimm einen fest eingebauten Port."
+      }
+    },
+    "C01": {
+      "title": "VLANs auf Trunks",
+      "explain": "Ein Trunk überträgt mehrere VLANs über ein Kabel. Fehlt ein VLAN, sind seine Geräte hinter dieser Verbindung abgeschnitten.",
+      "missing": {
+        "message": "{{port}} an {{device}} überträgt VLAN {{vlans}} nicht.",
+        "fix": "Ergänze es: switchport trunk allowed vlan add {{vlans}}"
+      },
+      "notTrunk": {
+        "message": "{{port}} an {{device}} ist kein Trunk.",
+        "fix": "Stell den Port um: switchport mode trunk"
+      }
+    },
+    "C02": {
+      "title": "VLANs auf dem Switch",
+      "explain": "Ein Switch leitet ein VLAN nur weiter, wenn es auf ihm angelegt ist.",
+      "missing": {
+        "message": "VLAN {{vlan}} wird auf {{device}} genutzt, ist dort aber nicht angelegt.",
+        "fix": "Leg es an: vlan {{vlan}}"
+      },
+      "notCheckable": {
+        "message": "Die VLANs von {{device}} sind nicht prüfbar.",
+        "fix": "Füge zusätzlich die Ausgabe von „show vlan brief“ ein. In der laufenden Konfiguration stehen VLANs normalerweise nicht."
+      }
+    },
+    "C03": {
+      "title": "Native VLAN",
+      "explain": "Frames im Native VLAN haben keine Markierung. Sind sich beide Seiten nicht einig, landen sie im falschen VLAN.",
+      "mismatch": {
+        "message": "{{a}} nutzt Native VLAN {{vlanA}}, {{b}} nutzt {{vlanB}}.",
+        "fix": "Stell auf beiden Seiten dasselbe Native VLAN ein."
+      },
+      "notPlanned": {
+        "message": "{{port}} an {{device}} nutzt Native VLAN {{vlan}}, geplant ist {{expected}}.",
+        "fix": "Stell das geplante VLAN ein und prüfe die andere Seite der Verbindung."
+      }
+    },
+    "C04": {
+      "title": "Gateway",
+      "explain": "Ohne funktionierendes Gateway erreicht ein Bereich weder andere Bereiche noch das Internet.",
+      "missing": {
+        "message": "{{device}} hat kein Gateway für {{zone}} (VLAN {{vlan}}).",
+        "fix": "Leg das Interface mit der Adresse {{expected}} an."
+      },
+      "wrongAddress": {
+        "message": "{{port}} an {{device}} hat die Adresse {{actual}}, für {{zone}} geplant ist {{expected}}.",
+        "fix": "Korrigiere sie: ip address {{expected}}"
+      },
+      "shutdown": {
+        "message": "Das Gateway {{port}} für {{zone}} auf {{device}} ist abgeschaltet.",
+        "fix": "Schalte das Interface ein, beim Router auch den physischen Port: no shutdown"
+      }
+    },
+    "C05": {
+      "title": "Gateway per DHCP",
+      "explain": "DHCP teilt den Geräten auch das Gateway mit. Ist es falsch, haben sie eine Adresse, aber keine Verbindung.",
+      "missing": {
+        "message": "{{device}} hat keinen DHCP-Pool für {{zone}} ({{subnet}}).",
+        "fix": "Leg einen Pool mit dem Netz {{subnet}} an."
+      },
+      "wrongGateway": {
+        "message": "Der DHCP-Pool für {{zone}} auf {{device}} verteilt das Gateway {{actual}}, richtig ist {{gateway}}.",
+        "fix": "Korrigiere es: default-router {{gateway}}"
+      }
+    },
+    "C06": {
+      "title": "Feste Adressen",
+      "explain": "DHCP könnte eine Adresse vergeben, die schon ein Drucker oder Server nutzt. Dann funktionieren beide nicht mehr zuverlässig.",
+      "notExcluded": {
+        "message": "{{device}} darf {{count}} Adressen von {{zone}} vergeben, die frei bleiben müssen, zwischen {{first}} und {{last}}.",
+        "fix": "Nimm sie aus mit: ip dhcp excluded-address"
+      }
+    },
+    "C07": {
+      "title": "Adressübersetzung (NAT)",
+      "explain": "Private Adressen funktionieren im Internet nicht. Der Router muss sie durch seine öffentliche Adresse ersetzen.",
+      "noRule": {
+        "message": "{{device}} hat keine NAT-Regel für {{port}}.",
+        "fix": "Ergänze: ip nat inside source list NAT-INSIDE interface {{port}} overload"
+      },
+      "noOverload": {
+        "message": "In der NAT-Regel auf {{device}} fehlt das Wort „overload“.",
+        "fix": "Ergänze „overload“. Sonst kann immer nur ein Gerät die öffentliche Adresse nutzen."
+      },
+      "missing": {
+        "message": "{{zone}} ({{subnet}}) fehlt in der NAT-Regel auf {{device}}.",
+        "fix": "Erlaube das Subnetz in der ACL {{list}}."
+      }
+    },
+    "C08": {
+      "title": "NAT-Interfaces",
+      "explain": "Der Router übersetzt nur Pakete, die von einem inneren zu einem äußeren Interface gehen.",
+      "inside": {
+        "message": "Auf {{port}} von {{device}} fehlt „ip nat inside“.",
+        "fix": "Ergänze den Befehl auf diesem Interface."
+      },
+      "outside": {
+        "message": "Auf {{port}} von {{device}} fehlt „ip nat outside“.",
+        "fix": "Ergänze den Befehl auf dem Port zum Provider."
+      }
+    },
+    "C09": {
+      "title": "Zugriffslisten (ACLs)",
+      "explain": "ACLs setzen deine Zugriffstabelle durch. Die erste passende Zeile entscheidet, deshalb ist die Reihenfolge wichtig.",
+      "missing": {
+        "message": "{{port}} an {{device}} hat keine ACL, {{zone}} kann deshalb alles erreichen.",
+        "fix": "Ergänze die ACL in Richtung „in“."
+      },
+      "direction": {
+        "message": "Die ACL auf {{port}} von {{device}} wirkt in die falsche Richtung.",
+        "fix": "Nimm „in“, damit Pakete aus {{zone}} beim Eintreffen gefiltert werden."
+      },
+      "undefinedList": {
+        "message": "{{port}} an {{device}} nutzt die ACL {{list}}, die es nicht gibt.",
+        "fix": "Leg die Liste an oder korrigiere den Namen. Bis dahin wird nichts gesperrt."
+      },
+      "tooOpen": {
+        "message": "{{list}} auf {{device}} erlaubt Datenverkehr von {{zone}} zu {{target}}, der gesperrt sein sollte.",
+        "fix": "Vergleiche die Liste mit der Zugriffstabelle und prüfe die Reihenfolge der Zeilen."
+      },
+      "tooStrict": {
+        "message": "{{list}} auf {{device}} sperrt Datenverkehr von {{zone}} zu {{target}}, der erlaubt sein sollte.",
+        "fix": "Vergleiche die Liste mit der Zugriffstabelle und prüfe die Reihenfolge der Zeilen."
+      },
+      "notCheckable": {
+        "message": "{{list}} auf {{device}} enthält eine Zeile, die das Tool nicht versteht.",
+        "fix": "Prüfe diese Liste von Hand."
+      }
+    },
+    "C10": {
+      "title": "Fernzugriff",
+      "explain": "Telnet überträgt Passwörter im Klartext. SSH ist verschlüsselt und sollte nur aus dem Management-Bereich erreichbar sein.",
+      "telnet": {
+        "message": "{{line}} auf {{device}} nimmt mehr als SSH an, zum Beispiel Telnet.",
+        "fix": "Stell auf dieser Leitung ein: transport input ssh"
+      },
+      "noAccessClass": {
+        "message": "{{line}} auf {{device}} ist nicht auf den Management-Bereich beschränkt.",
+        "fix": "Ergänze: access-class SSH-ACCESS in"
+      },
+      "accessClassOpen": {
+        "message": "Die ACL für {{line}} auf {{device}} erlaubt auch Adressen außerhalb des Management-Bereichs.",
+        "fix": "Erlaube in dieser Liste nur das Management-Subnetz."
+      },
+      "accessClassBlocks": {
+        "message": "Die ACL für {{line}} auf {{device}} sperrt Adressen aus dem Management-Bereich.",
+        "fix": "Erlaube in dieser Liste das ganze Management-Subnetz."
+      },
+      "shouldBeOff": {
+        "message": "{{line}} auf {{device}} ist offen, der Plan hat aber keinen Management-Bereich.",
+        "fix": "Füge einen Management-Bereich hinzu oder stell ein: transport input none"
+      },
+      "noVty": {
+        "message": "Der Text für {{device}} enthält keinen Abschnitt „line vty“.",
+        "fix": "Füge die vollständige Ausgabe von „show running-config“ ein."
+      }
+    },
+    "D01": {
+      "title": "Hostname",
+      "explain": "Ein anderer Name kann bedeuten, dass du die Ausgabe eines anderen Geräts eingefügt hast.",
+      "hostname": {
+        "message": "Das Gerät heißt {{actual}}, geplant ist {{device}}.",
+        "fix": "Prüfe das Gerät oder stell ein: hostname {{device}}"
+      }
+    },
+    "D02": {
+      "title": "Switch-Ports",
+      "explain": "Der Port entscheidet, zu welchem Bereich ein Gerät gehört. An offene freie Ports kann sich jeder anschließen.",
+      "wrongVlan": {
+        "message": "{{port}} an {{device}} ist in VLAN {{actual}}, für {{zone}} geplant ist {{expected}}.",
+        "fix": "Stell an diesem Port ein: switchport access vlan {{expected}}"
+      },
+      "notAccess": {
+        "message": "{{port}} an {{device}} ist ein Trunk, geplant ist er aber für Geräte in {{zone}}.",
+        "fix": "Stell an diesem Port ein: switchport mode access"
+      },
+      "shutdown": {
+        "message": "{{port}} an {{device}} ist für {{zone}} geplant, aber abgeschaltet.",
+        "fix": "Schalte ihn ein: no shutdown"
+      },
+      "unusedOpen": {
+        "message": "Freie Ports an {{device}} sind eingeschaltet: {{ports}}.",
+        "fix": "Schalte sie ab: shutdown"
+      }
+    },
+    "D03": {
+      "title": "Adressen der Infrastruktur",
+      "explain": "Router und Switches brauchen die geplanten Adressen, damit sie sich gegenseitig erreichen.",
+      "address": {
+        "message": "{{port}} an {{device}} hat die Adresse {{actual}}, geplant ist {{expected}}.",
+        "fix": "Korrigiere sie: ip address {{expected}}"
+      },
+      "shutdown": {
+        "message": "{{port}} an {{device}} ist abgeschaltet.",
+        "fix": "Schalte es ein: no shutdown"
+      }
+    },
+    "D04": {
+      "title": "Routen",
+      "explain": "Eine Route sagt einem Gerät, wohin es Pakete für Netze schickt, mit denen es nicht verbunden ist.",
+      "route": {
+        "message": "Auf {{device}} fehlt eine Route.",
+        "fix": "Ergänze: ip route {{route}}"
+      },
+      "defaultGateway": {
+        "message": "{{device}} nutzt das Gateway {{actual}}, geplant ist {{expected}}.",
+        "fix": "Stell ein: ip default-gateway {{expected}}"
+      }
+    },
+    "D05": {
+      "title": "Routing auf dem Switch",
+      "explain": "Ein Layer-3-Switch leitet Pakete zwischen VLANs erst weiter, wenn das Routing eingeschaltet ist.",
+      "ipRouting": {
+        "message": "Auf {{device}} ist das Routing abgeschaltet.",
+        "fix": "Schalte es ein: ip routing"
+      }
+    }
+  },
+  "diagram": {
+    "label": "Netzplan",
+    "internet": "Internet",
+    "add": "Switch hinzufügen",
+    "addModel": "Modell",
+    "addButton": "Hinzufügen",
+    "arrange": "Automatisch anordnen",
+    "noPort": "{{a}} und {{b}} lassen sich nicht verbinden, weil einer davon keinen freien Port hat.",
+    "selectHint": "Wähle ein Gerät oder eine Verbindung aus, um sie zu ändern.",
+    "selectedDevice": "Ausgewähltes Gerät: {{name}}",
+    "selectedLink": "Ausgewählte Verbindung: {{a}} zu {{b}}",
+    "hostname": "Name",
+    "removeDevice": "{{name}} entfernen",
+    "linkPorts": "{{portA}} zu {{portB}}. Andere Ports wählst du im Schritt „Ports und Kabel“.",
+    "a11y": {
+      "node": "Drücke die Eingabetaste, um das Gerät auszuwählen. Verschiebe es mit den Pfeiltasten.",
+      "edge": "Drücke die Eingabetaste, um die Verbindung auszuwählen, und Entf, um sie zu entfernen.",
+      "moved": "Gerät verschoben nach {{x}}, {{y}}",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "fit": "Alles anzeigen",
+      "controls": "Zoom",
+      "handle": "Anfang oder Ende einer Verbindung"
+    }
+  },
+  "explain": {
+    "basics": {
+      "title": "Grundeinstellungen",
+      "text": "Gibt dem Gerät seinen Namen. „service password-encryption“ verschleiert einfache Passwörter in der Konfiguration, „no ip domain-lookup“ verhindert, dass das Gerät Tippfehler als Namen nachschlägt. Der Domainname wird für den SSH-Schlüssel gebraucht."
+    },
+    "vlans": {
+      "title": "VLANs anlegen",
+      "text": "Ein VLAN teilt einen Switch in mehrere getrennte Netze. Jedes VLAN muss auf jedem Switch angelegt sein, der es weiterleitet. In PARKING liegen freie Ports, NATIVE wird nur für Frames ohne Markierung auf Trunks verwendet."
+    },
+    "ipRouting": {
+      "title": "Routing einschalten",
+      "text": "Erst nach diesem Befehl leitet ein Layer-3-Switch Pakete zwischen VLANs weiter."
+    },
+    "wan": {
+      "title": "Port zum Provider",
+      "text": "Dieser Port führt ins Internet. „ip nat outside“ markiert ihn als äußere Seite der Adressübersetzung. Router-Ports sind ab Werk abgeschaltet, deshalb braucht es „no shutdown“."
+    },
+    "routerTrunk": {
+      "title": "Physischer Port zum Switch",
+      "text": "Alle VLANs teilen sich dieses eine Kabel (Router-on-a-Stick). Der Port selbst hat keine Adresse, dafür hat jedes Subinterface darunter eine eigene."
+    },
+    "subinterface": {
+      "title": "Gateway für {{subject}}",
+      "text": "Ein virtueller Teil des Ports, der zu einem VLAN gehört. „encapsulation dot1Q“ nennt das VLAN, die Adresse ist das Gateway für dessen Geräte. „ip access-group ... in“ filtert Pakete beim Eintreffen. „ip nat inside“ steht nur bei Bereichen mit Internetzugang."
+    },
+    "nativeSubinterface": {
+      "title": "Native VLAN auf dem Router",
+      "text": "Sagt dem Router, welches VLAN auf diesem Trunk keine Markierung hat. Es muss mit dem Switch übereinstimmen. Das VLAN ist ungenutzt und hat keine Adresse, Frames ohne Markierung laufen also ins Leere."
+    },
+    "transit": {
+      "title": "Transitnetz",
+      "text": "Ein kleines Netz mit nur zwei Adressen zwischen Router und Layer-3-Switch. Hier laufen die Pakete ins Internet durch. Auf dem Switch macht „no switchport“ aus dem Port einen gerouteten Port."
+    },
+    "svi": {
+      "title": "Gateway für {{subject}}",
+      "text": "Ein virtuelles Interface des Switches in diesem VLAN (SVI). Seine Adresse ist das Gateway für die Geräte. „ip access-group ... in“ filtert Pakete beim Eintreffen."
+    },
+    "trunk": {
+      "title": "Trunk zu einem anderen Gerät",
+      "text": "Ein Trunk überträgt mehrere VLANs über ein Kabel und markiert jeden Frame mit seiner VLAN-ID. Nur die aufgeführten VLANs sind erlaubt. „switchport nonegotiate“ schaltet die automatische Aushandlung (DTP) auf diesem Port ab, der Trunk ist also fest eingestellt."
+    },
+    "accessPorts": {
+      "title": "Ports für {{subject}}",
+      "text": "Hier werden Geräte angeschlossen. „mode access“ legt den Port auf genau ein VLAN fest, die Geräte merken davon nichts."
+    },
+    "unusedPorts": {
+      "title": "Freie Ports",
+      "text": "Freie Ports sind abgeschaltet und liegen im Parkplatz-VLAN. Selbst wenn jemand einen wieder einschaltet, führt er nirgendwohin."
+    },
+    "managementAddress": {
+      "title": "Management-Adresse",
+      "text": "Ein Layer-2-Switch braucht zum Weiterleiten keine Adresse. Diese hier dient nur dazu, ihn über SSH zu verwalten."
+    },
+    "defaultGateway": {
+      "title": "Gateway des Switches",
+      "text": "Ein Layer-2-Switch routet nicht. Er braucht dieses Gateway, um Geräten in anderen Netzen zu antworten."
+    },
+    "dhcp": {
+      "title": "Automatische Adressen für {{subject}}",
+      "text": "Der Pool teilt den Geräten Adresse, Gateway und DNS-Server mit. Ausgenommene Adressen bleiben frei für Drucker, Server und das Gateway selbst."
+    },
+    "acl": {
+      "title": "Was {{subject}} erreichen darf",
+      "text": "Das Gerät prüft die Zeilen von oben nach unten, der erste Treffer entscheidet. Die Reihenfolge ist: DHCP, Ping zum eigenen Gateway, erlaubte Bereiche, Antworten bei Zugriff in eine Richtung, alle übrigen internen Netze sperren und zum Schluss das Internet, falls erlaubt. Was zu keiner Zeile passt, wird gesperrt. „established“ erkennt nur Antworten auf TCP-Verbindungen."
+    },
+    "nat": {
+      "title": "Adressübersetzung (NAT)",
+      "text": "Private Adressen funktionieren im Internet nicht. Der Router ersetzt sie durch seine öffentliche Adresse. Mit „overload“ teilen sich viele Geräte diese eine Adresse über verschiedene Portnummern (PAT)."
+    },
+    "routes": {
+      "title": "Routen",
+      "text": "Eine Route nennt ein Netz und das nächste Gerät auf dem Weg dorthin. 0.0.0.0 0.0.0.0 steht für alles andere, ist also der Weg ins Internet."
+    },
+    "ssh": {
+      "title": "Fernzugriff",
+      "text": "Regelt die Verwaltung über das Netz. „transport input ssh“ verbietet Telnet, das Passwörter im Klartext übertragen würde. „access-class“ lässt nur den Management-Bereich zu. Ohne Management-Bereich ist der Fernzugriff abgeschaltet."
+    }
+  },
+  "header": {
+    "language": "Sprache",
+    "explanations": "Erklärungen anzeigen",
+    "open": "Projekt öffnen",
+    "save": "Projekt speichern"
+  },
+  "open": {
+    "notJson": "Das ist keine Projektdatei. Wähle eine .json-Datei, die mit Plan2Config gespeichert wurde.",
+    "newerVersion": "Diese Datei wurde mit einer neueren Version von Plan2Config gespeichert. Öffne sie dort.",
+    "invalid": "Diese Projektdatei enthält Werte, die nicht passen:",
+    "close": "Meldung schließen",
+    "done": "Projekt „{{name}}“ geöffnet."
   }
 }
