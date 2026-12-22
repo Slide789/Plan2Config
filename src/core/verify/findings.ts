@@ -30,6 +30,22 @@ export const FINDING_VARIANTS = {
     'wrongLinkType',
   ],
   P07: ['unknownPort', 'usedTwice', 'noWanPort', 'needsModule'],
+  C01: ['missing', 'notTrunk'],
+  C02: ['missing', 'notCheckable'],
+  C03: ['mismatch', 'notPlanned'],
+  C04: ['missing', 'wrongAddress', 'shutdown'],
+  C05: ['missing', 'wrongGateway'],
+  C06: ['notExcluded'],
+  C07: ['noRule', 'noOverload', 'missing'],
+  C08: ['inside', 'outside'],
+  C09: ['missing', 'direction', 'undefinedList', 'tooOpen', 'tooStrict', 'notCheckable'],
+  C10: ['telnet', 'noAccessClass', 'accessClassOpen', 'accessClassBlocks', 'shouldBeOff', 'noVty'],
+  // Deviations from the plan that a real device can have in addition.
+  D01: ['hostname'],
+  D02: ['wrongVlan', 'notAccess', 'shutdown', 'unusedOpen'],
+  D03: ['address', 'shutdown'],
+  D04: ['route', 'defaultGateway'],
+  D05: ['ipRouting'],
 } as const;
 
 export type FindingCode = keyof typeof FINDING_VARIANTS;
