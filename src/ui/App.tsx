@@ -1,7 +1,10 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Finding } from '../core/verify';
+import { ExplanationsContext } from './explanations';
+import { CheckField, SelectField } from './fields';
 import { FindingList } from './FindingList';
+import { ProjectFileButtons } from './ProjectFileButtons';
 import { useProject, type ProjectState } from './project-state';
 import { AccessStep } from './steps/AccessStep';
 import { CheckStep } from './steps/CheckStep';
@@ -13,7 +16,9 @@ import { ProjectStep } from './steps/ProjectStep';
 import { ZonesStep } from './steps/ZonesStep';
 
 // The diagram library is large, so it is only loaded when the diagram is opened.
-const DiagramStep = lazy(() => import('./steps/DiagramStep').then((module) => ({ default: module.DiagramStep })));
+const DiagramStep = lazy(() =>
+  import('./steps/DiagramStep').then((module) => ({ default: module.DiagramStep })),
+);
 
 const STEPS = [
   ['project', ProjectStep],
@@ -27,11 +32,18 @@ const STEPS = [
   ['check', CheckStep],
 ] as const satisfies [string, ComponentType<ProjectState>][];
 
+// Every language is listed in its own language.
+const LANGUAGES = [
+  { value: 'en', label: 'English' },
+  { value: 'de', label: 'Deutsch' },
+] as const;
+
 type StepId = (typeof STEPS)[number][0];
 
 /** The step in which a problem of the plan can be fixed. */
 function stepOf({ code, variant, params }: Finding): StepId {
-  if (variant.startsWith('transit') || params.zone === 'NATIVE' || params.zone === 'PARKING') return 'project';
+  if (variant.startsWith('transit') || params.zone === 'NATIVE' || params.zone === 'PARKING')
+    return 'project';
   if (variant === 'wanGateway' || variant === 'noWanPort') return 'internet';
   if (code === 'P05' || code === 'P07') return 'ports';
   if (code === 'P06') return variant.startsWith('no') || variant === 'multipleRouters' ? 'devices' : 'ports';
@@ -42,6 +54,9 @@ export function App() {
   const { t, i18n } = useTranslation();
   const state = useProject();
   const [step, setStep] = useState<StepId>('project');
+  const [explanations, setExplanations] = useState(true);
+  // Remounts the step after opening a file, so that no input keeps an old draft.
+  const [opened, setOpened] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -60,64 +75,86 @@ export function App() {
   const next = STEPS[index + 1]?.[0];
   const previous = STEPS[index - 1]?.[0];
   const ownFindings = state.planFindings.filter(
-    (finding) =>
-      stepOf(finding) === step || (step === 'diagram' && ['P06', 'P07'].includes(finding.code)),
+    (finding) => stepOf(finding) === step || (step === 'diagram' && ['P06', 'P07'].includes(finding.code)),
   );
 
   return (
-    <div className="layout">
-      <header>
-        <p className="brand">{t('app.title')}</p>
-        <p className="tagline">{t('app.tagline')}</p>
-      </header>
-      <nav aria-label={t('nav.label')}>
-        <ol>
-          {STEPS.map(([id]) => {
-            const problems = state.planFindings.filter(
-              (finding) => finding.severity === 'error' && stepOf(finding) === id,
-            ).length;
-            return (
-              <li key={id}>
-                <button type="button" aria-current={id === step ? 'step' : undefined} onClick={() => goTo(id)}>
-                  {t(`steps.${id}.title`)}
-                  {problems > 0 && <span className="badge">{t('nav.errors', { number: problems })}</span>}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </nav>
-      <main>
-        <h1 ref={heading} tabIndex={-1}>
-          {t(`steps.${step}.title`)}
-        </h1>
-        <p className="intro">{t(`steps.${step}.intro`)}</p>
-        <Suspense>
-          <Step key={step} {...state} />
-        </Suspense>
-        {ownFindings.length > 0 && (
-          <section aria-live="polite">
-            <h2>{t('report.here')}</h2>
-            <FindingList findings={ownFindings} />
-          </section>
-        )}
-        <div className="button-row step-buttons">
-          {previous && (
-            <button type="button" className="quiet" onClick={() => goTo(previous)}>
-              {t('nav.back', { step: t(`steps.${previous}.title`) })}
-            </button>
+    <ExplanationsContext value={explanations}>
+      <div className="layout">
+        <header>
+          <p className="brand">{t('app.title')}</p>
+          <p className="tagline">{t('app.tagline')}</p>
+          <div className="header-tools">
+            <CheckField label={t('header.explanations')} checked={explanations} onChange={setExplanations} />
+            <SelectField
+              label={t('header.language')}
+              compact
+              value={i18n.language === 'de' ? 'de' : 'en'}
+              options={LANGUAGES}
+              onChange={(language) => void i18n.changeLanguage(language)}
+            />
+            <ProjectFileButtons
+              project={state.project}
+              onOpen={(project) => {
+                state.setProject(project);
+                setOpened(opened + 1);
+              }}
+            />
+          </div>
+        </header>
+        <nav aria-label={t('nav.label')}>
+          <ol>
+            {STEPS.map(([id]) => {
+              const problems = state.planFindings.filter(
+                (finding) => finding.severity === 'error' && stepOf(finding) === id,
+              ).length;
+              return (
+                <li key={id}>
+                  <button
+                    type="button"
+                    aria-current={id === step ? 'step' : undefined}
+                    onClick={() => goTo(id)}
+                  >
+                    {t(`steps.${id}.title`)}
+                    {problems > 0 && <span className="badge">{t('nav.errors', { number: problems })}</span>}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+        <main>
+          <h1 ref={heading} tabIndex={-1}>
+            {t(`steps.${step}.title`)}
+          </h1>
+          <p className="intro">{t(`steps.${step}.intro`)}</p>
+          <Suspense>
+            <Step key={`${step} ${opened}`} {...state} />
+          </Suspense>
+          {ownFindings.length > 0 && (
+            <section aria-live="polite">
+              <h2>{t('report.here')}</h2>
+              <FindingList findings={ownFindings} />
+            </section>
           )}
-          {next && (
-            <button type="button" className="primary" onClick={() => goTo(next)}>
-              {t('nav.next', { step: t(`steps.${next}.title`) })}
-            </button>
-          )}
-        </div>
-      </main>
-      <footer>
-        <p>{t('app.disclaimer')}</p>
-        <p>{t('app.privacy')}</p>
-      </footer>
-    </div>
+          <div className="button-row step-buttons">
+            {previous && (
+              <button type="button" className="quiet" onClick={() => goTo(previous)}>
+                {t('nav.back', { step: t(`steps.${previous}.title`) })}
+              </button>
+            )}
+            {next && (
+              <button type="button" className="primary" onClick={() => goTo(next)}>
+                {t('nav.next', { step: t(`steps.${next}.title`) })}
+              </button>
+            )}
+          </div>
+        </main>
+        <footer>
+          <p>{t('app.disclaimer')}</p>
+          <p>{t('app.privacy')}</p>
+        </footer>
+      </div>
+    </ExplanationsContext>
   );
 }

@@ -147,7 +147,7 @@ legend { padding: 0 0 0.5rem; font-weight: 600; }
 .zones { display: grid; gap: 1.25rem; }
 .zone { display: grid; gap: 0.75rem; justify-items: start; padding: 0 0 0 1.25rem; border-left: 8px solid var(--cable); }
 .zone > div, .zone > details { width: 100%; }
-.zone-main { display: grid; grid-template-columns: 2fr 2fr repeat(3, minmax(6rem, 1fr)); align-items: end; gap: 1rem; }
+.zone-main { display: grid; grid-template-columns: repeat(2, minmax(0, 2fr)) repeat(3, minmax(7.75rem, 1fr)); align-items: end; gap: 1rem; }
 .zone-tag { display: inline-block; padding: 0.0625rem 0.625rem; border-radius: 3px; color: #fff; background: var(--cable); font-weight: 600; }
 
 /* Devices */
@@ -235,3 +235,25 @@ pre { margin: 0; padding: 1rem 1.25rem; border-radius: 4px; background: #f1f4f7;
 .react-flow__attribution a { color: var(--muted); }
 .diagram-add { display: flex; flex-wrap: wrap; align-items: end; gap: 0.75rem 1.5rem; }
 .react-flow .react-flow__controls-button { width: 2rem; height: 2rem; padding: 0.5rem; border-radius: 0; border-color: var(--line); color: var(--ink); }
+
+/* Header tools */
+.header-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.header-tools button { color: #fff; border-color: #8fa3ba; background: transparent; padding-block: 0.3125rem; }
+.header-tools button:hover:not(:disabled) { background: #3c5068; }
+.header-tools :focus-visible { outline-color: #fff; }
+.header-tools select { width: auto; min-height: 2.25rem; color: var(--ink); }
+.header-tools .open-result { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; overflow-wrap: anywhere; }
+.header-tools .open-result button { border-color: transparent; }
+.field-compact { display: flex; align-items: center; gap: 0.5rem; }
+.field-compact label { font-weight: 400; }
+
+/* Configuration with explanations */
+h3 { margin: 0; font-size: 1.0625rem; font-weight: 600; }
+.explained { display: grid; background: #f1f4f7; border-radius: 4px; }
+.explained li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 0.5rem 2rem; padding: 0.875rem 1.25rem; }
+.explained li + li { border-top: 1px solid var(--line); }
+.explained pre { padding: 0; }
+@media (max-width: 75rem) {
+  .explained li { grid-template-columns: minmax(0, 1fr); }
+  .explained li > div { order: -1; }
+}

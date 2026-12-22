@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import type { Finding } from '../core/verify';
+import { useExplanations } from './explanations';
 
 export function FindingList({ findings }: { findings: Finding[] }) {
   const { t } = useTranslation();
+  const explanations = useExplanations();
   return (
     <ul className="findings">
       {findings.map((finding, index) => {
@@ -15,10 +17,12 @@ export function FindingList({ findings }: { findings: Finding[] }) {
             </p>
             <p>{t(`${key}.${finding.variant}.message`, finding.params)}</p>
             <p className="finding-fix">{t(`${key}.${finding.variant}.fix`, finding.params)}</p>
-            <details>
-              <summary>{t('report.why')}</summary>
-              <p>{t(`${key}.explain`)}</p>
-            </details>
+            {explanations && (
+              <details>
+                <summary>{t('report.why')}</summary>
+                <p>{t(`${key}.explain`)}</p>
+              </details>
+            )}
           </li>
         );
       })}

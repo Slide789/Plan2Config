@@ -173,7 +173,9 @@
     "copy": "Konfiguration kopieren",
     "copied": "Kopiert",
     "manual": "Passwörter und SSH-Schlüssel",
-    "manualIntro": "Gib diese Befehle auf jedem Gerät ein, nachdem du die Konfiguration eingefügt hast. Ersetze die Teile in spitzen Klammern durch eigene Passwörter. Sie stehen nie in einer Konfiguration oder Projektdatei, und ohne diesen Schritt funktioniert SSH nicht."
+    "manualIntro": "Gib diese Befehle auf jedem Gerät ein, nachdem du die Konfiguration eingefügt hast. Ersetze die Teile in spitzen Klammern durch eigene Passwörter. Sie stehen nie in einer Konfiguration oder Projektdatei, und ohne diesen Schritt funktioniert SSH nicht.",
+    "download": "Konfiguration herunterladen",
+    "downloadAll": "Alle herunterladen"
   },
   "severity": {
     "error": "Fehler",
@@ -590,5 +592,96 @@
       "controls": "Zoom",
       "handle": "Anfang oder Ende einer Verbindung"
     }
+  },
+  "explain": {
+    "basics": {
+      "title": "Grundeinstellungen",
+      "text": "Gibt dem Gerät seinen Namen. „service password-encryption“ verschleiert einfache Passwörter in der Konfiguration, „no ip domain-lookup“ verhindert, dass das Gerät Tippfehler als Namen nachschlägt. Der Domainname wird für den SSH-Schlüssel gebraucht."
+    },
+    "vlans": {
+      "title": "VLANs anlegen",
+      "text": "Ein VLAN teilt einen Switch in mehrere getrennte Netze. Jedes VLAN muss auf jedem Switch angelegt sein, der es weiterleitet. In PARKING liegen freie Ports, NATIVE wird nur für Frames ohne Markierung auf Trunks verwendet."
+    },
+    "ipRouting": {
+      "title": "Routing einschalten",
+      "text": "Erst nach diesem Befehl leitet ein Layer-3-Switch Pakete zwischen VLANs weiter."
+    },
+    "wan": {
+      "title": "Port zum Provider",
+      "text": "Dieser Port führt ins Internet. „ip nat outside“ markiert ihn als äußere Seite der Adressübersetzung. Router-Ports sind ab Werk abgeschaltet, deshalb braucht es „no shutdown“."
+    },
+    "routerTrunk": {
+      "title": "Physischer Port zum Switch",
+      "text": "Alle VLANs teilen sich dieses eine Kabel (Router-on-a-Stick). Der Port selbst hat keine Adresse, dafür hat jedes Subinterface darunter eine eigene."
+    },
+    "subinterface": {
+      "title": "Gateway für {{subject}}",
+      "text": "Ein virtueller Teil des Ports, der zu einem VLAN gehört. „encapsulation dot1Q“ nennt das VLAN, die Adresse ist das Gateway für dessen Geräte. „ip access-group ... in“ filtert Pakete beim Eintreffen. „ip nat inside“ steht nur bei Bereichen mit Internetzugang."
+    },
+    "nativeSubinterface": {
+      "title": "Native VLAN auf dem Router",
+      "text": "Sagt dem Router, welches VLAN auf diesem Trunk keine Markierung hat. Es muss mit dem Switch übereinstimmen. Das VLAN ist ungenutzt und hat keine Adresse, Frames ohne Markierung laufen also ins Leere."
+    },
+    "transit": {
+      "title": "Transitnetz",
+      "text": "Ein kleines Netz mit nur zwei Adressen zwischen Router und Layer-3-Switch. Hier laufen die Pakete ins Internet durch. Auf dem Switch macht „no switchport“ aus dem Port einen gerouteten Port."
+    },
+    "svi": {
+      "title": "Gateway für {{subject}}",
+      "text": "Ein virtuelles Interface des Switches in diesem VLAN (SVI). Seine Adresse ist das Gateway für die Geräte. „ip access-group ... in“ filtert Pakete beim Eintreffen."
+    },
+    "trunk": {
+      "title": "Trunk zu einem anderen Gerät",
+      "text": "Ein Trunk überträgt mehrere VLANs über ein Kabel und markiert jeden Frame mit seiner VLAN-ID. Nur die aufgeführten VLANs sind erlaubt. „switchport nonegotiate“ schaltet die automatische Aushandlung (DTP) auf diesem Port ab, der Trunk ist also fest eingestellt."
+    },
+    "accessPorts": {
+      "title": "Ports für {{subject}}",
+      "text": "Hier werden Geräte angeschlossen. „mode access“ legt den Port auf genau ein VLAN fest, die Geräte merken davon nichts."
+    },
+    "unusedPorts": {
+      "title": "Freie Ports",
+      "text": "Freie Ports sind abgeschaltet und liegen im Parkplatz-VLAN. Selbst wenn jemand einen wieder einschaltet, führt er nirgendwohin."
+    },
+    "managementAddress": {
+      "title": "Management-Adresse",
+      "text": "Ein Layer-2-Switch braucht zum Weiterleiten keine Adresse. Diese hier dient nur dazu, ihn über SSH zu verwalten."
+    },
+    "defaultGateway": {
+      "title": "Gateway des Switches",
+      "text": "Ein Layer-2-Switch routet nicht. Er braucht dieses Gateway, um Geräten in anderen Netzen zu antworten."
+    },
+    "dhcp": {
+      "title": "Automatische Adressen für {{subject}}",
+      "text": "Der Pool teilt den Geräten Adresse, Gateway und DNS-Server mit. Ausgenommene Adressen bleiben frei für Drucker, Server und das Gateway selbst."
+    },
+    "acl": {
+      "title": "Was {{subject}} erreichen darf",
+      "text": "Das Gerät prüft die Zeilen von oben nach unten, der erste Treffer entscheidet. Die Reihenfolge ist: DHCP, Ping zum eigenen Gateway, erlaubte Bereiche, Antworten bei Zugriff in eine Richtung, alle übrigen internen Netze sperren und zum Schluss das Internet, falls erlaubt. Was zu keiner Zeile passt, wird gesperrt. „established“ erkennt nur Antworten auf TCP-Verbindungen."
+    },
+    "nat": {
+      "title": "Adressübersetzung (NAT)",
+      "text": "Private Adressen funktionieren im Internet nicht. Der Router ersetzt sie durch seine öffentliche Adresse. Mit „overload“ teilen sich viele Geräte diese eine Adresse über verschiedene Portnummern (PAT)."
+    },
+    "routes": {
+      "title": "Routen",
+      "text": "Eine Route nennt ein Netz und das nächste Gerät auf dem Weg dorthin. 0.0.0.0 0.0.0.0 steht für alles andere, ist also der Weg ins Internet."
+    },
+    "ssh": {
+      "title": "Fernzugriff",
+      "text": "Regelt die Verwaltung über das Netz. „transport input ssh“ verbietet Telnet, das Passwörter im Klartext übertragen würde. „access-class“ lässt nur den Management-Bereich zu. Ohne Management-Bereich ist der Fernzugriff abgeschaltet."
+    }
+  },
+  "header": {
+    "language": "Sprache",
+    "explanations": "Erklärungen anzeigen",
+    "open": "Projekt öffnen",
+    "save": "Projekt speichern"
+  },
+  "open": {
+    "notJson": "Das ist keine Projektdatei. Wähle eine .json-Datei, die mit Plan2Config gespeichert wurde.",
+    "newerVersion": "Diese Datei wurde mit einer neueren Version von Plan2Config gespeichert. Öffne sie dort.",
+    "invalid": "Diese Projektdatei enthält Werte, die nicht passen:",
+    "close": "Meldung schließen",
+    "done": "Projekt „{{name}}“ geöffnet."
   }
 }

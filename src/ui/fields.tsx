@@ -98,7 +98,7 @@ export function NumberField({ value, schema, onCommit, ...rest }: NumberFieldPro
 
 interface SelectFieldProps<Value extends string> extends FieldProps {
   value: Value;
-  options: { value: Value; label: string }[];
+  options: readonly { value: Value; label: string }[];
   onChange: (value: Value) => void;
 }
 

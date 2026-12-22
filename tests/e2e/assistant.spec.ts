@@ -75,6 +75,7 @@ test('pasted output of a device is compared with the plan', async ({ page }) => 
   await page.goto('./');
   await openStep(page, 'Configurations');
   await page.getByRole('button', { name: 'SW-HQ-01' }).click();
+  await page.getByLabel('Show explanations').uncheck();
   const text = await page.getByRole('region', { name: 'SW-HQ-01' }).locator('pre').innerText();
 
   await openStep(page, 'Check');

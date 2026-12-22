@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import de from '../../src/i18n/de.json';
+import { TOPICS } from '../../src/core/generate';
 import { FINDING_VARIANTS } from '../../src/core/verify';
 import en from '../../src/i18n/en.json';
 
@@ -60,4 +61,12 @@ test('both languages use the same placeholders', () => {
   const placeholders = (node: object) =>
     flatten(node).map(([key, text]) => `${key}: ${[...new Set(String(text).match(/{{\w+}}/g))].sort().join(' ')}`);
   expect(placeholders(de).sort()).toEqual(placeholders(en).sort());
+});
+
+test('every configuration block is explained', () => {
+  expect(Object.keys(en.explain).sort()).toEqual([...TOPICS].sort());
+  for (const { title, text } of [...Object.values(en.explain), ...Object.values(de.explain)]) {
+    expect(title).not.toBe('');
+    expect(text.length).toBeGreaterThan(40);
+  }
 });

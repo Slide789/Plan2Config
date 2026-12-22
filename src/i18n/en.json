@@ -173,7 +173,9 @@
     "copy": "Copy configuration",
     "copied": "Copied",
     "manual": "Passwords and SSH key",
-    "manualIntro": "Type these commands on each device after you have pasted the configuration. Replace the parts in angle brackets with your own passwords. They are never part of a configuration or a project file, and SSH does not work without this step."
+    "manualIntro": "Type these commands on each device after you have pasted the configuration. Replace the parts in angle brackets with your own passwords. They are never part of a configuration or a project file, and SSH does not work without this step.",
+    "download": "Download configuration",
+    "downloadAll": "Download all"
   },
   "severity": {
     "error": "Error",
@@ -590,5 +592,96 @@
       "controls": "Zoom",
       "handle": "Start or end of a link"
     }
+  },
+  "explain": {
+    "basics": {
+      "title": "Basics",
+      "text": "Sets the name of the device. \"service password-encryption\" hides simple passwords in the configuration, \"no ip domain-lookup\" stops the device from treating typing errors as names to look up. The domain name is needed to create the SSH key."
+    },
+    "vlans": {
+      "title": "Create VLANs",
+      "text": "A VLAN splits one switch into several separate networks. Every VLAN has to exist on every switch that forwards it. PARKING collects unused ports, NATIVE is only used for untagged frames on trunks."
+    },
+    "ipRouting": {
+      "title": "Switch on routing",
+      "text": "A layer 3 switch only forwards packets between VLANs after this command."
+    },
+    "wan": {
+      "title": "Port to the provider",
+      "text": "This port leads to the internet. \"ip nat outside\" marks it as the outer side of the address translation. Router ports are off by default, so \"no shutdown\" is needed."
+    },
+    "routerTrunk": {
+      "title": "Physical port to the switch",
+      "text": "All VLANs share this one cable (router on a stick). The port itself has no address, the subinterfaces below have one each."
+    },
+    "subinterface": {
+      "title": "Gateway for {{subject}}",
+      "text": "A virtual part of the port that belongs to one VLAN. \"encapsulation dot1Q\" names the VLAN, the address is the gateway for its devices. \"ip access-group ... in\" filters packets as they arrive. \"ip nat inside\" is only set for zones with internet access."
+    },
+    "nativeSubinterface": {
+      "title": "Native VLAN on the router",
+      "text": "Tells the router which VLAN is untagged on this trunk. It must match the switch. The VLAN is unused and has no address, so untagged frames lead nowhere."
+    },
+    "transit": {
+      "title": "Transit network",
+      "text": "A small network with only two addresses between the router and the layer 3 switch. Packets to the internet pass through it. On the switch, \"no switchport\" turns the port into a routed port."
+    },
+    "svi": {
+      "title": "Gateway for {{subject}}",
+      "text": "A virtual interface of the switch in this VLAN (SVI). Its address is the gateway for the devices. \"ip access-group ... in\" filters packets as they arrive."
+    },
+    "trunk": {
+      "title": "Trunk to another device",
+      "text": "A trunk carries several VLANs over one cable and marks every frame with its VLAN ID. Only the listed VLANs are allowed. \"switchport nonegotiate\" switches off automatic negotiation (DTP), so the trunk is fixed."
+    },
+    "accessPorts": {
+      "title": "Ports for {{subject}}",
+      "text": "Devices are plugged in here. \"mode access\" fixes the port to exactly one VLAN, the devices do not notice the VLAN."
+    },
+    "unusedPorts": {
+      "title": "Unused ports",
+      "text": "Unused ports are switched off and moved to the parking VLAN. Even if someone switches one on again, it leads nowhere."
+    },
+    "managementAddress": {
+      "title": "Management address",
+      "text": "A layer 2 switch does not need an address to forward frames. This one is only for administering it over SSH."
+    },
+    "defaultGateway": {
+      "title": "Gateway of the switch",
+      "text": "A layer 2 switch does not route. It needs this gateway to answer devices in other networks."
+    },
+    "dhcp": {
+      "title": "Automatic addresses for {{subject}}",
+      "text": "The pool assigns address, gateway and DNS server to the devices. Excluded addresses stay free for printers, servers and the gateway itself."
+    },
+    "acl": {
+      "title": "What {{subject}} may reach",
+      "text": "The device checks the lines from top to bottom, the first match decides. The order is: DHCP, ping to the own gateway, permitted zones, replies for one-way access, block all other internal networks, then the internet if permitted. Whatever matches no line is blocked. \"established\" only recognises replies to TCP connections."
+    },
+    "nat": {
+      "title": "Address translation (NAT)",
+      "text": "Private addresses do not work on the internet. The router replaces them with its own public address. \"overload\" lets many devices share this one address by using different port numbers (PAT)."
+    },
+    "routes": {
+      "title": "Routes",
+      "text": "A route names a network and the next device on the way there. 0.0.0.0 0.0.0.0 stands for everything else, so it is the way to the internet."
+    },
+    "ssh": {
+      "title": "Remote access",
+      "text": "Allows administration over the network. \"transport input ssh\" forbids Telnet, which would send passwords as plain text. \"access-class\" only lets the management zone in. Without a management zone, remote access is off."
+    }
+  },
+  "header": {
+    "language": "Language",
+    "explanations": "Show explanations",
+    "open": "Open project",
+    "save": "Save project"
+  },
+  "open": {
+    "notJson": "This file is not a project file. Choose a .json file that was saved with Plan2Config.",
+    "newerVersion": "This file was saved with a newer version of Plan2Config. Open it there.",
+    "invalid": "This project file contains values that do not fit:",
+    "close": "Close message",
+    "done": "Project \"{{name}}\" opened."
   }
 }
