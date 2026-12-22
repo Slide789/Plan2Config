@@ -16,4 +16,8 @@ npm run lint    # code style and import rules
 npm run build   # type check and production build
 ```
 
+## License
+
+[MIT](LICENSE)
+
 Not affiliated with or endorsed by Cisco.
