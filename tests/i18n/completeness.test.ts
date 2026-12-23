@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import de from '../../src/i18n/de.json';
 import { TOPICS } from '../../src/core/generate';
+import { TEST_KINDS } from '../../src/core/testplan';
 import { FINDING_VARIANTS } from '../../src/core/verify';
 import en from '../../src/i18n/en.json';
 import { TERMS } from '../../src/ui/Terms';
@@ -63,6 +64,11 @@ test('the terms of every step are explained', () => {
     terms.flatMap((term) => [`terms.${step}.${term}.name`, `terms.${step}.${term}.text`]),
   );
   expect(keys({ terms: en.terms })).toEqual(needed.sort());
+});
+
+test('every kind of test has a name and help', () => {
+  expect(Object.keys(en.test.kind).sort()).toEqual([...TEST_KINDS].sort());
+  expect(Object.keys(en.test.help).sort()).toEqual([...TEST_KINDS].sort());
 });
 
 test('both languages use the same placeholders', () => {

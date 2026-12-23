@@ -1,16 +1,11 @@
 import { Trans, useTranslation } from 'react-i18next';
-import type { AccessRule, Site } from '../../core/model';
+import { mayConnect, type AccessRule, type Site } from '../../core/model';
 import { CheckField } from '../fields';
 import type { ProjectState } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
 
 const isPair = (rule: AccessRule, a: string, b: string) =>
   (rule.from === a && rule.to === b) || (rule.from === b && rule.to === a);
-
-function mayConnect(site: Site, from: string, to: string): boolean {
-  const rule = site.access.find((candidate) => isPair(candidate, from, to));
-  return rule !== undefined && (rule.mode === 'both' || rule.from === from);
-}
 
 function setConnection(site: Site, from: string, to: string, allowed: boolean): AccessRule[] {
   const reverse = mayConnect(site, to, from);

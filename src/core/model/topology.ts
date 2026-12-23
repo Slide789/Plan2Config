@@ -8,6 +8,12 @@ export const gatewayRouter = (site: Site): Device | undefined =>
 export const routingDevice = (site: Site): Device | undefined =>
   site.devices.find((device) => device.role === 'core') ?? gatewayRouter(site);
 
+/** True if devices in one zone may open connections to devices in the other one. */
+export const mayConnect = (site: Site, from: string, to: string): boolean =>
+  site.access.some(
+    (rule) => (rule.from === from && rule.to === to) || (rule.mode === 'both' && rule.from === to && rule.to === from),
+  );
+
 export const linksOf = (site: Site, deviceId: string): { link: Link; own: PortRef; peer: PortRef }[] =>
   site.links.flatMap((link) => {
     if (link.a.device === deviceId) return [{ link, own: link.a, peer: link.b }];

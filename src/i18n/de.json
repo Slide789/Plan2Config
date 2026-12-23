@@ -50,6 +50,10 @@
     "diagram": {
       "title": "Netzplan",
       "intro": "So hängt dein Netz zusammen, vom Internet oben bis zu den Switches unten. Klick auf ein Gerät oder eine Verbindung, um Details zu sehen."
+    },
+    "test": {
+      "title": "Testen",
+      "intro": "Diese Liste ist aus deinem Plan entstanden. Damit prüfst du in Packet Tracer, ob dein Netz wirklich so funktioniert, wie du es geplant hast."
     }
   },
   "errors": {
@@ -65,7 +69,8 @@
     "invalidHostname": "Beginne mit einem Buchstaben. Erlaubt sind nur Buchstaben, Ziffern und Bindestriche.",
     "invalidDomain": "Gib einen Domainnamen ein, zum Beispiel example.internal.",
     "invalidVlan": "Gib eine VLAN-ID von 1 bis 4094 ein.",
-    "invalidNumber": "Gib eine ganze Zahl im möglichen Bereich ein."
+    "invalidNumber": "Gib eine ganze Zahl im möglichen Bereich ein.",
+    "notFromDhcp": "Diese Adresse liegt nicht im DHCP-Bereich. Beginnt sie mit 169.254, hat der PC keine Adresse bekommen. Prüfe dann Kabel und Port."
   },
   "project": {
     "name": "Projektname",
@@ -893,7 +898,105 @@
         "name": "running-config",
         "text": "Die Einstellungen, mit denen das Gerät gerade arbeitet."
       }
+    },
+    "test": {
+      "ping": {
+        "name": "Ping",
+        "text": "Fragt ein anderes Gerät: „Bist du erreichbar?“ Kommt eine Antwort, funktioniert die Verbindung."
+      },
+      "prompt": {
+        "name": "Command Prompt",
+        "text": "Die Eingabezeile auf einem PC. In Packet Tracer: PC anklicken, Tab „Desktop“, dann „Command Prompt“."
+      }
     }
   },
-  "termsTitle": "Kurz erklärt"
+  "termsTitle": "Kurz erklärt",
+  "test": {
+    "howTo": {
+      "devices": {
+        "title": "Geräte einrichten",
+        "text": "Verkabele Router und Switches wie im Schritt „Ports und Kabel“ und füge die Konfigurationen ein. Zu jedem Gerät gehören auch die Befehle „Zum Schluss“."
+      },
+      "computers": {
+        "title": "PCs anschließen",
+        "text": "Stell für jeden Bereich einen PC auf. Welcher Port und welche Einstellungen nötig sind, steht unten."
+      },
+      "run": {
+        "title": "Tests ausführen",
+        "text": "Öffne auf dem PC den „Command Prompt“, gib den Befehl ein und vergleiche das Ergebnis mit der Liste."
+      }
+    },
+    "computers": "PCs aufstellen",
+    "computersIntro": "Klick in Packet Tracer auf den PC und öffne „Desktop“, dann „IP Configuration“. Dort stellst du die Adresse ein.",
+    "pc": "PC in {{zone}}",
+    "pcTitle": "PC in <zone/>",
+    "cable": "Kabel zu",
+    "settings": "Einstellung",
+    "dhcp": "DHCP",
+    "static": "Static",
+    "address": "IPv4 Address",
+    "mask": "Subnet Mask",
+    "received": "Adresse, die der PC bekommt",
+    "receivedHint": "Zeigt der PC eine andere an? Trag sie hier ein, dann passen die Befehle unten.",
+    "withoutPort": "Ohne Test, weil kein Port zugewiesen ist: {{zones}}. Ports verteilst du im Schritt „Ports und Kabel“.",
+    "provider": {
+      "title": "Internet zum Testen nachbauen",
+      "intro": "In Packet Tracer gibt es kein echtes Internet. Ein zweiter Router spielt deshalb den Internetanbieter und ein Server eine Webseite.",
+      "place": "Stell einen Router 2911 und einen Server auf.",
+      "wanCable": "Verbinde GigabitEthernet0/0 am 2911 mit {{port}} an {{device}} (Kabel „Copper Cross-Over“).",
+      "serverCable": "Verbinde GigabitEthernet0/1 am 2911 mit dem Server (auch „Copper Cross-Over“).",
+      "server": "Stell am Server unter „Desktop“, „IP Configuration“ ein: Adresse {{address}}, Maske {{mask}}, Gateway {{gateway}}.",
+      "config": "Gib am 2911 im Tab „CLI“ erst „enable“ und „configure terminal“ ein und füge dann diesen Text ein:"
+    },
+    "tests": "Tests",
+    "testsIntro": "Wähle einen PC und arbeite seine Liste von oben nach unten ab. „Muss gehen“ heißt: Es kommt eine Antwort („Reply from“). „Muss gesperrt sein“ heißt: Es kommt keine. Fehlt nur die erste Antwort, wiederhole den Befehl einmal.",
+    "choosePc": "PC",
+    "count": "{{used}} von {{total}}",
+    "progress": "{{used}} von {{total}} Tests erledigt.",
+    "different": "{{number}} anders",
+    "allExpected": "Alle Tests erledigt. Dein Netz verhält sich wie geplant.",
+    "kept": "Deine Ergebnisse bleiben, bis du die Seite schließt oder neu lädst. Änderst du den Plan, musst du nur die betroffenen Tests wiederholen.",
+    "kind": {
+      "address": "Adresse anzeigen, sie muss zwischen {{start}} und {{end}} liegen",
+      "gateway": "Ping zum eigenen Gateway",
+      "zone": "Ping zum PC in <target/>",
+      "internet": "Ping zum Server im Internet",
+      "ssh": "SSH zu <target/>",
+      "telnet": "Telnet zu <target/>"
+    },
+    "expect": {
+      "works": "muss gehen",
+      "blocked": "muss gesperrt sein",
+      "range": "muss im Bereich liegen"
+    },
+    "result": "Ergebnis für {{command}}",
+    "results": {
+      "expected": "Wie erwartet",
+      "different": "Anders"
+    },
+    "helpTitle": "Das kannst du prüfen:",
+    "help": {
+      "address": {
+        "works": "Steckt das Kabel in {{port}} an {{device}} und leuchtet es grün? Steht der PC auf DHCP? Wenn ja, vergleiche {{routing}} im Schritt „Prüfung“ mit deinem Plan."
+      },
+      "gateway": {
+        "works": "Steckt das Kabel in {{port}} an {{device}} und stimmt die Adresse des PCs? Warte nach dem Einstecken etwa 30 Sekunden, bis der Port grün ist. Diesen Test brauchst du für alle weiteren."
+      },
+      "zone": {
+        "works": "Erreicht der andere PC sein eigenes Gateway und stimmt seine Adresse? Wenn ja, vergleiche {{routing}} im Schritt „Prüfung“ mit deinem Plan.",
+        "blocked": "Die Sperre fehlt oder wirkt nicht. Vergleiche {{routing}} im Schritt „Prüfung“ mit deinem Plan."
+      },
+      "internet": {
+        "works": "Ist das Internet nachgebaut? Zeigt „show ip interface brief“ auf {{router}} am WAN-Port eine Adresse? Wenn ja, vergleiche {{router}} im Schritt „Prüfung“ mit deinem Plan.",
+        "blocked": "Dieser Bereich soll nicht ins Internet. Vergleiche {{routing}} im Schritt „Prüfung“ mit deinem Plan."
+      },
+      "ssh": {
+        "works": "Hast du auf dem Gerät die Befehle „Zum Schluss“ aus dem Schritt „Konfigurationen“ eingegeben? Ohne Benutzer und Schlüssel funktioniert SSH nicht.",
+        "blocked": "Von hier darf sich niemand anmelden. Vergleiche das Gerät im Schritt „Prüfung“ mit deinem Plan."
+      },
+      "telnet": {
+        "blocked": "Telnet ist unverschlüsselt und muss aus sein. Vergleiche das Gerät im Schritt „Prüfung“ mit deinem Plan."
+      }
+    }
+  }
 }
