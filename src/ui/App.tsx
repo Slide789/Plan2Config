@@ -11,6 +11,7 @@ import { AccessStep } from './steps/AccessStep';
 import { CheckStep } from './steps/CheckStep';
 import { ConfigsStep } from './steps/ConfigsStep';
 import { DevicesStep } from './steps/DevicesStep';
+import { DocumentStep } from './steps/DocumentStep';
 import { InternetStep } from './steps/InternetStep';
 import { PortsStep } from './steps/PortsStep';
 import { ProjectStep } from './steps/ProjectStep';
@@ -32,6 +33,7 @@ const STEPS = [
   ['diagram', DiagramStep],
   ['configs', ConfigsStep],
   ['check', CheckStep],
+  ['document', DocumentStep],
 ] as const satisfies [string, ComponentType<StepProps>][];
 
 /** The first steps describe the network, the others show the result. */

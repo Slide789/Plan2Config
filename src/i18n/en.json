@@ -50,6 +50,10 @@
     "diagram": {
       "title": "Network diagram",
       "intro": "This is how your network fits together, from the internet at the top down to the switches. Click a device or a link to see its details."
+    },
+    "document": {
+      "title": "Documentation",
+      "intro": "Your whole network on a few pages: diagram, addresses, VLANs, cables and ports. You can save the pages as a PDF or print them."
     }
   },
   "errors": {
@@ -895,5 +899,63 @@
       }
     }
   },
-  "termsTitle": "In short"
+  "termsTitle": "In short",
+  "document": {
+    "save": "Save as PDF",
+    "saveHint": "The print window opens. Choose “Save as PDF” as the destination there.",
+    "blocked": "The plan still contains errors. Fix them in the marked steps, then the documentation appears here.",
+    "preview": "Preview of the documentation",
+    "fileName": "network-documentation",
+    "kind": "Network documentation",
+    "origin": "As of {{date}}, created with Plan2Config. It shows the network as planned.",
+    "range": "Address range",
+    "internet": "Internet",
+    "internetDhcp": "Automatic address (DHCP)",
+    "internetStatic": "{{address}}, gateway {{gateway}}",
+    "remote": "Remote access",
+    "remoteSsh": "SSH, only from {{zone}}",
+    "remoteOff": "off, console cable only",
+    "diagram": "Network diagram",
+    "diagramLabel": "Network diagram with all devices, cables and ports",
+    "vlan": "VLAN {{vlan}}",
+    "zones": "Zones and addresses",
+    "zone": "Zone",
+    "purpose": "Purpose",
+    "vlanShort": "VLAN",
+    "subnet": "Subnet",
+    "gateway": "Gateway",
+    "dhcp": "Assigned automatically (DHCP)",
+    "dhcpOff": "no, set by hand",
+    "dns": "DNS servers",
+    "hosts": "Devices",
+    "access": "Who may reach what?",
+    "accessTo": "May access",
+    "accessNone": "only its own zone",
+    "accessNote": "Everything that is not listed here is blocked.",
+    "technical": "Technical networks",
+    "native": "Native VLAN, stays empty",
+    "parking": "Parking VLAN for unused ports, switched off",
+    "transit": "Transit network: {{router}} has {{routerAddress}}, {{switch}} has {{switchAddress}}",
+    "devices": "Devices",
+    "name": "Name",
+    "model": "Model",
+    "task": "Task",
+    "managementIp": "Management address",
+    "noAddress": "none of its own",
+    "cables": "Cables",
+    "fromDevice": "From",
+    "toDevice": "To",
+    "port": "Port",
+    "cableType": "Type",
+    "provider": "Internet provider",
+    "cable": {
+      "trunk": "Trunk, carries all zones",
+      "routed": "Routed, its own transit network",
+      "wan": "Internet connection"
+    },
+    "ports": "Switch ports",
+    "linkTo": "Cable to {{device}}",
+    "unused": "unused, switched off",
+    "count": "{{number}} ports"
+  }
 }
