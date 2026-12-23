@@ -54,6 +54,10 @@
     "test": {
       "title": "Testen",
       "intro": "Diese Liste ist aus deinem Plan entstanden. Damit prüfst du in Packet Tracer, ob dein Netz wirklich so funktioniert, wie du es geplant hast."
+    },
+    "document": {
+      "title": "Netzdoku",
+      "intro": "Dein ganzes Netz auf wenigen Seiten: Netzplan, Adressen, VLANs, Kabel und Ports. Du kannst die Seiten als PDF speichern oder drucken."
     }
   },
   "errors": {
@@ -998,5 +1002,63 @@
         "blocked": "Telnet ist unverschlüsselt und muss aus sein. Vergleiche das Gerät im Schritt „Prüfung“ mit deinem Plan."
       }
     }
+  },
+  "document": {
+    "save": "Als PDF speichern",
+    "saveHint": "Es öffnet sich das Druckfenster. Wähle dort als Ziel „Als PDF speichern“.",
+    "blocked": "Der Plan enthält noch Fehler. Behebe sie in den markierten Schritten, dann erscheint hier die Netzdoku.",
+    "preview": "Vorschau der Netzdoku",
+    "fileName": "netzdoku",
+    "kind": "Netzdokumentation",
+    "origin": "Stand {{date}}, erstellt mit Plan2Config. Gezeigt wird das geplante Netz.",
+    "range": "Adressbereich",
+    "internet": "Internet",
+    "internetDhcp": "Adresse automatisch (DHCP)",
+    "internetStatic": "{{address}}, Gateway {{gateway}}",
+    "remote": "Fernzugriff",
+    "remoteSsh": "SSH, nur aus {{zone}}",
+    "remoteOff": "aus, nur über Konsolenkabel",
+    "diagram": "Netzplan",
+    "diagramLabel": "Netzplan mit allen Geräten, Kabeln und Ports",
+    "vlan": "VLAN {{vlan}}",
+    "zones": "Bereiche und Adressen",
+    "zone": "Bereich",
+    "purpose": "Zweck",
+    "vlanShort": "VLAN",
+    "subnet": "Subnetz",
+    "gateway": "Gateway",
+    "dhcp": "Automatisch vergeben (DHCP)",
+    "dhcpOff": "nein, von Hand",
+    "dns": "DNS-Server",
+    "hosts": "Geräte",
+    "access": "Wer darf wohin?",
+    "accessTo": "Darf zugreifen auf",
+    "accessNone": "nur den eigenen Bereich",
+    "accessNote": "Alles, was hier nicht steht, ist gesperrt.",
+    "technical": "Technische Netze",
+    "native": "Native VLAN, bleibt leer",
+    "parking": "Parkplatz für freie Ports, abgeschaltet",
+    "transit": "Transitnetz: {{router}} hat {{routerAddress}}, {{switch}} hat {{switchAddress}}",
+    "devices": "Geräte",
+    "name": "Name",
+    "model": "Modell",
+    "task": "Aufgabe",
+    "managementIp": "Adresse zum Verwalten",
+    "noAddress": "keine eigene",
+    "cables": "Kabel",
+    "fromDevice": "Von",
+    "toDevice": "Nach",
+    "port": "Port",
+    "cableType": "Art",
+    "provider": "Internetanbieter",
+    "cable": {
+      "trunk": "Trunk, überträgt alle Bereiche",
+      "routed": "Geroutet, eigenes Transitnetz",
+      "wan": "Internetanschluss"
+    },
+    "ports": "Ports der Switches",
+    "linkTo": "Kabel zu {{device}}",
+    "unused": "frei, abgeschaltet",
+    "count": "{{number}} Ports"
   }
 }

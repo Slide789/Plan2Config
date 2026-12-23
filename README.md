@@ -15,6 +15,8 @@ Plan a Cisco network, generate the configuration for every device and check it a
 3. **Check.** The plan and the generated configurations are checked for typical mistakes, for example a VLAN missing on a trunk or an access list in the wrong direction. You can also paste `show running-config` from a real device and compare it with the plan.
 4. **Test.** A checklist made from the plan says which PC to connect where, which commands to type in Packet Tracer and what has to work or be blocked.
 
+The step "Documentation" puts the diagram, addresses, VLANs, cables and switch ports on a few pages that can be saved as a PDF.
+
 The user interface is available in English and German.
 
 ![Front panel of a switch, each port in the colour of its zone](docs/images/ports.png)
@@ -52,7 +54,7 @@ project file ─► planner ─► generator ─► configuration text ─► pa
 | Folder | Content |
 |---|---|
 | `src/core` | Logic without user interface: model, ip, planner, profiles, generate, parse, verify, testplan |
-| `src/ui` | Assistant, network diagram, configurations, report |
+| `src/ui` | Assistant, network diagram, configurations, report, documentation |
 | `src/i18n` | All texts in English and German |
 | `tests/golden` | Reference configurations for three example networks |
 | `tests/faults` | Mistakes the verifier has to find |

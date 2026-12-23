@@ -1,0 +1,86 @@
+/* Network documentation: sheets on the screen, A4 pages in the PDF */
+.document-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+.document { display: grid; gap: 1.25rem; padding: clamp(0.5rem, 2vw, 1.5rem); border-radius: var(--radius-large); background: var(--track); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+.sheet { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 1.75rem; min-width: 0; padding: clamp(1rem, 3vw, 2rem); border-radius: 4px; background: var(--paper); box-shadow: 0 1px 4px rgb(16 24 40 / 14%); }
+.sheet section { gap: 0.625rem; }
+.sheet h3 { font-size: 1.0625rem; letter-spacing: -0.01em; }
+
+.document-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2.5rem; padding-bottom: 1rem; border-bottom: 2px solid var(--ink); }
+.document-head h2 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.document-head > div > p:first-child { font-weight: 500; color: var(--accent); }
+.document-head .facts { font-size: 0.875rem; font-weight: 500; }
+.document-head .facts dt { font-weight: 400; }
+.document-origin, .document-note { font-size: 0.8125rem; color: var(--muted); }
+.document-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.75rem; font-size: 0.8125rem; }
+.document-key li { display: flex; align-items: center; gap: 0.5rem; }
+.document-key .mono { font-size: 0.8125rem; color: var(--muted); }
+
+.document-table { overflow-x: auto; }
+.document-table table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.document-table th, .document-table td { padding: 0.4375rem 1rem 0.4375rem 0; border-bottom: 1px solid var(--edge); text-align: left; white-space: nowrap; }
+.document-table thead th { border-bottom-color: var(--control-edge); font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
+.document-table .mono { font-size: 0.8125rem; }
+.document-table .document-wrap { white-space: normal; }
+.document-tags { display: flex; flex-wrap: wrap; gap: 0.25rem 0.375rem; }
+.document-internet { color: #fff; background: var(--ink); }
+.document-table th:first-child { min-width: 9.5rem; }
+.document-table td:last-child:nth-child(2) { width: 100%; }
+.document-list { display: grid; gap: 0.25rem; font-size: 0.875rem; }
+.document-list div { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+.document-list dt { min-width: 8.5rem; font-size: 0.8125rem; line-height: 1.6; }
+
+.document-switch { display: grid; gap: 0.75rem; padding: 1rem 1.125rem; border: 1px solid var(--edge); border-radius: var(--radius-large); break-inside: avoid; }
+.document-switch > * { min-width: 0; }
+.document-switch .faceplate { padding: 0; border: 0; box-shadow: none; }
+.document-switch .faceplate-ports { grid-template-rows: repeat(2, 1.75rem); grid-auto-columns: 1.75rem; gap: 4px; }
+.document-switch .port { display: grid; place-items: center; border-radius: 5px; font-size: 0.75rem; }
+.document-switch ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 0.25rem 1.5rem; font-size: 0.875rem; }
+.document-switch li { display: flex; align-items: center; gap: 0.625rem; min-height: 1.5rem; }
+.document-switch li .mono { min-width: 5.75rem; font-size: 0.8125rem; }
+.document-count { font-size: 0.8125rem; color: var(--muted); }
+.document-unused { color: var(--muted); }
+
+/* Diagram */
+.figure { display: block; width: 100%; max-height: 380px; margin: 0 auto; }
+.figure-cable { fill: none; stroke: var(--control-edge); stroke-width: 2.5; }
+.figure-routed { stroke-dasharray: 8 5; }
+.figure-wan { stroke-width: 1.5; }
+.figure-label { fill: var(--paper); }
+.figure-port { font: 400 12px 'Geist Mono', ui-monospace, monospace; fill: var(--muted); }
+.figure-box { fill: var(--paper); stroke: var(--field-edge); }
+.figure-icon-ground { fill: #e2ecff; }
+.figure-icon { fill: none; stroke: var(--accent); stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.figure-name { font-size: 14px; font-weight: 600; fill: var(--ink); }
+.figure-model { font-size: 12px; fill: var(--muted); }
+.figure-chip rect { fill: var(--cable-tint); }
+.figure-chip text { font-size: 11.5px; font-weight: 600; fill: var(--cable-text); }
+.figure-internet rect { fill: var(--ink); }
+.figure-internet text { font-size: 14px; font-weight: 600; fill: #fff; }
+
+@page {
+  size: A4 landscape;
+  margin: 12mm 15mm 16mm;
+  @bottom-left { content: 'Plan2Config'; font: 8pt Geist, sans-serif; color: #5d6470; }
+  @bottom-right { content: counter(page) ' / ' counter(pages); font: 8pt Geist, sans-serif; color: #5d6470; }
+}
+
+/* On paper only the sheets remain. Other steps are printed as they are. */
+@media print {
+  body:has(.document) {
+    .layout > :not(main), main > :not(.document) { display: none; }
+    .layout, main, .document { display: block; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+    .sheet { padding: 0; border-radius: 0; box-shadow: none; }
+    .sheet + .sheet { break-before: page; }
+    .sheet { gap: 1.25rem; }
+    .document-table { overflow: visible; }
+    .document-table th, .document-table td { padding-block: 0.3125rem; }
+    .document-switch { gap: 0.5rem; padding: 0.625rem 0.875rem; }
+    .document-switch .faceplate-group > p { margin: 0.125rem 0 0.25rem; }
+    .document-switch .faceplate-ports { grid-template-rows: repeat(2, 1.5rem); grid-auto-columns: 1.5rem; }
+    .document-switch ul { row-gap: 0; }
+    .faceplate { overflow: visible; }
+    tr, .document-list div { break-inside: avoid; }
+    h3 { break-after: avoid; }
+  }
+  :root:has(.document) { background: none; }
+}

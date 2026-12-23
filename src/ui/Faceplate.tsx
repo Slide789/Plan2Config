@@ -6,7 +6,8 @@ import { zoneColor } from './ZoneTag';
 interface FaceplateProps {
   site: Site;
   device: Device;
-  onPort: (port: Port) => void;
+  /** Without it, the panel is only a picture. */
+  onPort?: (port: Port) => void;
 }
 
 /** Front panel of a switch. Odd ports are in the upper row, as on the real device. */
@@ -47,6 +48,13 @@ export function Faceplate({ site, device, onPort }: FaceplateProps) {
                     ? t('ports.linkTo', { device: peer })
                     : (zone?.name ?? t('ports.unused'));
                   const look = peer ? 'port-link' : zoneId ? zoneColor(site, zoneId) : 'port-unused';
+                  if (!onPort) {
+                    return (
+                      <span key={port.name} className={`port ${look}`}>
+                        {port.number}
+                      </span>
+                    );
+                  }
                   return (
                     <button
                       key={port.name}

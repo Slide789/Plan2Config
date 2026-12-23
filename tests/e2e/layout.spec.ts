@@ -12,6 +12,7 @@ const STEPS = [
   'Configurations',
   'Check',
   'Test',
+  'Documentation',
 ];
 
 test('loads nothing from other servers and does not break its security policy', async ({ page, baseURL }) => {
