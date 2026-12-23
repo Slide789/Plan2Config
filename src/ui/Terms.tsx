@@ -9,7 +9,7 @@ export const TERMS = {
   devices: ['layer2', 'layer3', 'routing'],
   access: ['acl'],
   ports: ['access', 'trunk'],
-  extras: ['mac', 'rogueDhcp'],
+  extras: ['mac', 'rogueDhcp', 'loop'],
   diagram: [],
   configs: ['console', 'ssh'],
   check: ['running'],

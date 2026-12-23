@@ -254,6 +254,12 @@ export function resetToSuggestions(site: Site, part: 'addresses' | 'links' | 'po
   return next;
 }
 
+/** Switches bundled cables on or off. The cables are suggested again, because both variants need other ports. */
+export function setDoubleLinks(site: Site, doubleLinks: boolean): Site {
+  const next = { ...site, doubleLinks };
+  return replan(site, { ...next, links: suggestLinks(next) });
+}
+
 /** Puts one port into a zone, or takes it out of use with zoneId null. */
 export function assignPort(site: Site, deviceId: string, portName: string, zoneId: string | null): Site {
   const portAssignments = site.portAssignments.filter((assignment) => assignment.device !== deviceId);

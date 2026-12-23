@@ -75,8 +75,14 @@ Read on 2026-12-23. The owner has not tested any of these functions yet.
 | DHCP snooping | used in the [same lab][l116]. The author of a [practice lab][snoop] could configure it on the 2960 and the 3650, but it only worked on the 2960 (`dhcpSnoopingConfirmed` in the profile) |
 | `no ip dhcp snooping information option` | used in a [second practice lab][snoop2]; without it the request carries option 82 |
 | `ip dhcp snooping limit rate` | [not supported][snoop] in Packet Tracer 8.0, so Plan2Config does not use it |
+| EtherChannel with LACP (`channel-group ... mode active`) | used in a [Packet Tracer lab][l624] of the CCNA course |
+| Spanning tree root through the priority | used in the [same lab][l624] |
+| PortFast and BPDU guard per port | used in the [switch security lab][l116] |
+
+The labs do not name the switch model for every command, so it is open whether all switches in the list accept them.
 
 [l116]: https://itexamanswers.net/11-6-1-packet-tracer-switch-security-configuration-instructions-answer.html
+[l624]: https://itexamanswers.net/6-2-4-packet-tracer-configure-etherchannel-instructions-answer.html
 [snoop]: https://blog.certskills.com/clab343/
 [snoop2]: https://www.certskills.com/clab344/
 

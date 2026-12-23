@@ -58,6 +58,7 @@ function stepOf({ code, variant, params }: Finding): StepId {
     return 'project';
   if (variant === 'wanGateway' || variant === 'noWanPort') return 'internet';
   if (code === 'P08') return 'extras';
+  if (code === 'P09') return variant === 'ring' ? 'extras' : 'ports';
   if (variant === 'notEnoughPorts') return 'devices';
   if (code === 'P05' || code === 'P07') return 'ports';
   if (code === 'P06') return variant.startsWith('no') || variant === 'multipleRouters' ? 'devices' : 'ports';
@@ -94,7 +95,7 @@ export function App() {
   const next = STEPS[index + 1]?.[0];
   const previous = STEPS[index - 1]?.[0];
   const ownFindings = state.planFindings.filter(
-    (finding) => stepOf(finding) === step || (step === 'diagram' && ['P06', 'P07'].includes(finding.code)),
+    (finding) => stepOf(finding) === step || (step === 'diagram' && ['P06', 'P07', 'P09'].includes(finding.code)),
   );
 
   return (

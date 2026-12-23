@@ -40,6 +40,19 @@ test('links can be removed and drawn again', async ({ page }) => {
   await expect(page.getByText('has no connection to the router')).toHaveCount(0);
 });
 
+test('bundled cables are one line and are removed together', async ({ page }) => {
+  await page.getByRole('button', { name: 'Add', exact: true }).click();
+  await openStep(page, 'Extra functions');
+  await page.getByRole('checkbox', { name: 'EtherChannel' }).check();
+  await page.getByRole('checkbox', { name: 'Spanning tree' }).check();
+  await expect(page.getByText('2 × 100 Mbit/s')).toBeVisible();
+  await openStep(page, 'Network diagram');
+  await expect(page.locator('.react-flow__edge')).toHaveCount(3);
+  await page.locator('.react-flow__edge[data-id="link-1"] .react-flow__edge-textbg').click();
+  await page.getByRole('button', { name: 'Remove cable' }).click();
+  await expect(page.locator('.react-flow__edge')).toHaveCount(2);
+});
+
 test('a device stays where it was dragged', async ({ page }) => {
   const before = (await device(page, 'sw1').boundingBox())!;
   await page.mouse.move(before.x + 20, before.y + 25);

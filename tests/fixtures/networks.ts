@@ -1,5 +1,5 @@
 import { siteOf, type ProjectFile, type Site } from '../../src/core/model';
-import { proposeProject, replan, type PlanInput } from '../../src/core/planner';
+import { proposeProject, replan, setDoubleLinks, type PlanInput } from '../../src/core/planner';
 
 const shared = {
   domain: 'example.internal',
@@ -8,7 +8,7 @@ const shared = {
 } as const;
 
 /** The three acceptance networks from section 10 of docs/PLAN.md, then networks with optional functions. */
-export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected', PlanInput> = {
+export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected' | 'redundant', PlanInput> = {
   small: {
     ...shared,
     name: 'Demo Small',
@@ -71,20 +71,32 @@ export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected', 
     access: [{ from: 'mgmt', to: 'office', mode: 'oneWay' }],
     devices: { 'isr-1941': 1, 'c2960-24tt': 2 },
   },
+  redundant: {
+    ...shared,
+    name: 'Demo Redundant',
+    zones: [
+      { name: 'OFFICE', role: 'user', hosts: 12, wiredPorts: 16 },
+      { name: 'SERVER', role: 'server', hosts: 4, wiredPorts: 4 },
+      { name: 'MGMT', role: 'management', hosts: 2, wiredPorts: 3 },
+    ],
+    access: [
+      { from: 'office', to: 'server', mode: 'oneWay' },
+      { from: 'mgmt', to: 'server', mode: 'oneWay' },
+    ],
+    devices: { 'isr-2911': 1, 'c3560-24ps': 1, 'c2960-24tt': 2 },
+  },
 };
 
 export type NetworkName = keyof typeof NETWORK_INPUTS;
 export const NETWORK_NAMES = Object.keys(NETWORK_INPUTS) as NetworkName[];
 
-const OPTIONS: Partial<Record<NetworkName, (site: Site) => void>> = {
-  protected: (site) => Object.assign(site, { portSecurity: true, dhcpSnooping: true }),
+const OPTIONS: Partial<Record<NetworkName, (site: Site) => Site>> = {
+  protected: (site) => replan(site, { ...site, portSecurity: true, dhcpSnooping: true }),
+  redundant: (site) => setDoubleLinks({ ...site, spanningTree: true }, true),
 };
 
 export function network(name: NetworkName): ProjectFile {
   const project = proposeProject(NETWORK_INPUTS[name]);
   const change = OPTIONS[name];
-  if (!change) return project;
-  const site = structuredClone(siteOf(project));
-  change(site);
-  return { ...project, sites: [replan(siteOf(project), site)] };
+  return change ? { ...project, sites: [change(siteOf(project))] } : project;
 }

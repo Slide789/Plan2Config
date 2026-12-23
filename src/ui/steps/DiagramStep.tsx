@@ -22,6 +22,7 @@ import {
   routingDevice,
   wanPort,
   type Device,
+  type Link,
   type Site,
 } from '../../core/model';
 import { connectDevices, removeDevice, setDeviceCount } from '../../core/planner';
@@ -104,9 +105,15 @@ function buildNodes(site: Site, internetLabel: string): DiagramNode[] {
   return nodes;
 }
 
+/** The link itself, or all links of its bundle. */
+const cablesOf = (site: Site, link: Link): Link[] =>
+  link.bundle === undefined ? [link] : site.links.filter((other) => other.bundle === link.bundle);
+
 function buildEdges(site: Site, selected: string | undefined): Edge[] {
   const positions = layoutDevices(site);
-  const edges: Edge[] = site.links.map((link, index) => {
+  const edges: Edge[] = site.links.flatMap((link, index) => {
+    const cables = cablesOf(site, link);
+    if (cables[0] !== link) return []; // a bundle is drawn once
     // Lines run from the upper to the lower device.
     const isDown = (positions[link.a.device]?.y ?? 0) <= (positions[link.b.device]?.y ?? 0);
     const [upper, lower] = isDown ? [link.a, link.b] : [link.b, link.a];
@@ -116,10 +123,12 @@ function buildEdges(site: Site, selected: string | undefined): Edge[] {
       id,
       source: upper.device,
       target: lower.device,
-      label: `${shortPort(upper.port)} – ${shortPort(lower.port)}`,
+      label: cables
+        .map(({ a, b }) => (isDown ? [a, b] : [b, a]).map(({ port }) => shortPort(port)).join(' – '))
+        .join(' + '),
       labelBgPadding: [8, 4],
       labelBgBorderRadius: 8,
-      className: `link-${link.type}`,
+      className: cables.length > 1 ? 'link-bundle' : `link-${link.type}`,
       ariaLabel: names.join(' – '),
       selected: selected === id,
     };
@@ -180,7 +189,8 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
   const removeLink = (edgeId: string) => {
     const index = Number(edgeId.replace('link-', ''));
     setSelected(undefined);
-    setSite({ ...site, links: site.links.toSpliced(index, 1) });
+    const cables = cablesOf(site, site.links[index]!);
+    setSite({ ...site, links: site.links.filter((link) => !cables.includes(link)) });
   };
 
   const connect = (from: string, to: string) => {
@@ -236,6 +246,9 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
         <li className="legend-trunk">{t('diagram.legendTrunk')}</li>
         {site.links.some((link) => link.type === 'routed') && (
           <li className="legend-routed">{t('diagram.legendRouted')}</li>
+        )}
+        {site.links.some((link) => link.bundle !== undefined) && (
+          <li className="legend-bundle">{t('diagram.legendBundle')}</li>
         )}
         <li className="legend-wan">{t('diagram.legendWan')}</li>
         <li>{t('diagram.legendPorts')}</li>
@@ -331,7 +344,10 @@ function Selection({ site, selected, editSite, onRemoveLink, onRemoveDevice }: S
     return (
       <section aria-label={t('diagram.selectedLink', names)}>
         <h2>{t('diagram.selectedLink', names)}</h2>
-        <p>{t('diagram.linkPorts', { portA: link.a.port, portB: link.b.port })}</p>
+        {cablesOf(site, link).map(({ a, b }) => (
+          <p key={a.port}>{t('diagram.linkPorts', { portA: a.port, portB: b.port })}</p>
+        ))}
+        <p>{t('diagram.linkHint')}</p>
         <div className="button-row">
           <button type="button" onClick={() => onRemoveLink(selected)}>
             {t('ports.removeLink')}

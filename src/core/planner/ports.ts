@@ -1,5 +1,6 @@
 import {
   assignedPorts,
+  bundlesOf,
   deviceOf,
   linksOf,
   linkTypeBetween,
@@ -12,6 +13,10 @@ import {
 import { portsOf, profileOf, type Port } from '../profiles';
 
 const isGigabit = (port: Port) => port.prefix.startsWith('Gigabit') && !port.requiresModule;
+const isFast = (port: Port) => port.prefix.startsWith('Fast');
+
+/** The Catalyst 2950 and 2960 support 6 port channels, larger switches more. */
+const MAX_BUNDLES = 6;
 
 /**
  * Ports for links between devices, best first: built-in uplink ports, then
@@ -30,7 +35,10 @@ function linkCandidates(device: Device): Port[] {
   ];
 }
 
-/** Connects the first switch to the router and every further switch to an earlier one. */
+/**
+ * Connects the first switch to the router and every further switch to an earlier
+ * one, with two bundled cables if the plan asks for it.
+ */
 export function suggestLinks(site: Site): Link[] {
   const links: Link[] = [];
   const free = new Map(site.devices.map((device) => [device.id, linkCandidates(device)]));
@@ -50,6 +58,28 @@ export function suggestLinks(site: Site): Link[] {
     return true;
   };
 
+  /** Both cables of a bundle need the same speed at both ends. */
+  const connectTwice = (upper: Device, lower: Device, speed: (port: Port) => boolean): boolean => {
+    const pairs = [upper, lower].map((device) => free.get(device.id)!.filter(speed).slice(0, 2));
+    if (pairs.some((ports) => ports.length < 2) || bundlesOf({ ...site, links }, upper.id).length >= MAX_BUNDLES) {
+      return false;
+    }
+    const bundle = Math.max(0, ...links.map((link) => link.bundle ?? 0)) + 1;
+    const [upperPorts, lowerPorts] = pairs as [Port[], Port[]];
+    upperPorts.forEach((port, index) =>
+      links.push({
+        type: 'trunk',
+        a: { device: upper.id, port: port.name },
+        b: { device: lower.id, port: lowerPorts[index]!.name },
+        bundle,
+      }),
+    );
+    [upper, lower].forEach((device, index) =>
+      free.set(device.id, free.get(device.id)!.filter((port) => !pairs[index]!.includes(port))),
+    );
+    return true;
+  };
+
   const router = site.devices.find((device) => device.role === 'gateway');
   const switches = [
     ...site.devices.filter((device) => device.role === 'core'),
@@ -61,6 +91,12 @@ export function suggestLinks(site: Site): Link[] {
       return;
     }
     const earlier = switches.slice(0, index);
+    if (
+      site.doubleLinks &&
+      [isGigabit, isFast].some((speed) => earlier.some((upper) => connectTwice(upper, device, speed)))
+    ) {
+      return;
+    }
     // Prefer gigabit, even if that means a chain of switches.
     if (!earlier.some((upper) => connect(upper, device, isGigabit))) {
       earlier.some((upper) => connect(upper, device));

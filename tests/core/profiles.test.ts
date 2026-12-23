@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { generateConfigs } from '../../src/core/generate';
 import { siteOf } from '../../src/core/model';
-import { connectDevices, proposeProject } from '../../src/core/planner';
+import { connectDevices, proposeProject, setDoubleLinks } from '../../src/core/planner';
 import { portsOf, PROFILES } from '../../src/core/profiles';
 import { checkConfigs, checkPlan, readDevice } from '../../src/core/verify';
 import { readFixture } from '../fixtures';
@@ -26,6 +26,21 @@ describe('every device model', () => {
       generateConfigs(project).map(({ device, text }) => [device.id, readDevice(text)]),
     );
     expect(checkConfigs(project, states)).toEqual([]);
+  });
+
+  test.each(switches.map(({ id }) => id))('%s works with all optional functions', (model) => {
+    const project = planWith('isr-4331', model, 6);
+    const site = setDoubleLinks(
+      { ...siteOf(project), portSecurity: true, dhcpSnooping: true, spanningTree: true },
+      true,
+    );
+    const changed = { ...project, sites: [site] };
+    expect(site.links.some(({ bundle }) => bundle !== undefined)).toBe(true);
+    expect(checkPlan(changed)).toEqual([]);
+    const states = Object.fromEntries(
+      generateConfigs(changed).map(({ device, text }) => [device.id, readDevice(text)]),
+    );
+    expect(checkConfigs(changed, states)).toEqual([]);
   });
 
   test.each(routers.map(({ id }) => id))('%s has two built-in ports: provider and own network', (id) => {

@@ -10,6 +10,8 @@ export interface ParsedConfig {
   /** False if the text contained no information about VLANs, which is normal in VTP server mode. */
   vlansKnown: boolean;
   dhcpSnooping: { enabled: boolean; vlans: number[]; option82: boolean };
+  /** Key of priorities: VLAN ID. */
+  spanningTree: { mode?: string; priorities: Record<number, number> };
   dhcpPools: ParsedPool[];
   dhcpExcluded: { from: string; to: string }[];
   /** Key: name or number. Existing but empty lists are possible. */
@@ -37,6 +39,9 @@ export interface ParsedInterface {
   /** Undefined means 1, the default of the devices. */
   portSecurityMaximum?: number;
   dhcpSnoopingTrust?: boolean;
+  channelGroup?: { number: number; mode: string };
+  portfast?: boolean;
+  bpduGuard?: boolean;
 }
 
 export interface ParsedPool {

@@ -212,7 +212,8 @@
     "legendLink": "Black: cable to another router or switch",
     "legendUnused": "Grey: unused and switched off",
     "linksIntro": "Plug the cables into exactly these ports, because the configurations are made for them.",
-    "wan": "From the internet provider to {{device}}, port {{port}}. You can change this port in the step \"Internet\"."
+    "wan": "From the internet provider to {{device}}, port {{port}}. You can change this port in the step \"Internet\".",
+    "bundle": "It belongs to bundle {{number}} (EtherChannel)."
   },
   "configs": {
     "blocked": "The plan still has errors. Fix the steps marked in the list, then the configurations appear here.",
@@ -705,6 +706,66 @@
         "message": "{{device}} adds extra information (option 82) to DHCP requests. Many DHCP servers then discard them.",
         "fix": "Switch it off: no ip dhcp snooping information option"
       }
+    },
+    "P09": {
+      "title": "Cables between switches",
+      "explain": "Several paths between switches help against failures. But they have to be bundled or controlled by spanning tree, otherwise data runs in circles forever.",
+      "parallel": {
+        "message": "Several cables connect {{a}} and {{b}} without being bundled. Only one of them is used.",
+        "fix": "Switch on EtherChannel in the step \"Extra functions\" or remove the additional cable."
+      },
+      "ring": {
+        "message": "The cable between {{a}} and {{b}} closes a ring.",
+        "fix": "Switch on spanning tree in the step \"Extra functions\", so that it is clear which switch is the centre."
+      },
+      "bundleBroken": {
+        "message": "The bundle between {{a}} and {{b}} is incomplete or leads to different devices.",
+        "fix": "A bundle needs at least two cables between the same two switches. Reset the cables to the suggestion."
+      },
+      "mixedSpeed": {
+        "message": "The bundle between {{a}} and {{b}} contains ports of different speed.",
+        "fix": "Use only gigabit ports or only ports with 100 Mbit/s at both ends."
+      }
+    },
+    "C13": {
+      "title": "EtherChannel",
+      "explain": "Both switches have to treat the same cables as one bundle. Otherwise one of them switches the ports off.",
+      "notBundled": {
+        "message": "The ports {{ports}} of {{device}} are not combined into one bundle.",
+        "fix": "Set the same group on all of these ports, for example: channel-group 1 mode active"
+      },
+      "modes": {
+        "message": "{{a}} uses the mode {{modeA}}, {{b}} uses {{modeB}}. This does not form a bundle.",
+        "fix": "Set the mode \"active\" on both sides."
+      },
+      "portChannel": {
+        "message": "{{port}} on {{device}} is not set up as a trunk with all zones and the planned native VLAN.",
+        "fix": "Give {{port}} the same trunk settings as the single ports."
+      }
+    },
+    "C14": {
+      "title": "Spanning tree",
+      "explain": "One switch is the centre of the network (root bridge). If it is not decided which one, any switch may win, and data takes detours.",
+      "mode": {
+        "message": "{{device}} does not use the fast spanning tree.",
+        "fix": "Set: spanning-tree mode rapid-pvst"
+      },
+      "notRoot": {
+        "message": "{{device}} should be the centre but has no suitable priority for VLAN {{vlans}}.",
+        "fix": "Set: spanning-tree vlan {{vlans}} priority 24576"
+      },
+      "wrongRoot": {
+        "message": "{{device}} could become the centre for VLAN {{vlans}}, but {{root}} is planned.",
+        "fix": "Remove the priority: no spanning-tree vlan {{vlans}} priority"
+      },
+      "portfast": {
+        "message": "PCs on these ports of {{device}} wait about 30 seconds after being plugged in: {{ports}}.",
+        "fix": "Set on these ports: spanning-tree portfast"
+      },
+      "bpduGuard": {
+        "message": "Somebody could plug their own switch into these ports of {{device}}: {{ports}}.",
+        "fix": "Set on these ports: spanning-tree bpduguard enable"
+      }
     }
   },
   "diagram": {
@@ -720,7 +781,7 @@
     "selectedLink": "Link {{a}} to {{b}}",
     "hostname": "Name",
     "removeDevice": "Remove {{name}}",
-    "linkPorts": "{{portA}} to {{portB}}. Other ports can be chosen in the step \"Ports and links\".",
+    "linkPorts": "{{portA}} to {{portB}}",
     "a11y": {
       "node": "Press Enter to select the device. Move it with the arrow keys.",
       "edge": "Press Enter to select the link and Delete to remove it.",
@@ -739,7 +800,9 @@
     "model": "Model",
     "role": "Task",
     "portsUsed": "Ports in use",
-    "zones": "Connected zones"
+    "zones": "Connected zones",
+    "legendBundle": "Bundle: several cables that work as one",
+    "linkHint": "Other ports can be chosen in the step \"Ports and links\"."
   },
   "explain": {
     "basics": {
@@ -784,7 +847,7 @@
     },
     "accessPorts": {
       "title": "Ports for {{subject}}",
-      "text": "Devices are connected here. \"mode access\" ties the port to exactly one VLAN, and the devices do not notice it. With \"port-security\", only as many devices may use the port as \"maximum\" says. \"violation restrict\" only blocks the surplus ones, the port stays on."
+      "text": "Devices are plugged in here. \"mode access\" fixes the port to exactly one VLAN, the devices do not notice the VLAN. Extra functions: with \"port-security\", only as many devices may use the port as \"maximum\" says. \"violation restrict\" only blocks the surplus ones. \"portfast\" opens the port without waiting, \"bpduguard\" blocks it as soon as a switch is connected."
     },
     "unusedPorts": {
       "title": "Unused ports",
@@ -821,6 +884,14 @@
     "dhcpSnooping": {
       "title": "Protection against foreign DHCP servers",
       "text": "The switch checks DHCP messages in the listed VLANs. It only accepts answers of DHCP servers on ports with \"ip dhcp snooping trust\", which are the trunks. The last line prevents extra information (option 82) that would make a router discard the requests."
+    },
+    "spanningTree": {
+      "title": "Prevent loops (spanning tree)",
+      "text": "\"rapid-pvst\" is the fast variant: if one path fails, the other one usually takes over within a few seconds. The lowest priority wins and makes the switch the centre of the network (root bridge). The second switch gets the second lowest and steps in if the first one fails."
+    },
+    "bundle": {
+      "title": "Bundled cables (EtherChannel)",
+      "text": "\"channel-group ... mode active\" uses LACP to combine the ports into one shared port, the port channel. All settings have to be the same on the single ports and on the port channel, otherwise the bundle does not come up."
     }
   },
   "header": {
@@ -959,6 +1030,10 @@
       "rogueDhcp": {
         "name": "Foreign DHCP server",
         "text": "A device that hands out addresses without permission. Whoever accepts them has no internet or sends data through the foreign device."
+      },
+      "loop": {
+        "name": "Loop",
+        "text": "A circle of cables, for example from switch 1 to 2, to 3 and back to 1. Without protection, data runs around in it forever."
       }
     },
     "test": {
@@ -986,6 +1061,20 @@
       "title": "DHCP snooping: block foreign DHCP servers",
       "text": "If somebody brings a Wi-Fi router from home, it may hand out wrong addresses. The switch then only accepts address offers from the cables to router and switches, not from normal ports.",
       "models": "We found no proof that DHCP snooping works in Packet Tracer on {{models}}. If PCs do not get an address there, switch it off again. For the 2960 there is proof."
+    },
+    "redundancy": "Redundancy",
+    "doubleLinks": {
+      "title": "EtherChannel: two cables between switches instead of one",
+      "text": "If one cable fails, everything continues over the other one. Both cables work like a single, faster link. When you switch this on or off, the tool suggests the cables again.",
+      "none": "There is no bundle at the moment. You need at least two switches, each with two free ports of the same speed.",
+      "speed": "{{count}} × {{speed}}"
+    },
+    "spanningTree": {
+      "title": "Spanning tree: prevent loops",
+      "text": "If two paths lead to the same switch, data would run in circles forever and bring the network down. Spanning tree keeps one path in reserve and only uses it when the other one fails.",
+      "root": "Central switch (root bridge)",
+      "second": "Backup",
+      "hint": "For a second path, draw another cable between two switches in the network diagram. Ports for PCs are blocked as soon as somebody plugs in another switch there (BPDU guard)."
     }
   },
   "test": {

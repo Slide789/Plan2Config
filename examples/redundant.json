@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Demo Redundant",
+    "domain": "example.internal"
+  },
+  "sites": [
+    {
+      "id": "hq",
+      "name": "HQ",
+      "addressing": {
+        "supernet": "10.10.0.0/16",
+        "mode": "readable"
+      },
+      "vlans": {
+        "native": 999,
+        "parking": 998
+      },
+      "ssh": true,
+      "wan": {
+        "type": "static",
+        "address": "203.0.113.2/30",
+        "gateway": "203.0.113.1"
+      },
+      "zones": [
+        {
+          "id": "office",
+          "name": "OFFICE",
+          "role": "user",
+          "vlan": 10,
+          "hosts": 12,
+          "reservePercent": 30,
+          "wiredPorts": 16,
+          "subnet": "10.10.10.0/24",
+          "gateway": "10.10.10.1",
+          "dhcp": {
+            "enabled": true,
+            "start": "10.10.10.51",
+            "end": "10.10.10.254",
+            "dns": [
+              "9.9.9.9"
+            ]
+          },
+          "internet": true
+        },
+        {
+          "id": "server",
+          "name": "SERVER",
+          "role": "server",
+          "vlan": 20,
+          "hosts": 4,
+          "reservePercent": 30,
+          "wiredPorts": 4,
+          "subnet": "10.10.20.0/24",
+          "gateway": "10.10.20.1",
+          "dhcp": {
+            "enabled": false
+          },
+          "internet": true
+        },
+        {
+          "id": "mgmt",
+          "name": "MGMT",
+          "role": "management",
+          "vlan": 99,
+          "hosts": 2,
+          "reservePercent": 30,
+          "wiredPorts": 3,
+          "subnet": "10.10.99.0/24",
+          "gateway": "10.10.99.1",
+          "dhcp": {
+            "enabled": false
+          },
+          "internet": false
+        }
+      ],
+      "access": [
+        {
+          "from": "office",
+          "to": "server",
+          "mode": "oneWay"
+        },
+        {
+          "from": "mgmt",
+          "to": "server",
+          "mode": "oneWay"
+        }
+      ],
+      "devices": [
+        {
+          "id": "rt1",
+          "profile": "isr-2911",
+          "hostname": "RT-HQ-01",
+          "role": "gateway"
+        },
+        {
+          "id": "sw1",
+          "profile": "c3560-24ps",
+          "hostname": "SW-HQ-01",
+          "role": "core"
+        },
+        {
+          "id": "sw2",
+          "profile": "c2960-24tt",
+          "hostname": "SW-HQ-02",
+          "role": "access",
+          "managementIp": "10.10.99.11"
+        },
+        {
+          "id": "sw3",
+          "profile": "c2960-24tt",
+          "hostname": "SW-HQ-03",
+          "role": "access",
+          "managementIp": "10.10.99.12"
+        }
+      ],
+      "links": [
+        {
+          "type": "routed",
+          "a": {
+            "device": "rt1",
+            "port": "GigabitEthernet0/1"
+          },
+          "b": {
+            "device": "sw1",
+            "port": "GigabitEthernet0/1"
+          }
+        },
+        {
+          "type": "trunk",
+          "a": {
+            "device": "sw1",
+            "port": "FastEthernet0/24"
+          },
+          "b": {
+            "device": "sw2",
+            "port": "FastEthernet0/24"
+          },
+          "bundle": 1
+        },
+        {
+          "type": "trunk",
+          "a": {
+            "device": "sw1",
+            "port": "FastEthernet0/23"
+          },
+          "b": {
+            "device": "sw2",
+            "port": "FastEthernet0/23"
+          },
+          "bundle": 1
+        },
+        {
+          "type": "trunk",
+          "a": {
+            "device": "sw2",
+            "port": "GigabitEthernet0/1"
+          },
+          "b": {
+            "device": "sw3",
+            "port": "GigabitEthernet0/1"
+          },
+          "bundle": 2
+        },
+        {
+          "type": "trunk",
+          "a": {
+            "device": "sw2",
+            "port": "GigabitEthernet0/2"
+          },
+          "b": {
+            "device": "sw3",
+            "port": "GigabitEthernet0/2"
+          },
+          "bundle": 2
+        }
+      ],
+      "portAssignments": [
+        {
+          "device": "sw2",
+          "prefix": "FastEthernet0/",
+          "from": 1,
+          "to": 16,
+          "zone": "office"
+        },
+        {
+          "device": "sw2",
+          "prefix": "FastEthernet0/",
+          "from": 17,
+          "to": 20,
+          "zone": "server"
+        },
+        {
+          "device": "sw2",
+          "prefix": "FastEthernet0/",
+          "from": 21,
+          "to": 22,
+          "zone": "mgmt"
+        },
+        {
+          "device": "sw3",
+          "prefix": "FastEthernet0/",
+          "from": 1,
+          "to": 1,
+          "zone": "mgmt"
+        }
+      ],
+      "transit": {
+        "subnet": "10.10.255.252/30",
+        "routerAddress": "10.10.255.253",
+        "switchAddress": "10.10.255.254"
+      },
+      "spanningTree": true,
+      "doubleLinks": true
+    }
+  ],
+  "siteLinks": []
+}

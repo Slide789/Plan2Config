@@ -185,9 +185,23 @@ Kabel: `RT-HQ-01` Gi0/1 – `SW-HQ-01` Gi0/1, `SW-HQ-01` Gi0/2 – `SW-HQ-02` Gi
 | Port-Security | An Fa0/2 einen Hub mit drei PCs hängen, feste Adressen aus 10.10.10.0/24, jeder pingt 10.10.10.1 | Zwei PCs kommen durch, der dritte nicht. `show port-security interface fa0/2` zählt Verstöße |
 | DHCP-Snooping | Server an Fa0/3, dort DHCP mit einem Pool für 192.168.77.0 einschalten. Danach einen PC an Fa0/4 auf DHCP stellen | Der PC bekommt nie eine Adresse aus 192.168.77.0 |
 
+### Ausfallsicherheit (`examples/redundant.json`)
+
+Geräte: 1 × 2911 (`RT-HQ-01`), 1 × 3560-24PS (`SW-HQ-01`), 2 × 2960-24TT (`SW-HQ-02`, `SW-HQ-03`)
+
+Kabel: wie im Schritt **Ports und Kabel**. Zwischen `SW-HQ-01` und `SW-HQ-02` sowie zwischen `SW-HQ-02` und `SW-HQ-03` liegen je zwei. Stell erst alle Geräte ein und steck dann die doppelten Kabel.
+
+| Test | So geht es | erwartet |
+|---|---|---|
+| Bündel stehen | `show etherchannel summary` auf jedem Switch | Port-channel mit `(SU)`, beide Ports mit `(P)` |
+| Kabel fällt aus | PC an `SW-HQ-03` (OFFICE) pingt dauerhaft 10.10.10.1 (`ping -t`), dann ein Kabel eines Bündels löschen | Der Ping läuft nach höchstens kurzer Pause weiter |
+| Mitte des Netzes | `show spanning-tree vlan 10` auf `SW-HQ-01` | „This bridge is the root“ |
+| BPDU Guard | Einen weiteren 2960 an einen OFFICE-Port stecken | Der Port wird rot (err-disabled) |
+
 | Prüfung | Ergebnis |
 |---|---|
 | Schutz an den Ports | offen |
+| Ausfallsicherheit | offen |
 
 ## 8. Ergebnis
 
@@ -202,4 +216,4 @@ Kabel: `RT-HQ-01` Gi0/1 – `SW-HQ-01` Gi0/1, `SW-HQ-01` Gi0/2 – `SW-HQ-02` Gi
 
 Packet-Tracer-Version: offen
 
-Nach bestandener Abnahme kommt die Version in `verifiedIn` der Geräteprofile in `src/core/profiles`, und der Hinweis „noch nicht in Packet Tracer getestet“ in den Sprachdateien und in der README kann weg. Der 3560 kommt in keinem der drei Netze vor und bleibt ungeprüft, bis er separat getestet ist.
+Nach bestandener Abnahme kommt die Version in `verifiedIn` der Geräteprofile in `src/core/profiles`, und der Hinweis „noch nicht in Packet Tracer getestet“ in den Sprachdateien und in der README kann weg. Der 3560 kommt nur im Netz „Ausfallsicherheit“ vor.

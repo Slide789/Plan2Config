@@ -112,6 +112,8 @@ const linkSchema = z.strictObject({
   type: z.enum(['trunk', 'routed']),
   a: portRefSchema,
   b: portRefSchema,
+  /** Links with the same number form one EtherChannel. The number only has a meaning in the project file. */
+  bundle: z.number().int().min(1).max(999).optional(),
 });
 
 const portAssignmentSchema = z.strictObject({
@@ -139,6 +141,9 @@ const siteSchema = z
     /** Port security on all ports of the zones. */
     portSecurity: z.boolean().optional(),
     dhcpSnooping: z.boolean().optional(),
+    /** Suggests two bundled cables between switches instead of one. */
+    doubleLinks: z.boolean().optional(),
+    spanningTree: z.boolean().optional(),
     wan: wanSchema,
     /** Only needed when a layer 3 switch routes between the VLANs. */
     transit: z

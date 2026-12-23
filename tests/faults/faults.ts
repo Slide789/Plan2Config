@@ -68,4 +68,12 @@ export const FAULTS: Fault[] = [
   { expected: 'C12 trunk', network: 'protected', device: 'sw1', find: ' ip dhcp snooping trust\n', replace: '' },
   { expected: 'C12 openPort', network: 'protected', device: 'sw1', find: ' switchport port-security\n', replace: ' switchport port-security\n ip dhcp snooping trust\n' },
   { expected: 'C12 option82', network: 'protected', device: 'sw1', find: 'no ip dhcp snooping information option\n', replace: '' },
+  { expected: 'C13 notBundled', network: 'redundant', device: 'sw1', find: ' channel-group 1 mode active\n', replace: '' },
+  { expected: 'C13 modes', network: 'redundant', device: 'sw1', find: /channel-group 1 mode active/g, replace: 'channel-group 1 mode on' },
+  { expected: 'C13 portChannel', network: 'redundant', device: 'sw1', find: /(interface Port-channel1\n(?: .*\n)*? switchport trunk allowed vlan) 10,20,99/, replace: '$1 10,20' },
+  { expected: 'C14 mode', network: 'redundant', device: 'sw1', find: 'spanning-tree mode rapid-pvst\n', replace: '' },
+  { expected: 'C14 notRoot', network: 'redundant', device: 'sw1', find: / priority 24576/, replace: ' priority 32768' },
+  { expected: 'C14 wrongRoot', network: 'redundant', device: 'sw2', find: / priority 28672/, replace: ' priority 4096' },
+  { expected: 'C14 portfast', network: 'redundant', device: 'sw2', find: ' spanning-tree portfast\n', replace: '' },
+  { expected: 'C14 bpduGuard', network: 'redundant', device: 'sw2', find: ' spanning-tree bpduguard enable\n', replace: '' },
 ];
