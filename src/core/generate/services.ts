@@ -1,6 +1,6 @@
 // Services of the device that routes between the VLANs, plus NAT and SSH.
 import { firstHost, formatIp, lastHost, netmask, parseIp, parseSubnet, wildcard } from '../ip';
-import { hasRemoteAccess, managementZone, wanPort, type Site, type Zone } from '../model';
+import { hasRemoteAccess, managementZone, remoteRules, wanPort, type ProjectFile, type Site, type Zone } from '../model';
 import { block, type ConfigBlock } from './blocks';
 
 /** Subnet and wildcard mask as used in access lists, for example "10.10.10.0 0.0.0.255". */
@@ -45,7 +45,7 @@ export function dhcpBlocks(site: Site): ConfigBlock[] {
 }
 
 /** One inbound access list per zone. The first matching line decides. */
-export function aclBlocks(site: Site): ConfigBlock[] {
+export function aclBlocks(project: ProjectFile, site: Site): ConfigBlock[] {
   return site.zones.map((zone) => {
     const own = aclNet(zone.subnet);
     const lines = [`ip access-list extended ${aclName(zone)}`];
@@ -58,19 +58,22 @@ export function aclBlocks(site: Site): ConfigBlock[] {
     }
 
     const replies: string[] = [];
+    const allow = (other: Zone, mayStart: boolean) => {
+      const net = aclNet(other.subnet);
+      if (mayStart) lines.push(` permit ip ${own} ${net}`);
+      // Access lists do not remember connections. Only replies may go back.
+      else replies.push(` permit tcp ${own} ${net} established`, ` permit icmp ${own} ${net} echo-reply`);
+    };
     for (const rule of site.access) {
       const otherId = rule.from === zone.id ? rule.to : rule.to === zone.id ? rule.from : undefined;
       const other = site.zones.find((candidate) => candidate.id === otherId);
-      if (!other) continue;
-      const net = aclNet(other.subnet);
-      if (rule.mode === 'both' || rule.from === zone.id) {
-        lines.push(` permit ip ${own} ${net}`);
-      } else {
-        // Access lists do not remember connections. Only replies may go back.
-        replies.push(` permit tcp ${own} ${net} established`, ` permit icmp ${own} ${net} echo-reply`);
-      }
+      if (other) allow(other, rule.mode === 'both' || rule.from === zone.id);
     }
-    lines.push(...replies, ` deny ip ${own} ${aclNet(site.addressing.supernet)}`);
+    for (const rule of remoteRules(project, site, zone)) allow(rule.zone, rule.mayStart);
+
+    // Own site first, then all other sites.
+    const internal = [site, ...project.sites.filter((other) => other !== site)];
+    lines.push(...replies, ...internal.map(({ addressing }) => ` deny ip ${own} ${aclNet(addressing.supernet)}`));
     if (zone.internet) lines.push(` permit ip ${own} any`);
     return block('acl', lines, zone.name);
   });

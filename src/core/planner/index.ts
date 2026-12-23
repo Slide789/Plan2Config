@@ -20,6 +20,7 @@ import { suggestLinks, suggestPortAssignments } from './ports';
 
 export * from './addressing';
 export * from './ports';
+export * from './sites';
 
 const DEFAULT_DNS = ['9.9.9.9'];
 
@@ -166,13 +167,15 @@ export function setDeviceCount(site: Site, profileId: string, count: number): Si
   const kept = site.devices.filter((device) => device.profile === profileId).slice(0, count);
   const devices = site.devices.filter((device) => device.profile !== profileId || kept.includes(device));
 
-  const [idPrefix, namePrefix] = profile.kind === 'router' ? ['rt', 'RT'] : ['sw', 'SW'];
+  const [kind, namePrefix] = profile.kind === 'router' ? ['rt', 'RT'] : ['sw', 'SW'];
+  // Device ids are unique in the whole project. The first site has no prefix, so that old files stay valid.
+  const idPrefix = site.id === 'hq' ? kind : `${site.id}-${kind}`;
   const isTaken = (id: string, hostname: string) =>
     devices.some((device) => device.id === id || device.hostname.toUpperCase() === hostname);
   for (let missing = count - kept.length; missing > 0; missing--) {
     let number = 1;
     const id = () => `${idPrefix}${number}`;
-    const hostname = () => `${namePrefix}-HQ-${String(number).padStart(2, '0')}`;
+    const hostname = () => `${namePrefix}-${site.id.toUpperCase()}-${String(number).padStart(2, '0')}`;
     while (isTaken(id(), hostname())) number++;
     devices.push({ id: id(), profile: profileId, hostname: hostname(), role: 'access' });
   }

@@ -67,7 +67,7 @@ test('without a management zone remote access is off', () => {
 test('with SSH switched off nothing of it is left in the configurations', () => {
   for (const name of NETWORK_NAMES) {
     const project = network(name);
-    siteOf(project).ssh = false;
+    project.sites.forEach((site) => (site.ssh = false));
     for (const { text } of generateConfigs(project)) {
       expect(text).toContain('line vty 0 15\n login local\n transport input none\n');
       expect(text).not.toMatch(/ssh|domain-name|eq 22/i);

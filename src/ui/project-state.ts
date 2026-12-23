@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { generateConfigs, type DeviceConfig } from '../core/generate';
 import { siteOf, type ProjectFile, type Site } from '../core/model';
-import { proposeProject, replan } from '../core/planner';
+import { proposeProject, replan, updateSite } from '../core/planner';
 import { checkConfigs, checkPlan, readDevice, type Finding } from '../core/verify';
 
 /** A small office network as a starting point. Every value can be changed. */
@@ -22,7 +22,9 @@ export const starterProject = (): ProjectFile =>
 
 export interface ProjectState {
   project: ProjectFile;
+  /** The site that is being edited. */
   site: Site;
+  selectSite: (id: string) => void;
   planFindings: Finding[];
   /** Empty as long as the plan contains errors. */
   configs: DeviceConfig[];
@@ -38,21 +40,29 @@ export interface ProjectState {
 export interface StepProps extends ProjectState {
   /** The step in which a problem of the plan can be fixed. */
   stepLink: (finding: Finding) => { title: string; open: () => void };
+  /** Selects a site and opens its zones. */
+  openSite: (id: string) => void;
 }
 
 export function useProject(): ProjectState {
   const [project, setProject] = useState(starterProject);
 
-  const setSite = useCallback((site: Site) => setProject((current) => ({ ...current, sites: [site] })), []);
+  const [selected, selectSite] = useState('');
+  // The selected site may have been removed or belong to a file that is no longer open.
+  const site = project.sites.find(({ id }) => id === selected) ?? siteOf(project);
+  const siteId = site.id;
+
+  const setSite = useCallback((changed: Site) => setProject((current) => updateSite(current, changed)), []);
   const editSite = useCallback(
     (change: (draft: Site) => void) =>
       setProject((current) => {
-        const site = siteOf(current);
-        const draft = structuredClone(site);
+        const before = current.sites.find(({ id }) => id === siteId);
+        if (!before) return current;
+        const draft = structuredClone(before);
         change(draft);
-        return { ...current, sites: [replan(site, draft)] };
+        return updateSite(current, replan(before, draft));
       }),
-    [],
+    [siteId],
   );
   const setDetails = useCallback(
     (details: Partial<ProjectFile['project']>) =>
@@ -71,5 +81,5 @@ export function useProject(): ProjectState {
     return { planFindings, configs, configFindings: checkConfigs(project, states) };
   }, [project]);
 
-  return { project, site: siteOf(project), ...derived, setProject, setDetails, setSite, editSite };
+  return { project, site, selectSite, ...derived, setProject, setDetails, setSite, editSite };
 }

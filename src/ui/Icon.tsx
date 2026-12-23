@@ -7,6 +7,7 @@ const PATHS = {
   access: 'M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6zM9 12l2 2 4-4',
   ports: 'M5 5h14v11h-3v3H8v-3H5zM9 5v4M12 5v4M15 5v4',
   extras: 'M6 11V8a6 6 0 0 1 12 0v3M5 11h14v9H5zM12 14.5v2',
+  sites: 'M4 20V8l6-3v15M10 20V10h10v10M3 20h18M7 10.5v.01M7 14v.01M13.5 13.5h3M13.5 16.5h3',
   diagram: 'M9.5 3h5v5h-5zM3.5 16h5v5h-5zM15.5 16h5v5h-5zM12 8v4M6 16v-4h12v4',
   configs: 'm5 8 4 4-4 4M12 17h7',
   check: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M8.5 12l2.5 2.5 4.5-5',

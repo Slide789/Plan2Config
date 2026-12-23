@@ -77,12 +77,14 @@ Read on 2026-12-23. The owner has not tested any of these functions yet.
 | `ip dhcp snooping limit rate` | [not supported][snoop] in Packet Tracer 8.0, so Plan2Config does not use it |
 | EtherChannel with LACP (`channel-group ... mode active`) | used in a [Packet Tracer lab][l624] of the CCNA course |
 | Spanning tree root through the priority | used in the [same lab][l624] |
+| OSPF with `network ... area 0`, `router-id`, `passive-interface` | used in a [Packet Tracer lab][l271] of the CCNA course. `passive-interface default` and `redistribute static subnets` are standard IOS commands, but no source shows them in Packet Tracer |
 | PortFast and BPDU guard per port | used in the [switch security lab][l116] |
 
 The labs do not name the switch model for every command, so it is open whether all switches in the list accept them.
 
 [l116]: https://itexamanswers.net/11-6-1-packet-tracer-switch-security-configuration-instructions-answer.html
 [l624]: https://itexamanswers.net/6-2-4-packet-tracer-configure-etherchannel-instructions-answer.html
+[l271]: https://itexamanswers.net/2-7-1-packet-tracer-single-area-ospfv2-configuration-answers.html
 [snoop]: https://blog.certskills.com/clab343/
 [snoop2]: https://www.certskills.com/clab344/
 

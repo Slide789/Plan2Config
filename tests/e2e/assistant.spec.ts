@@ -3,7 +3,7 @@ import { openStep } from './helpers';
 
 test('leads from the start to a configuration with the suggested values', async ({ page }) => {
   await page.goto('./');
-  for (const step of ['Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Extra functions', 'Network diagram', 'Configurations']) {
+  for (const step of ['Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Extra functions', 'Sites', 'Network diagram', 'Configurations']) {
     await page.getByRole('button', { name: `Next: ${step}`, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: step })).toBeFocused();
   }
@@ -74,6 +74,37 @@ test('protection of the ports can be switched on and adjusted', async ({ page })
   await expect(config).toContainText('ip dhcp snooping vlan 10,20,99');
   await openStep(page, 'Check');
   await expect(page.getByText('All checks passed.')).toHaveCount(1);
+});
+
+test('a second site can be added, edited and connected', async ({ page }) => {
+  await page.goto('./');
+  await openStep(page, 'Devices');
+  await page.getByRole('radio', { name: 'ISR 2911' }).check();
+  await openStep(page, 'Sites');
+  await page.getByRole('button', { name: 'Add site' }).click();
+  await expect(page.getByRole('list', { name: 'Connections' })).toContainText('RT-BR1-01');
+  await page.getByRole('button', { name: 'Edit Branch 1' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Zones' })).toBeFocused();
+  await page.getByRole('listitem', { name: 'OFFICE' }).getByLabel('Name').fill('SHOP');
+  await page.getByRole('listitem', { name: 'OFFICE' }).getByLabel('Name').press('Enter');
+
+  await openStep(page, 'Access');
+  const remote = page.getByRole('group', { name: 'Devices in SHOP may access:' }).getByRole('group', { name: 'HQ' });
+  await remote.getByRole('checkbox', { name: 'GUEST blocked' }).click();
+  await expect(remote.getByRole('checkbox', { name: 'GUEST allowed' })).toBeChecked();
+  await openStep(page, 'Network diagram');
+  await expect(page.locator('.diagram-site')).toContainText('RT-HQ-01');
+
+  await openStep(page, 'Configurations');
+  const config = page.getByRole('region', { name: 'RT-BR1-01' });
+  await expect(config).toContainText('router ospf 1');
+  await expect(config).toContainText('permit ip 10.20.10.0 0.0.0.255 10.10.20.0 0.0.0.255');
+  await openStep(page, 'Check');
+  await expect(page.getByText('All checks passed.')).toHaveCount(2);
+
+  await openStep(page, 'Sites');
+  await page.getByRole('button', { name: 'Remove Branch 1' }).click();
+  await expect(page.getByText('Your network has one site.')).toBeVisible();
 });
 
 test('invalid input and errors in the plan are explained', async ({ page }) => {

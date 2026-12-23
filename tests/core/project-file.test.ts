@@ -50,7 +50,7 @@ describe('project file', () => {
     ['rules for unknown zones', (data) => (data.sites[0].access[0].to = 'nowhere')],
     ['two rules for one pair', (data) => data.sites[0].access.push({ from: 'tech', to: 'office', mode: 'oneWay' })],
     ['links to unknown devices', (data) => (data.sites[0].links[0].a.device = 'rt9')],
-    ['a second site', (data) => data.sites.push(data.sites[0])],
+    ['two sites with the same id', (data) => data.sites.push(data.sites[0])],
   ])('rejects %s', (_name, change) => {
     const result = load(change);
     expect(result).toMatchObject({ ok: false, reason: 'invalid' });

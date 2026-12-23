@@ -1,20 +1,31 @@
 import { formatIp, netmask, parseInterfaceAddress, parseSubnet } from '../ip';
-import { deviceOf, linksOf, wanPort, type Device, type Site, type Zone } from '../model';
+import {
+  deviceOf,
+  gatewayRouter,
+  linesOf,
+  linksOf,
+  wanPort,
+  type Device,
+  type ProjectFile,
+  type Site,
+  type Zone,
+} from '../model';
 import { block, type ConfigBlock } from './blocks';
-import { aclBlocks, aclName, basicsBlock, dhcpBlocks, natBlocks, sshBlock } from './services';
+import { aclBlocks, aclName, aclNet, basicsBlock, dhcpBlocks, natBlocks, sshBlock } from './services';
 
 export const zoneMask = (zone: Zone): string => netmask(parseSubnet(zone.subnet).prefix);
 
-export function routerBlocks(site: Site, device: Device, domain: string): ConfigBlock[] {
-  const blocks = [basicsBlock(site, device.hostname, domain), wanBlock(site)];
+export function routerBlocks(project: ProjectFile, site: Site, device: Device): ConfigBlock[] {
+  const blocks = [basicsBlock(site, device.hostname, project.project.domain), wanBlock(site)];
   const routesVlans = !site.devices.some((candidate) => candidate.role === 'core');
 
   for (const { own, peer } of linksOf(site, device.id)) {
     const peerName = deviceOf(site, peer.device).hostname;
     blocks.push(...(routesVlans ? routerOnAStick(site, own.port, peerName) : [transitBlock(site, own.port, peerName)]));
   }
-  if (routesVlans) blocks.push(...dhcpBlocks(site), ...aclBlocks(site));
-  blocks.push(...natBlocks(site), ...routeBlocks(site), sshBlock(site));
+  blocks.push(...lineBlocks(project, site));
+  if (routesVlans) blocks.push(...dhcpBlocks(site), ...aclBlocks(project, site));
+  blocks.push(...natBlocks(site), ...routeBlocks(site), ...ospfBlocks(project, site), sshBlock(site));
   return blocks;
 }
 
@@ -68,6 +79,40 @@ function transitBlock(site: Site, port: string, peerName: string): ConfigBlock {
     ],
     port,
   );
+}
+
+/** Router ports to other sites. They need no NAT, because the private addresses are known on both sides. */
+const lineBlocks = (project: ProjectFile, site: Site): ConfigBlock[] =>
+  linesOf(project, site).map(({ port, peer, address, prefix }) =>
+    block(
+      'siteLine',
+      [
+        `interface ${port}`,
+        ` description Line to ${gatewayRouter(peer)?.hostname}`,
+        ` ip address ${address} ${netmask(prefix)}`,
+        ' no shutdown',
+      ],
+      peer.name,
+    ),
+  );
+
+/** The routers tell each other which networks are at their site. */
+function ospfBlocks(project: ProjectFile, site: Site): ConfigBlock[] {
+  const lines = linesOf(project, site);
+  if (lines.length === 0) return [];
+  const id = project.sites.indexOf(site) + 1;
+  const networks = [...(site.transit ? [] : site.zones.map((zone) => zone.subnet)), ...lines.map(({ link }) => link.subnet)];
+  return [
+    block('ospf', [
+      'router ospf 1',
+      ` router-id ${id}.${id}.${id}.${id}`,
+      // Behind a layer 3 switch the zones are static routes, see routeBlocks().
+      ...(site.transit ? [' redistribute static subnets'] : []),
+      ' passive-interface default',
+      ...lines.map(({ port }) => ` no passive-interface ${port}`),
+      ...networks.map((subnet) => ` network ${aclNet(subnet)} area 0`),
+    ]),
+  ];
 }
 
 function routeBlocks(site: Site): ConfigBlock[] {

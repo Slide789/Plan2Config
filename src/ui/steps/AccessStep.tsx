@@ -1,5 +1,6 @@
 import { Trans, useTranslation } from 'react-i18next';
-import type { AccessRule, Site } from '../../core/model';
+import { reachableSites, type AccessRule, type Site } from '../../core/model';
+import { mayReachSite, setSiteAccess } from '../../core/planner';
 import { CheckField } from '../fields';
 import type { ProjectState } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
@@ -21,9 +22,10 @@ function setConnection(site: Site, from: string, to: string, allowed: boolean): 
   return others;
 }
 
-export function AccessStep({ site, editSite }: ProjectState) {
+export function AccessStep({ project, site, editSite, setProject }: ProjectState) {
   const { t } = useTranslation();
   const nameOf = (id: string) => site.zones.find((zone) => zone.id === id)?.name;
+  const others = reachableSites(project, site.id);
   const oneWay = site.access.find((rule) => rule.mode === 'oneWay');
   return (
     <>
@@ -46,14 +48,7 @@ export function AccessStep({ site, editSite }: ProjectState) {
                     return (
                       <CheckField
                         key={to.id}
-                        label={
-                          <>
-                            <ZoneTag site={site} zoneId={to.id} />
-                            <span className={allowed ? 'access-allowed' : 'access-blocked'}>
-                              {t(allowed ? 'access.allowed' : 'access.blocked')}
-                            </span>
-                          </>
-                        }
+                        label={<Target site={site} zoneId={to.id} allowed={allowed} />}
                         checked={allowed}
                         onChange={(value) =>
                           editSite((draft) => (draft.access = setConnection(draft, from.id, to.id, value)))
@@ -62,6 +57,26 @@ export function AccessStep({ site, editSite }: ProjectState) {
                     );
                   })}
               </div>
+              {others.map((other) => (
+                <div key={other.id} className="access-remote" role="group" aria-label={other.name}>
+                  <p>{t('access.atSite', { site: other.name })}</p>
+                  <div className="access-targets">
+                    {other.zones.map((zone) => {
+                      const start = { site: site.id, zone: from.id };
+                      const target = { site: other.id, zone: zone.id };
+                      const allowed = mayReachSite(project, start, target);
+                      return (
+                        <CheckField
+                          key={zone.id}
+                          label={<Target site={other} zoneId={zone.id} allowed={allowed} />}
+                          checked={allowed}
+                          onChange={(value) => setProject(setSiteAccess(project, start, target, value))}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </fieldset>
           </li>
         ))}
@@ -76,6 +91,18 @@ export function AccessStep({ site, editSite }: ProjectState) {
           <p>{t('access.udpNote')}</p>
         </div>
       )}
+    </>
+  );
+}
+
+function Target({ site, zoneId, allowed }: { site: Site; zoneId: string; allowed: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <ZoneTag site={site} zoneId={zoneId} />
+      <span className={allowed ? 'access-allowed' : 'access-blocked'}>
+        {t(allowed ? 'access.allowed' : 'access.blocked')}
+      </span>
     </>
   );
 }

@@ -201,15 +201,74 @@ const siteSchema = z
     });
   });
 
-export const projectFileSchema = z.strictObject({
-  schemaVersion: z.literal(SCHEMA_VERSION),
-  project: z.strictObject({ name: projectNameSchema, domain: domainSchema }),
-  // Stage 1 supports exactly one site. The list exists so that stage 2 needs no new file format.
-  sites: z.array(siteSchema).length(1, 'stage 1 supports exactly one site'),
-  siteLinks: z.array(z.never()),
+export const MAX_SITES = 4;
+export const siteNameSchema = z.string().trim().min(1, 'required').max(80, 'tooLong');
+
+const siteEndSchema = z.strictObject({
+  site: idSchema,
+  /** Router port. Without it, the first free port is used. */
+  port: portNameSchema.optional(),
 });
 
+/** line = direct cable or leased line between the routers of two sites */
+const siteLinkSchema = z.strictObject({
+  type: z.literal('line'),
+  subnet: subnetSchema,
+  a: siteEndSchema,
+  b: siteEndSchema,
+});
+
+const siteZoneSchema = z.strictObject({ site: idSchema, zone: idSchema });
+
+export const projectFileSchema = z
+  .strictObject({
+    schemaVersion: z.literal(SCHEMA_VERSION),
+    project: z.strictObject({ name: projectNameSchema, domain: domainSchema }),
+    sites: z.array(siteSchema).min(1, 'a project needs a site').max(MAX_SITES, `at most ${MAX_SITES} sites`),
+    siteLinks: z.array(siteLinkSchema),
+    /** Like access of a site, but between zones of different sites. */
+    siteAccess: z
+      .array(z.strictObject({ from: siteZoneSchema, to: siteZoneSchema, mode: z.enum(['both', 'oneWay']) }))
+      .optional(),
+  })
+  .superRefine((project, context) => {
+    const report = (message: string, path: (string | number)[]) =>
+      context.addIssue({ code: 'custom', message, path });
+    const devices = project.sites.flatMap((site) => site.devices);
+
+    for (const id of duplicates(project.sites.map((site) => site.id))) report(`duplicate site id "${id}"`, ['sites']);
+    // Duplicates inside one site are reported there.
+    if (project.sites.length > 1) {
+      for (const id of duplicates(devices.map((device) => device.id))) report(`duplicate device id "${id}"`, ['sites']);
+      for (const name of duplicates(devices.map((device) => device.hostname.toUpperCase()))) {
+        report(`duplicate hostname "${name}"`, ['sites']);
+      }
+    }
+
+    const siteIds = new Set(project.sites.map((site) => site.id));
+    project.siteLinks.forEach(({ a, b }, index) => {
+      if (!siteIds.has(a.site) || !siteIds.has(b.site)) report('unknown site', ['siteLinks', index]);
+      if (a.site === b.site) report('a link needs two sites', ['siteLinks', index]);
+    });
+    for (const pair of duplicates(project.siteLinks.map(({ a, b }) => [a.site, b.site].sort().join(' and ')))) {
+      report(`more than one link between ${pair}`, ['siteLinks']);
+    }
+
+    const access = project.siteAccess ?? [];
+    const exists = (ref: { site: string; zone: string }) =>
+      project.sites.some((site) => site.id === ref.site && site.zones.some((zone) => zone.id === ref.zone));
+    access.forEach(({ from, to }, index) => {
+      if (!exists(from) || !exists(to)) report('unknown zone', ['siteAccess', index]);
+      if (from.site === to.site) report('rules inside a site belong to the site', ['siteAccess', index]);
+    });
+    const pairs = access.map(({ from, to }) => [from, to].map(({ site, zone }) => `${site}/${zone}`).sort().join(' and '));
+    for (const pair of duplicates(pairs)) report(`more than one rule for ${pair}`, ['siteAccess']);
+  });
+
 export type ProjectFile = z.infer<typeof projectFileSchema>;
+export type SiteLink = ProjectFile['siteLinks'][number];
+export type SiteAccessRule = NonNullable<ProjectFile['siteAccess']>[number];
+export type SiteZoneRef = SiteAccessRule['from'];
 export type Site = ProjectFile['sites'][number];
 export type Zone = Site['zones'][number];
 export type ZoneRole = Zone['role'];

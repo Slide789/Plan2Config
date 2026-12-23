@@ -1,6 +1,6 @@
 import { parseAclEntry } from './acl';
 import { canonicalInterface, expandInterfaces, parseVlanList } from './names';
-import type { ParsedConfig, ParsedInterface, ParsedPool, ParsedVty } from './types';
+import type { ParsedConfig, ParsedInterface, ParsedOspf, ParsedPool, ParsedVty } from './types';
 
 export * from './types';
 export { canonicalInterface };
@@ -103,6 +103,11 @@ function parseGlobal(config: ParsedConfig, line: string, negated: boolean): Sect
       if (entry) entries.push(entry);
     };
   }
+  if (match(/^router ospf\s+\d+$/i)) {
+    const ospf: ParsedOspf = { networks: [], redistributeStatic: false, passiveDefault: false, passive: {} };
+    config.ospf = ospf;
+    return (command, isNegated) => parseOspfLine(ospf, command, isNegated);
+  }
   if ((args = match(/^line vty\s+(\d+)(?:\s+(\d+))?$/i))) {
     const vty: ParsedVty = { from: Number(args[0]), to: Number(args[1] ?? args[0]) };
     config.vtyLines.push(vty);
@@ -184,6 +189,18 @@ function parsePoolLine(pool: ParsedPool, line: string): void {
   if (network) pool.network = { ip: network[1]!, mask: network[2]! };
   else if (router) pool.defaultRouter = router[1]!;
   else if (dns) pool.dns = dns[1]!.trim().split(/\s+/);
+}
+
+function parseOspfLine(ospf: ParsedOspf, line: string, negated: boolean): void {
+  const passive = /^passive-interface\s+(.+)$/i.exec(line)?.[1];
+  if (passive?.toLowerCase() === 'default') ospf.passiveDefault = !negated;
+  else if (passive) ospf.passive[canonicalInterface(passive)] = !negated;
+  if (negated) return;
+  const network = /^network\s+([\d.]+)\s+([\d.]+)\s+area\s+(\S+)$/i.exec(line);
+  const routerId = /^router-id\s+([\d.]+)$/i.exec(line);
+  if (network) ospf.networks.push({ ip: network[1]!, wildcard: network[2]!, area: network[3]! });
+  else if (routerId) ospf.routerId = routerId[1]!;
+  else if (/^redistribute static\b.*\bsubnets\b/i.test(line)) ospf.redistributeStatic = true;
 }
 
 function parseVtyLine(vty: ParsedVty, line: string, negated: boolean): void {

@@ -1,6 +1,7 @@
 import { projectFileSchema, SCHEMA_VERSION, type ProjectFile, type Site, type Zone } from './schema';
 
 export * from './schema';
+export * from './sites';
 export * from './topology';
 
 export type LoadResult =
@@ -31,6 +32,7 @@ export function loadProject(text: string): LoadResult {
 
 export const saveProject = (project: ProjectFile): string => `${JSON.stringify(project, null, 2)}\n`;
 
+/** The first site, which is the only one in most projects. */
 export function siteOf(project: ProjectFile): Site {
   const [site] = project.sites;
   if (!site) throw new Error('A project needs a site');

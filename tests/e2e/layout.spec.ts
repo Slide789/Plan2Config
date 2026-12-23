@@ -9,6 +9,7 @@ const STEPS = [
   'Access',
   'Ports and links',
   'Extra functions',
+  'Sites',
   'Network diagram',
   'Configurations',
   'Check',
@@ -35,6 +36,8 @@ test('no step is wider than the screen', async ({ page }) => {
   await page.goto('./');
   await openStep(page, 'Extra functions');
   for (const box of await page.getByRole('main').getByRole('checkbox').all()) await box.check();
+  await openStep(page, 'Sites');
+  await page.getByRole('button', { name: 'Add site' }).click();
   for (const step of STEPS) {
     await openStep(page, step);
     const overflow = await page.evaluate(

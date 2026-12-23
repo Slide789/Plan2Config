@@ -11,7 +11,7 @@ const MAX_PER_MODEL = 8;
 const routers = PROFILES.filter((profile) => profile.kind === 'router');
 const switches = PROFILES.filter((profile) => profile.kind === 'switch');
 
-export function DevicesStep({ site, setSite, editSite }: ProjectState) {
+export function DevicesStep({ project, site, setSite, editSite }: ProjectState) {
   const { t } = useTranslation();
   const router = site.devices.find((device) => device.role === 'gateway');
 
@@ -85,7 +85,7 @@ export function DevicesStep({ site, setSite, editSite }: ProjectState) {
           <DeviceRow
             key={device.id}
             device={device}
-            devices={site.devices}
+            devices={project.sites.flatMap(({ devices }) => devices)}
             routes={routingDevice(site)?.id === device.id}
             editSite={editSite}
           />
@@ -102,6 +102,7 @@ function DeviceRow({
   editSite,
 }: {
   device: Device;
+  /** All devices of the project, because names must be unique. */
   devices: Device[];
   /** True if this device routes between the zones. */
   routes: boolean;

@@ -1,6 +1,10 @@
+import { createContext, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Finding } from '../core/verify';
 import { useExplanations } from './explanations';
+
+/** Site id to name, to tell problems of several sites apart. */
+export const SiteNamesContext = createContext<Record<string, string>>({});
 
 interface FindingListProps {
   findings: Finding[];
@@ -11,6 +15,7 @@ interface FindingListProps {
 export function FindingList({ findings, stepLink }: FindingListProps) {
   const { t } = useTranslation();
   const explanations = useExplanations();
+  const siteNames = useContext(SiteNamesContext);
   return (
     <ul className="findings">
       {findings.map((finding, index) => {
@@ -21,6 +26,7 @@ export function FindingList({ findings, stepLink }: FindingListProps) {
             <p className="finding-head">
               <strong>{t(`severity.${finding.severity}`)}</strong> <span className="mono">{finding.code}</span>{' '}
               {t(`${key}.title`)}
+              {finding.site && ` (${siteNames[finding.site]})`}
             </p>
             <p>{t(`${key}.${finding.variant}.message`, finding.params)}</p>
             <p className="finding-fix">

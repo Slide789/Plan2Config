@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { Finding } from '../core/verify';
 import { ExplanationsContext } from './explanations';
 import { CheckField, SelectField } from './fields';
-import { FindingList } from './FindingList';
+import { FindingList, SiteNamesContext } from './FindingList';
 import { Icon } from './Icon';
 import { ProjectFileButtons } from './ProjectFileButtons';
 import { useProject, type StepProps } from './project-state';
@@ -15,6 +15,7 @@ import { ExtrasStep } from './steps/ExtrasStep';
 import { InternetStep } from './steps/InternetStep';
 import { PortsStep } from './steps/PortsStep';
 import { ProjectStep } from './steps/ProjectStep';
+import { SitesStep } from './steps/SitesStep';
 import { ZonesStep } from './steps/ZonesStep';
 import { Terms } from './Terms';
 
@@ -31,6 +32,7 @@ const STEPS = [
   ['access', AccessStep],
   ['ports', PortsStep],
   ['extras', ExtrasStep],
+  ['sites', SitesStep],
   ['diagram', DiagramStep],
   ['configs', ConfigsStep],
   ['check', CheckStep],
@@ -38,8 +40,8 @@ const STEPS = [
 
 /** The first steps describe the network, the others show the result. */
 const GROUPS = [
-  { title: 'nav.plan', steps: STEPS.slice(0, 7) },
-  { title: 'nav.result', steps: STEPS.slice(7) },
+  { title: 'nav.plan', steps: STEPS.slice(0, 8) },
+  { title: 'nav.result', steps: STEPS.slice(8) },
 ];
 
 // Every language is listed in its own language.
@@ -50,11 +52,15 @@ const LANGUAGES = [
 
 type StepId = (typeof STEPS)[number][0];
 
+/** These steps show all sites at once. */
+const PROJECT_STEPS: StepId[] = ['sites', 'check'];
+
 /** The step in which a problem of the plan can be fixed. */
 function stepOf({ code, variant, params }: Finding): StepId {
   if (variant.startsWith('transit') || params.zone === 'NATIVE' || params.zone === 'PARKING')
     return 'project';
   if (variant === 'wanGateway' || variant === 'noWanPort') return 'internet';
+  if (code === 'P10') return 'sites';
   if (code === 'P08') return 'extras';
   if (code === 'P09') return variant === 'ring' ? 'extras' : 'ports';
   if (variant === 'notEnoughPorts') return 'devices';
@@ -85,19 +91,33 @@ export function App() {
 
   const stepLink = (finding: Finding) => {
     const id = stepOf(finding);
-    return { title: t(`steps.${id}.title`), open: () => goTo(id) };
+    return {
+      title: t(`steps.${id}.title`),
+      open: () => {
+        if (finding.site) state.selectSite(finding.site);
+        goTo(id);
+      },
+    };
   };
+  const openSite = (id: string) => {
+    state.selectSite(id);
+    goTo('zones');
+  };
+  const siteNames = Object.fromEntries(state.project.sites.map(({ id, name }) => [id, name]));
 
   const index = STEPS.findIndex(([id]) => id === step);
   const [, Step] = STEPS[index]!;
   const next = STEPS[index + 1]?.[0];
   const previous = STEPS[index - 1]?.[0];
   const ownFindings = state.planFindings.filter(
-    (finding) => stepOf(finding) === step || (step === 'diagram' && ['P06', 'P07', 'P09'].includes(finding.code)),
+    (finding) =>
+      (finding.site === undefined || finding.site === state.site.id) &&
+      (stepOf(finding) === step || (step === 'diagram' && ['P06', 'P07', 'P09'].includes(finding.code))),
   );
 
   return (
     <ExplanationsContext value={explanations}>
+      <SiteNamesContext value={siteNames}>
       <div className="layout">
         <header>
           <p className="brand">{t('app.title')}</p>
@@ -150,13 +170,30 @@ export function App() {
           </div>
         </nav>
         <main>
+          {state.project.sites.length > 1 && !PROJECT_STEPS.includes(step) && (
+            <div className="site-switch">
+              <span>{t('sites.current')}</span>
+              <div className="tabs" role="group" aria-label={t('sites.current')}>
+                {state.project.sites.map(({ id, name }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={id === state.site.id}
+                    onClick={() => state.selectSite(id)}
+                  >
+                    {name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
           <p className="position">{t('nav.position', { number: index + 1, total: STEPS.length })}</p>
           <h1 ref={heading} tabIndex={-1}>
             {t(`steps.${step}.title`)}
           </h1>
           <p className="intro">{t(`steps.${step}.intro`)}</p>
           <Suspense>
-            <Step key={`${step} ${opened}`} {...state} stepLink={stepLink} />
+            <Step key={`${step} ${opened} ${state.site.id}`} {...state} stepLink={stepLink} openSite={openSite} />
           </Suspense>
           {ownFindings.length > 0 && (
             <section aria-live="polite">
@@ -183,6 +220,7 @@ export function App() {
           <p>{t('app.privacy')}</p>
         </footer>
       </div>
+      </SiteNamesContext>
     </ExplanationsContext>
   );
 }

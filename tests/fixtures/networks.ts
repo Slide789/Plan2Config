@@ -1,5 +1,5 @@
-import { siteOf, type ProjectFile, type Site } from '../../src/core/model';
-import { proposeProject, replan, setDoubleLinks, type PlanInput } from '../../src/core/planner';
+import { siteOf, type ProjectFile } from '../../src/core/model';
+import { addSite, proposeProject, replan, setDeviceCount, setDoubleLinks, setSiteAccess, updateSite, type PlanInput } from '../../src/core/planner';
 
 const shared = {
   domain: 'example.internal',
@@ -8,7 +8,7 @@ const shared = {
 } as const;
 
 /** The three acceptance networks from section 10 of docs/PLAN.md, then networks with optional functions. */
-export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected' | 'redundant', PlanInput> = {
+export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected' | 'redundant' | 'sites', PlanInput> = {
   small: {
     ...shared,
     name: 'Demo Small',
@@ -85,18 +85,46 @@ export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected' |
     ],
     devices: { 'isr-2911': 1, 'c3560-24ps': 1, 'c2960-24tt': 2 },
   },
+  sites: {
+    ...shared,
+    name: 'Demo Sites',
+    zones: [
+      { name: 'OFFICE', role: 'user', hosts: 12, wiredPorts: 12 },
+      { name: 'SERVER', role: 'server', hosts: 4, wiredPorts: 4 },
+      { name: 'MGMT', role: 'management', hosts: 2, wiredPorts: 2 },
+    ],
+    access: [
+      { from: 'office', to: 'server', mode: 'oneWay' },
+      { from: 'mgmt', to: 'server', mode: 'oneWay' },
+    ],
+    devices: { 'isr-2911': 1, 'c2960-24tt': 1 },
+  },
 };
 
 export type NetworkName = keyof typeof NETWORK_INPUTS;
 export const NETWORK_NAMES = Object.keys(NETWORK_INPUTS) as NetworkName[];
 
-const OPTIONS: Partial<Record<NetworkName, (site: Site) => Site>> = {
-  protected: (site) => replan(site, { ...site, portSecurity: true, dhcpSnooping: true }),
-  redundant: (site) => setDoubleLinks({ ...site, spanningTree: true }, true),
+/** A branch with a layer 3 switch, connected by a line. Its office may use the servers of the first site. */
+function withBranch(project: ProjectFile): ProjectFile {
+  const connected = addSite(project, () => 'Branch');
+  const branch = setDeviceCount(connected.sites[1]!, 'c3560-24ps', 1);
+  return setSiteAccess(
+    updateSite(connected, branch),
+    { site: 'br1', zone: 'office' },
+    { site: 'hq', zone: 'server' },
+    true,
+  );
+}
+
+const OPTIONS: Partial<Record<NetworkName, (project: ProjectFile) => ProjectFile>> = {
+  protected: (project) =>
+    updateSite(project, replan(siteOf(project), { ...siteOf(project), portSecurity: true, dhcpSnooping: true })),
+  redundant: (project) => updateSite(project, setDoubleLinks({ ...siteOf(project), spanningTree: true }, true)),
+  sites: withBranch,
 };
 
 export function network(name: NetworkName): ProjectFile {
   const project = proposeProject(NETWORK_INPUTS[name]);
   const change = OPTIONS[name];
-  return change ? { ...project, sites: [change(siteOf(project))] } : project;
+  return change ? change(project) : project;
 }

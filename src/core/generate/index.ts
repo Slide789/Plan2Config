@@ -1,4 +1,4 @@
-import { siteOf, type Device, type ProjectFile } from '../model';
+import { type Device, type ProjectFile } from '../model';
 import { toText, type ConfigBlock } from './blocks';
 import { routerBlocks } from './router';
 import { switchBlocks } from './switch';
@@ -13,13 +13,12 @@ export interface DeviceConfig {
 
 /** Generates all configurations. The plan must not contain errors, see checkPlan(). */
 export function generateConfigs(project: ProjectFile): DeviceConfig[] {
-  const site = siteOf(project);
-  const { domain } = project.project;
-  return site.devices.map((device) => {
-    const blocks =
-      device.role === 'gateway' ? routerBlocks(site, device, domain) : switchBlocks(site, device, domain);
-    return { device, blocks, text: toText(blocks) };
-  });
+  return project.sites.flatMap((site) =>
+    site.devices.map((device) => {
+      const blocks = device.role === 'gateway' ? routerBlocks(project, site, device) : switchBlocks(project, site, device);
+      return { device, blocks, text: toText(blocks) };
+    }),
+  );
 }
 
 /**

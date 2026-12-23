@@ -18,11 +18,13 @@ import {
   deviceOf,
   gatewayRouter,
   hostnameSchema,
+  linesOf,
   linksOf,
   routingDevice,
   wanPort,
   type Device,
   type Link,
+  type ProjectFile,
   type Site,
 } from '../../core/model';
 import { connectDevices, removeDevice, setDeviceCount } from '../../core/planner';
@@ -36,11 +38,13 @@ import { ZoneTag } from '../ZoneTag';
 const INTERNET = 'internet';
 const switchModels = PROFILES.filter((profile) => profile.kind === 'switch');
 
-type DeviceNode = Node<{ site: Site; deviceId: string }, 'device'>;
+/** hasLines: the router has connections to other sites. */
+type DeviceNode = Node<{ site: Site; deviceId: string; hasLines: boolean }, 'device'>;
 type InternetNode = Node<{ label: string }, 'internet'>;
-type DiagramNode = DeviceNode | InternetNode;
+type OtherSiteNode = Node<{ name: string; router: string }, 'otherSite'>;
+type DiagramNode = DeviceNode | InternetNode | OtherSiteNode;
 
-function DeviceBox({ data: { site, deviceId } }: NodeProps<DeviceNode>) {
+function DeviceBox({ data: { site, deviceId, hasLines } }: NodeProps<DeviceNode>) {
   const device = site.devices.find((candidate) => candidate.id === deviceId);
   if (!device) return null;
   const zones = site.zones.filter((zone) =>
@@ -60,6 +64,18 @@ function DeviceBox({ data: { site, deviceId } }: NodeProps<DeviceNode>) {
         </span>
       )}
       <Handle type="source" position={Position.Bottom} />
+      {hasLines && <Handle id="sites" type="source" position={Position.Right} isConnectable={false} />}
+    </div>
+  );
+}
+
+function OtherSiteBox({ data: { name, router } }: NodeProps<OtherSiteNode>) {
+  return (
+    <div className="diagram-device diagram-site">
+      <Handle type="target" position={Position.Left} isConnectable={false} />
+      <Icon name="sites" />
+      <strong>{name}</strong>
+      <span>{router}</span>
     </div>
   );
 }
@@ -73,18 +89,19 @@ function InternetBox({ data }: NodeProps<InternetNode>) {
   );
 }
 
-const nodeTypes = { device: DeviceBox, internet: InternetBox };
+const nodeTypes = { device: DeviceBox, internet: InternetBox, otherSite: OtherSiteBox };
 
-function buildNodes(site: Site, internetLabel: string): DiagramNode[] {
+function buildNodes(project: ProjectFile, site: Site, internetLabel: string): DiagramNode[] {
   const positions = layoutDevices(site);
   const router = gatewayRouter(site);
+  const lines = linesOf(project, site);
   const nodes: DiagramNode[] = site.devices.map((device) => ({
     id: device.id,
     type: 'device',
     position: positions[device.id] ?? { x: 0, y: 0 },
     // Nodes are placed by their centre, so boxes of different width line up.
     origin: [0.5, 0],
-    data: { site, deviceId: device.id },
+    data: { site, deviceId: device.id, hasLines: device.id === router?.id && lines.length > 0 },
     deletable: false,
     ariaLabel: device.hostname,
   }));
@@ -101,6 +118,19 @@ function buildNodes(site: Site, internetLabel: string): DiagramNode[] {
       focusable: false,
       deletable: false,
     });
+    lines.forEach(({ peer }, index) =>
+      nodes.push({
+        id: `site-${peer.id}`,
+        type: 'otherSite',
+        position: { x: x + 380, y: y + index * 90 },
+        origin: [0.5, 0],
+        data: { name: peer.name, router: gatewayRouter(peer)?.hostname ?? '' },
+        draggable: false,
+        selectable: false,
+        focusable: false,
+        deletable: false,
+      }),
+    );
   }
   return nodes;
 }
@@ -109,7 +139,7 @@ function buildNodes(site: Site, internetLabel: string): DiagramNode[] {
 const cablesOf = (site: Site, link: Link): Link[] =>
   link.bundle === undefined ? [link] : site.links.filter((other) => other.bundle === link.bundle);
 
-function buildEdges(site: Site, selected: string | undefined): Edge[] {
+function buildEdges(project: ProjectFile, site: Site, selected: string | undefined): Edge[] {
   const positions = layoutDevices(site);
   const edges: Edge[] = site.links.flatMap((link, index) => {
     const cables = cablesOf(site, link);
@@ -145,11 +175,24 @@ function buildEdges(site: Site, selected: string | undefined): Edge[] {
       focusable: false,
       deletable: false,
     });
+    for (const { peer, port } of linesOf(project, site)) {
+      edges.push({
+        id: `line-${peer.id}`,
+        source: router.id,
+        sourceHandle: 'sites',
+        target: `site-${peer.id}`,
+        label: shortPort(port ?? '?'),
+        className: 'link-line',
+        selectable: false,
+        focusable: false,
+        deletable: false,
+      });
+    }
   }
   return edges;
 }
 
-export function DiagramStep({ site, setSite, editSite }: ProjectState) {
+export function DiagramStep({ project, site, setSite, editSite }: ProjectState) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string>();
   const [problem, setProblem] = useState<string>();
@@ -159,7 +202,7 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
 
   const nodes = useMemo(
     () =>
-      buildNodes(site, t('diagram.internet')).map((node) => {
+      buildNodes(project, site, t('diagram.internet')).map((node) => {
         const known = view[node.id];
         if (!known) return node;
         return {
@@ -169,9 +212,9 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
           ...(known.dragging ? { position: known.position, dragging: true } : {}),
         };
       }),
-    [site, view, selected, t],
+    [project, site, view, selected, t],
   );
-  const edges = useMemo(() => buildEdges(site, selected), [site, selected]);
+  const edges = useMemo(() => buildEdges(project, site, selected), [project, site, selected]);
 
   const onNodesChange = (changes: NodeChangeset<DiagramNode>) => {
     setView(Object.fromEntries(changes.applyTo(nodes).map((node) => [node.id, node])));
@@ -194,7 +237,7 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
   };
 
   const connect = (from: string, to: string) => {
-    if (from === to || from === INTERNET || to === INTERNET) return;
+    if (from === to || ![from, to].every((id) => site.devices.some((device) => device.id === id))) return;
     const link = connectDevices(site, from, to);
     const names = { a: deviceOf(site, from).hostname, b: deviceOf(site, to).hostname };
     setProblem(link ? undefined : t('diagram.noPort', names));
@@ -250,6 +293,7 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
         {site.links.some((link) => link.bundle !== undefined) && (
           <li className="legend-bundle">{t('diagram.legendBundle')}</li>
         )}
+        {linesOf(project, site).length > 0 && <li className="legend-line">{t('diagram.legendLine')}</li>}
         <li className="legend-wan">{t('diagram.legendWan')}</li>
         <li>{t('diagram.legendPorts')}</li>
       </ul>
@@ -260,6 +304,7 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
       )}
       <Selection
         key={selected}
+        project={project}
         site={site}
         selected={selected}
         editSite={editSite}
@@ -301,6 +346,7 @@ export function DiagramStep({ site, setSite, editSite }: ProjectState) {
 }
 
 interface SelectionProps {
+  project: ProjectFile;
   site: Site;
   selected: string | undefined;
   editSite: ProjectState['editSite'];
@@ -308,14 +354,15 @@ interface SelectionProps {
   onRemoveDevice: (id: string) => void;
 }
 
-function Selection({ site, selected, editSite, onRemoveLink, onRemoveDevice }: SelectionProps) {
+function Selection({ project, site, selected, editSite, onRemoveLink, onRemoveDevice }: SelectionProps) {
   const { t } = useTranslation();
   const device = site.devices.find((candidate) => candidate.id === selected);
   const link = selected?.startsWith('link-') ? site.links[Number(selected.replace('link-', ''))] : undefined;
 
   if (device) {
+    const devices = project.sites.flatMap((candidate) => candidate.devices);
     const isTaken = (name: string) =>
-      site.devices.some((other) => other.id !== device.id && other.hostname.toUpperCase() === name.toUpperCase())
+      devices.some((other) => other.id !== device.id && other.hostname.toUpperCase() === name.toUpperCase())
         ? 'nameTaken'
         : undefined;
     return (

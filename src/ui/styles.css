@@ -241,6 +241,7 @@ dl, dd { margin: 0; }
 .legend .legend-routed::before { border-top-style: dashed; }
 .legend .legend-bundle::before { border-top: 7px double var(--control-edge); border-radius: 0; width: 1.75rem; height: 0; }
 .legend .legend-wan::before { border-top-width: 1.5px; }
+.legend .legend-line::before { width: 1.75rem; height: 0; border-top: 3px solid var(--accent); border-radius: 0; }
 .address-plan { border-collapse: collapse; }
 .address-plan th, .address-plan td { padding: 0.625rem 1.25rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
 .address-plan thead th { font-size: 0.8125rem; font-weight: 500; color: var(--muted); }
@@ -306,6 +307,14 @@ dl, dd { margin: 0; }
 .bundles li > span > span { font-size: 0.8125rem; color: var(--muted); }
 .bundle-line { padding-bottom: 0.25rem; border-bottom: 7px double var(--accent); font-size: 0.8125rem; text-align: center; color: var(--muted); }
 
+/* Sites */
+.site-switch { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; font-size: 0.875rem; color: var(--muted); }
+.site { display: grid; gap: 0.875rem; padding: 1.125rem 1.25rem; border: 1px solid var(--edge); border-radius: var(--radius-large); box-shadow: var(--shadow); }
+.site > .field { max-width: 24rem; }
+.site-line { border-bottom: 3px solid var(--accent); }
+.access-remote { display: grid; gap: 0.5rem; margin-top: 0.875rem; padding-left: 1rem; border-left: 3px solid var(--edge); }
+.access-remote > p { font-size: 0.875rem; color: var(--muted); }
+
 /* Front panel of a switch */
 .brushes { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .port-brush { display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -344,6 +353,7 @@ dl, dd { margin: 0; }
 .react-flow .react-flow__edge-path { stroke: var(--control-edge); stroke-width: 2.5; }
 .react-flow .link-routed .react-flow__edge-path { stroke-dasharray: 8 5; }
 .react-flow .link-bundle .react-flow__edge-path { stroke-width: 7; }
+.react-flow .link-line .react-flow__edge-path { stroke: var(--accent); }
 .react-flow .link-wan .react-flow__edge-path { stroke-width: 1.5; }
 .react-flow .react-flow__edge.selected .react-flow__edge-path, .react-flow .react-flow__edge:focus-visible .react-flow__edge-path { stroke: var(--accent); stroke-width: 4; }
 .react-flow .react-flow__edge-text { font-size: 13px; fill: var(--muted); }

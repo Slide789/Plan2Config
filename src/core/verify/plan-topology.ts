@@ -3,11 +3,13 @@ import {
   assignedPorts,
   deviceOf,
   gatewayRouter,
+  linesOf,
   linksOf,
   linkTypeBetween,
   portLimit,
   routingDevice,
   wanPort,
+  type ProjectFile,
   type Site,
 } from '../model';
 import { portsOf, profileOf } from '../profiles';
@@ -95,7 +97,7 @@ function checkRouting(site: Site): Finding[] {
 }
 
 /** P07: a port is used twice or does not exist on this model. */
-function checkPorts(site: Site): Finding[] {
+function checkPorts(project: ProjectFile, site: Site): Finding[] {
   const findings: Finding[] = [];
   for (const device of site.devices) {
     const uses = [
@@ -104,6 +106,7 @@ function checkPorts(site: Site): Finding[] {
     ];
     if (device.id === gatewayRouter(site)?.id) {
       const port = wanPort(site);
+      uses.push(...linesOf(project, site).flatMap((line) => line.port ?? []));
       if (port) uses.push(port);
       else findings.push(finding('P07', 'noWanPort', 'error', { device: device.hostname }, device.id));
     }
@@ -134,10 +137,10 @@ function checkReadability(site: Site): Finding[] {
   });
 }
 
-export const checkTopology = (site: Site): Finding[] => [
+export const checkTopology = (project: ProjectFile, site: Site): Finding[] => [
   ...checkReadability(site),
   ...checkPortCount(site),
   ...checkRouting(site),
-  ...checkPorts(site),
+  ...checkPorts(project, site),
   ...checkPortLimits(site),
 ];

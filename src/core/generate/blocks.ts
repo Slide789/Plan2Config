@@ -8,6 +8,7 @@ export const TOPICS = [
   'subinterface',
   'nativeSubinterface',
   'transit',
+  'siteLine',
   'svi',
   'spanningTree',
   'trunk',
@@ -21,6 +22,7 @@ export const TOPICS = [
   'acl',
   'nat',
   'routes',
+  'ospf',
   'ssh',
 ] as const;
 

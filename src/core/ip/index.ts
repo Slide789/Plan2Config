@@ -103,6 +103,6 @@ export function findFreeSubnet(
   return undefined;
 }
 
-const PRIVATE_RANGES = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'].map(parseSubnet);
+export const PRIVATE_RANGES = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'].map(parseSubnet);
 
 export const isPrivate = (subnet: Subnet): boolean => PRIVATE_RANGES.some((range) => contains(range, subnet));
