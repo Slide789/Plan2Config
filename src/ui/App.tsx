@@ -6,7 +6,7 @@ import { CheckField, SelectField } from './fields';
 import { FindingList } from './FindingList';
 import { Icon } from './Icon';
 import { ProjectFileButtons } from './ProjectFileButtons';
-import { useProject, type StepProps } from './project-state';
+import { EMPTY_TEST_LOG, useProject, type StepProps } from './project-state';
 import { AccessStep } from './steps/AccessStep';
 import { CheckStep } from './steps/CheckStep';
 import { ConfigsStep } from './steps/ConfigsStep';
@@ -15,6 +15,7 @@ import { ExtrasStep } from './steps/ExtrasStep';
 import { InternetStep } from './steps/InternetStep';
 import { PortsStep } from './steps/PortsStep';
 import { ProjectStep } from './steps/ProjectStep';
+import { TestStep } from './steps/TestStep';
 import { ZonesStep } from './steps/ZonesStep';
 import { Terms } from './Terms';
 
@@ -34,6 +35,7 @@ const STEPS = [
   ['diagram', DiagramStep],
   ['configs', ConfigsStep],
   ['check', CheckStep],
+  ['test', TestStep],
 ] as const satisfies [string, ComponentType<StepProps>][];
 
 /** The first steps describe the network, the others show the result. */
@@ -115,6 +117,7 @@ export function App() {
               project={state.project}
               onOpen={(project) => {
                 state.setProject(project);
+                state.setTestLog(EMPTY_TEST_LOG);
                 setOpened(opened + 1);
               }}
             />

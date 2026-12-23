@@ -2,6 +2,8 @@
 
 Diese Anleitung prüft die drei Netze aus Abschnitt 10 von [PLAN.md](PLAN.md). Bisher hat noch niemand die erzeugten Konfigurationen in Packet Tracer ausgeführt. Trag das Ergebnis unten in die Tabelle ein.
 
+Der Schritt **Testen** auf der Webseite zeigt dieselben Tests passend zu deinem eigenen Plan, zum Abhaken. Ports und feste Adressen der PCs können dort anders sein als hier, beides funktioniert.
+
 ## 1. Vorbereitung für jedes Netz
 
 1. Leg in Packet Tracer ein leeres Projekt an und stell die Geräte aus der Tabelle des Netzes auf. Beim 3650 musst du zuerst den Strom anschließen.
@@ -20,7 +22,7 @@ Der Provider besteht aus einem 2911 (Name `ISP`) und einem Server. Er ist in all
 
 | Kabel | von | nach |
 |---|---|---|
-| Straight-Through | Server FastEthernet0 | ISP GigabitEthernet0/1 |
+| Cross-Over | Server FastEthernet0 | ISP GigabitEthernet0/1 |
 | Cross-Over | ISP GigabitEthernet0/0 | WAN-Port deines Routers |
 
 Der WAN-Port ist beim 1941 und 2911 `GigabitEthernet0/0`, beim 4321 `GigabitEthernet0/0/0`.

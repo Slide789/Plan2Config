@@ -387,6 +387,30 @@ pre { margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--edge); border-ra
 .paste { display: grid; gap: 0.5rem; }
 .paste label { font-weight: 600; }
 
+/* Tests in Packet Tracer */
+.number-list { display: grid; gap: 0.375rem; padding-left: 1.25rem; list-style: decimal; }
+.test-pcs { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 0.875rem; }
+.test-pcs li { display: grid; align-content: start; gap: 0.75rem; padding: 1rem 1.25rem; border: 1px solid var(--edge); border-radius: var(--radius-large); box-shadow: var(--shadow); }
+.test-pcs dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.25rem 1rem; }
+.test-pcs dt { font-size: 0.875rem; color: var(--muted); }
+.test-pcs dd { overflow-wrap: anywhere; }
+.test-progress { display: grid; gap: 0.25rem; max-width: 30rem; }
+.test-progress strong { color: var(--error); }
+.tests { border: 1px solid var(--edge); border-radius: var(--radius-large); overflow: hidden; }
+.tests li { display: grid; grid-template-columns: minmax(0, 1fr) 12rem auto; align-items: center; gap: 0.75rem 1.25rem; padding: 0.875rem 1.25rem; border-left: 4px solid transparent; }
+.tests li + li { border-top: 1px solid var(--line); }
+.tests .test-expected { border-left-color: var(--passed); }
+.tests .test-different { border-left-color: var(--error); }
+.tests code { display: inline-block; margin-top: 0.25rem; padding: 0.125rem 0.5rem; border-radius: 6px; background: var(--track); overflow-wrap: anywhere; }
+.expect-works, .expect-blocked { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+.expect-works { color: var(--passed); }
+.expect-blocked { color: var(--warning); }
+.test-result { display: flex; gap: 0.5rem; }
+.test-result button { color: var(--muted); }
+.test-result [aria-pressed='true'], .test-result [aria-pressed='true']:hover { border-color: transparent; color: #fff; background: var(--passed); }
+.test-different .test-result [aria-pressed='true'] { background: var(--error); }
+.test-help { grid-column: 1 / -1; font-size: 0.875rem; }
+
 @media (min-width: 90rem) {
   .tagline { display: block; }
 }
@@ -419,4 +443,5 @@ pre { margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--edge); border-ra
   .path { flex-direction: column; gap: 1.5rem; }
   .path li + li::before { right: 50%; top: -1.5rem; width: 0; height: 1.5rem; border-top: 0; border-left: 2.5px solid var(--control-edge); }
   .command-list div { grid-template-columns: minmax(0, 1fr); }
+  .tests li { grid-template-columns: minmax(0, 1fr); }
 }

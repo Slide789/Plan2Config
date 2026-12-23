@@ -20,6 +20,16 @@ export const starterProject = (): ProjectFile =>
     devices: { 'isr-1941': 1, 'c2960-24tt': 1 },
   });
 
+/** What the user has noted while testing. It is kept until the page is closed. */
+export interface TestLog {
+  /** Addresses that DHCP has assigned to the test computers, by zone id. */
+  addresses: Record<string, string>;
+  /** Results by test id. */
+  results: Record<string, 'expected' | 'different'>;
+}
+
+export const EMPTY_TEST_LOG: TestLog = { addresses: {}, results: {} };
+
 export interface ProjectState {
   project: ProjectFile;
   site: Site;
@@ -33,6 +43,8 @@ export interface ProjectState {
   setSite: (site: Site) => void;
   /** Changes a copy of the site. Suggested values follow the change. */
   editSite: (change: (draft: Site) => void) => void;
+  testLog: TestLog;
+  setTestLog: (log: TestLog) => void;
 }
 
 export interface StepProps extends ProjectState {
@@ -42,6 +54,7 @@ export interface StepProps extends ProjectState {
 
 export function useProject(): ProjectState {
   const [project, setProject] = useState(starterProject);
+  const [testLog, setTestLog] = useState(EMPTY_TEST_LOG);
 
   const setSite = useCallback((site: Site) => setProject((current) => ({ ...current, sites: [site] })), []);
   const editSite = useCallback(
@@ -71,5 +84,5 @@ export function useProject(): ProjectState {
     return { planFindings, configs, configFindings: checkConfigs(project, states) };
   }, [project]);
 
-  return { project, site: siteOf(project), ...derived, setProject, setDetails, setSite, editSite };
+  return { project, site: siteOf(project), ...derived, setProject, setDetails, setSite, editSite, testLog, setTestLog };
 }
