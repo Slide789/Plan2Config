@@ -10,7 +10,7 @@ Plant ein Cisco-Netzwerk, erzeugt daraus die Konfiguration für jedes Gerät und
 2. **Generieren:** Jeder Router und Switch bekommt eine vollständige Konfiguration mit Erklärungen, die man ausblenden kann.
 3. **Prüfen:** Das Tool sucht nach typischen Fehlern, im Plan, in den erzeugten Konfigurationen und in eingefügten Ausgaben echter Geräte.
 
-Unterstützt werden die Router ISR 1941, 2911 und 4321 sowie die Switches Catalyst 2960-24TT, 3560-24PS und 3650-24PS.
+Unterstützt werden die Router ISR 1841, 1941, 2811, 2901, 2911, 4321 und 4331 sowie die Switches Catalyst 2960-24TT, 3560-24PS, 3650-24PS, 9200L-24T und IE-2000.
 
 Alles läuft im Browser, es werden keine Daten gesendet. Passwörter stehen nie in einer Konfiguration oder Projektdatei.
 

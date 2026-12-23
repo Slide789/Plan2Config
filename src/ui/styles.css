@@ -195,7 +195,7 @@ input[type='radio']:checked::after { content: ''; width: 0.5rem; height: 0.5rem;
 .choice { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 0.75rem; }
 .choice label { display: flex; gap: 0.75rem; padding: 1rem; border: 1px solid var(--edge); border-radius: var(--radius-large); cursor: pointer; }
 .choice label:has(:checked) { border-color: var(--accent); background: #eff4ff; box-shadow: 0 0 0 1px var(--accent); }
-.choice label > span, .model > span:first-child { display: grid; }
+.choice label > span, .model > span:first-child { display: grid; align-content: start; }
 .choice label > span > span, .model > span:first-child > span { font-size: 0.875rem; color: var(--muted); }
 
 /* Sections that open and close */

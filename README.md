@@ -22,9 +22,9 @@ The user interface is available in English and German.
 
 | Model | Role |
 |---|---|
-| ISR 1941, ISR 2911, ISR 4321 | Router: internet, NAT, routing between VLANs |
-| Catalyst 2960-24TT | Layer 2 switch |
-| Catalyst 3560-24PS, Catalyst 3650-24PS | Layer 3 switch: routing between VLANs, or used as a layer 2 switch |
+| ISR 1841, 1941, 2811, 2901, 2911, 4321, 4331 | Router: internet, NAT, routing between VLANs |
+| Catalyst 2960-24TT, IE-2000 | Layer 2 switch |
+| Catalyst 3560-24PS, 3650-24PS, 9200L-24T | Layer 3 switch: routing between VLANs, or used as a layer 2 switch |
 
 One site with one router. Several sites, redundancy and VPN are planned for later stages.
 

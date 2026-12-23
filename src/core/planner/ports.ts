@@ -20,12 +20,13 @@ const isGigabit = (port: Port) => port.prefix.startsWith('Gigabit') && !port.req
  */
 function linkCandidates(device: Device): Port[] {
   const ports = portsOf(profileOf(device));
-  if (device.role === 'gateway') return [...ports.slice(1), ports[0]!]; // the first port is for the provider
   const builtIn = ports.filter((port) => !port.requiresModule);
+  const slots = ports.filter((port) => port.requiresModule);
+  if (device.role === 'gateway') return [...builtIn.slice(1), builtIn[0]!, ...slots]; // the first port is for the provider
   return [
     ...builtIn.filter((port) => port.use === 'uplink'),
     ...builtIn.filter((port) => port.use === 'access').reverse(),
-    ...ports.filter((port) => port.requiresModule),
+    ...slots,
   ];
 }
 

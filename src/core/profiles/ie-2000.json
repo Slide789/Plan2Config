@@ -1,0 +1,18 @@
+{
+  "id": "ie-2000",
+  "displayName": "IE-2000",
+  "kind": "switch",
+  "os": "ios",
+  "ports": [
+    { "prefix": "FastEthernet1/", "from": 1, "to": 8, "use": "access" },
+    { "prefix": "GigabitEthernet1/", "from": 1, "to": 2, "use": "uplink" }
+  ],
+  "features": {
+    "layer3": false,
+    "needsIpRoutingCommand": false,
+    "needsTrunkEncapsulation": false,
+    "nat": false,
+    "dhcpServer": false
+  },
+  "verifiedIn": null
+}

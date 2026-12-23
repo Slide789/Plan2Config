@@ -143,12 +143,18 @@
     "managementIp": "Adresse zum Verwalten",
     "managementIpHint": "Unter dieser Adresse erreichst du den Switch per SSH.",
     "models": {
+      "isr-1841": "2 Ports mit 100 Mbit/s: älteres Modell, kommt oft in Übungen vor.",
+      "isr-2811": "2 Ports mit 100 Mbit/s: wie der 1841, mit mehr Steckplätzen für Zusatzmodule.",
       "isr-1941": "2 Gigabit-Ports: einer fürs Internet, einer für dein Netz.",
+      "isr-2901": "2 Gigabit-Ports: wie der 1941, mit mehr Steckplätzen für Zusatzmodule.",
       "isr-2911": "3 Gigabit-Ports: wie der 1941, dazu einer als Reserve.",
       "isr-4321": "2 Gigabit-Ports: neueres Modell mit IOS XE.",
+      "isr-4331": "2 Gigabit-Ports, dazu 1 Steckplatz für ein SFP-Modul: der größere Bruder des 4321.",
       "c2960-24tt": "Layer 2: 24 Ports mit 100 Mbit/s, dazu 2 Gigabit-Ports. Reicht für die meisten Netze.",
+      "ie-2000": "Layer 2: 8 Ports mit 100 Mbit/s, dazu 2 Gigabit-Ports. Kleiner Industrie-Switch, zum Beispiel für eine Werkstatt.",
       "c3560-24ps": "Layer 3: 24 Ports mit 100 Mbit/s, dazu 2 Gigabit-Ports. Kann zwischen den Bereichen vermitteln.",
-      "c3650-24ps": "Layer 3: 24 Gigabit-Ports, dazu 4 Steckplätze für Glasfasermodule. Kann zwischen den Bereichen vermitteln. Braucht in Packet Tracer ein Netzteil."
+      "c3650-24ps": "Layer 3: 24 Gigabit-Ports, dazu 4 Steckplätze für Glasfasermodule. Kann zwischen den Bereichen vermitteln. Braucht in Packet Tracer ein Netzteil.",
+      "c9200l-24t": "Layer 3: 24 Gigabit-Ports, dazu 4 Steckplätze für Glasfasermodule. Aktuelles Modell. Kann zwischen den Bereichen vermitteln. Braucht Packet Tracer 9.2 und dort ein Netzteil."
     },
     "roles": {
       "gateway": "Verbindet dein Netz mit dem Internet",
