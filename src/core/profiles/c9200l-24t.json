@@ -1,0 +1,19 @@
+{
+  "id": "c9200l-24t",
+  "displayName": "Catalyst 9200L-24T",
+  "kind": "switch",
+  "os": "ios-xe",
+  "ports": [
+    { "prefix": "GigabitEthernet1/0/", "from": 1, "to": 24, "use": "access" },
+    { "prefix": "GigabitEthernet1/1/", "from": 1, "to": 4, "use": "uplink", "requiresModule": true }
+  ],
+  "features": {
+    "layer3": true,
+    "needsIpRoutingCommand": true,
+    "needsTrunkEncapsulation": false,
+    "nat": false,
+    "dhcpServer": true
+  },
+  "portsConfirmed": false,
+  "verifiedIn": null
+}

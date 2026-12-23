@@ -1,0 +1,19 @@
+{
+  "id": "c2950t-24",
+  "displayName": "Catalyst 2950T-24",
+  "kind": "switch",
+  "os": "ios",
+  "ports": [
+    { "prefix": "FastEthernet0/", "from": 1, "to": 24, "use": "access" },
+    { "prefix": "GigabitEthernet0/", "from": 1, "to": 2, "use": "uplink" }
+  ],
+  "features": {
+    "layer3": false,
+    "needsIpRoutingCommand": false,
+    "needsTrunkEncapsulation": false,
+    "nat": false,
+    "dhcpServer": false
+  },
+  "portsConfirmed": false,
+  "verifiedIn": null
+}

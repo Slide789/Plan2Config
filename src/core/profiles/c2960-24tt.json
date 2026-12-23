@@ -14,5 +14,6 @@
     "nat": false,
     "dhcpServer": false
   },
+  "portsConfirmed": true,
   "verifiedIn": null
 }

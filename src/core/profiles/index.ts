@@ -1,10 +1,20 @@
 import { z } from 'zod';
+import c2950 from './c2950-24.json';
+import c2950t from './c2950t-24.json';
 import c2960 from './c2960-24tt.json';
 import c3560 from './c3560-24ps.json';
 import c3650 from './c3650-24ps.json';
+import c8200 from './c8200.json';
+import c9200l from './c9200l-24t.json';
+import ie2000 from './ie-2000.json';
+import ie3400 from './ie-3400.json';
+import isr1841 from './isr-1841.json';
 import isr1941 from './isr-1941.json';
+import isr2811 from './isr-2811.json';
+import isr2901 from './isr-2901.json';
 import isr2911 from './isr-2911.json';
 import isr4321 from './isr-4321.json';
+import isr4331 from './isr-4331.json';
 
 const profileSchema = z.strictObject({
   id: z.string(),
@@ -28,16 +38,33 @@ const profileSchema = z.strictObject({
     nat: z.boolean(),
     dhcpServer: z.boolean(),
   }),
+  /** False if the port names come from documentation or published labs, see docs/DEVICES.md. */
+  portsConfirmed: z.boolean(),
   /** Packet Tracer version in which the profile was tested, null = not tested yet. */
   verifiedIn: z.string().nullable(),
 });
 
 export type Profile = z.infer<typeof profileSchema>;
 
-/** To support a new model, add its JSON file and list it here. */
-export const PROFILES: readonly Profile[] = [isr1941, isr2911, isr4321, c2960, c3560, c3650].map((data) =>
-  profileSchema.parse(data),
-);
+/** To support a new model, add its JSON file and list it here. The user interface shows them in this order. */
+export const PROFILES: readonly Profile[] = [
+  isr1841,
+  isr2811,
+  isr1941,
+  isr2901,
+  isr2911,
+  isr4321,
+  isr4331,
+  c8200,
+  c2950,
+  c2950t,
+  c2960,
+  ie2000,
+  c3560,
+  c3650,
+  c9200l,
+  ie3400,
+].map((data) => profileSchema.parse(data));
 
 export const findProfile = (id: string): Profile | undefined => PROFILES.find((profile) => profile.id === id);
 

@@ -1,4 +1,6 @@
-# Device data from Packet Tracer
+# Device data
+
+## Read in Packet Tracer
 
 Read by the project owner on 2026-12-22 with `show version` and `show ip interface brief`, without extra interface modules. This settles the items marked ⚠ in section 5 of [PLAN.md](PLAN.md).
 
@@ -10,6 +12,58 @@ Read by the project owner on 2026-12-22 with `show version` and `show ip interfa
 | `isr-1941` | CISCO1941/K9 | IOS 15.1(4)M4, ipbasek9 | GigabitEthernet0/0–1 |
 | `isr-2911` | CISCO2911/K9 | IOS 15.1(4)M4, ipbasek9 | GigabitEthernet0/0–2 |
 | `isr-4321` | ISR4321/K9 | IOS XE 03.16.05.S, ipbasek9 and securityk9 | GigabitEthernet0/0/0–1 |
+
+## Researched, not read in Packet Tracer by the owner
+
+Extends the list in section 5 of the plan at the owner's request. The owner asked for online research instead of reading these devices in Packet Tracer (2026-12-23). The profiles have `"portsConfirmed": false`, and the user interface shows a note. Sources were read on 2026-12-23.
+
+**Names seen in published output or configurations from Packet Tracer**
+
+| Profile | Physical ports | Source |
+|---|---|---|
+| `isr-1841` | FastEthernet0/0–1 | [Fa0/0][1841a] and [Fa0/1][1841b] in two Packet Tracer configurations, 2 ports in the [help][routers] |
+| `isr-2811` | FastEthernet0/0–1 | [`show ip interface brief`][2811] |
+| `isr-4331` | GigabitEthernet0/0/0–2 | [`show ip interface brief`][4331]; port 2 needs [an SFP module][4331sfp] |
+| `c2950t-24` | FastEthernet0/1–24, GigabitEthernet0/1–2 | [`show version` and configuration][2950t] |
+| `ie-2000` | FastEthernet1/1–8, GigabitEthernet1/1–2 | [configuration][ie2000] |
+
+**Model exists in Packet Tracer, names derived from Cisco documentation or a related model**
+
+| Profile | Physical ports | Source |
+|---|---|---|
+| `isr-2901` | GigabitEthernet0/0–1 | 2 gigabit ports in the [help][routers], numbered like the 1941 and 2911 |
+| `c2950-24` | FastEthernet0/1–24 | 10/100 switch in the [help][switches], numbered like the 2950T-24 |
+| `c8200` | GigabitEthernet0/0/0–1, SFP slots GigabitEthernet0/0/2–3 | [Cisco hardware guide][8200] for the C8200-1N-4T; Packet Tracer calls its model PT8200 |
+| `c9200l-24t` | GigabitEthernet1/0/1–24, SFP slots GigabitEthernet1/1/1–4 | ports in the [help][switches], numbering from [Cisco][9200] |
+| `ie-3400` | SFP slots GigabitEthernet1/1–2, GigabitEthernet1/3–10 | [Packet Tracer help][prp] uses Gi1/1–4, port types from the [Cisco data sheet][3400ds] and [hardware guide][3400hw] |
+
+Open points:
+
+- Catalyst 9200L: only in Packet Tracer 9.2 or newer. C8200 (PT8200) and IE-3400: since 9.0 ([What's new][new]).
+- Catalyst 9200L and IE-3400 can route on the real device. No source shows `ip routing` in Packet Tracer.
+- Catalyst 2950: one [lab][1841a] uses `crypto key generate rsa` and SSH on it but shows no output, and its software image has no `k9` in the name. SSH may therefore not work.
+
+Left out:
+
+- IE-9320: 22 of its 24 device ports are SFP slots, so PCs cannot be plugged in without modules.
+- ISR 2620XM: only one Ethernet port, but the router needs two.
+- ISR 2621XM, 819, 829, CGR1240, IR1101 and IR8340: old or special models, not researched further.
+
+[routers]: https://tutorials.ptnetacad.net/help/default/devicesAndModules_routers.htm
+[switches]: https://tutorials.ptnetacad.net/help/default/devicesAndModules_switches.htm
+[new]: https://tutorials.ptnetacad.net/help/default/whatsNew.htm
+[prp]: https://tutorials.ptnetacad.net/help/default/ot_prp.htm
+[1841a]: https://vimoire.com/blog/2025/configuring_router-on-a-stick_on_cisco_router_and_switch_in_packet_tracer
+[1841b]: https://gist.github.com/theassyrian/56b48afdbfd1ac1ba173c350bca1dc5c
+[2811]: https://community.cisco.com/t5/network-management/status-up-protocol-down-2811-router-on-cisco-packet-tracer/td-p/4403100
+[4331]: https://maxstanley.uk/page/packet_tracer/2_networks_connected_via_router/
+[4331sfp]: https://community.cisco.com/t5/switching/router-4331-in-pt-has-3-gigaethernet-ports-but-only-2-shown-in/m-p/4844323
+[2950t]: https://dwaves.de/2026/10/07/cisco-switch-terminal-cli-scripting-language/
+[ie2000]: https://community.cisco.com/t5/switching/l2nat-on-ie2000-packet-tracer-help-please/td-p/3952165
+[8200]: https://www.cisco.com/c/en/us/td/docs/routers/cloud_edge/c8200/hardware_install/b-cat-8200-series-edge-platforms-hig/m-overview-c8200.html
+[9200]: https://www.cisco.com/c/en/us/td/docs/switches/lan/catalyst9200/software/release/17-11/configuration_guide/int_hw/b_1711_int_and_hw_9200_cg/configuring_interface_characteristics.html
+[3400ds]: https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-ie3400-rugged-series/cat-ie3400-rugged-series-ds.html
+[3400hw]: https://www.cisco.com/c/en/us/td/docs/switches/lan/cisco_ie3X00/Hardware/installation/guide/b_ie3x00_hig.pdf
 
 ## Notes
 

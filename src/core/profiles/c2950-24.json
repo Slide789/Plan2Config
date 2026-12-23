@@ -1,0 +1,18 @@
+{
+  "id": "c2950-24",
+  "displayName": "Catalyst 2950-24",
+  "kind": "switch",
+  "os": "ios",
+  "ports": [
+    { "prefix": "FastEthernet0/", "from": 1, "to": 24, "use": "access" }
+  ],
+  "features": {
+    "layer3": false,
+    "needsIpRoutingCommand": false,
+    "needsTrunkEncapsulation": false,
+    "nat": false,
+    "dhcpServer": false
+  },
+  "portsConfirmed": false,
+  "verifiedIn": null
+}

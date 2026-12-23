@@ -144,7 +144,7 @@ export function CheckField({ label, checked, onChange }: CheckFieldProps) {
 interface ChoiceProps<Value extends string> {
   legend: string;
   value: Value;
-  options: { value: Value; label: string; description: string }[];
+  options: { value: Value; label: string; description: string; note?: string }[];
   onChange: (value: Value) => void;
 }
 
@@ -164,6 +164,7 @@ export function Choice<Value extends string>({ legend, value, options, onChange 
           <span>
             <strong>{option.label}</strong>
             <span>{option.description}</span>
+            {option.note && <span className="model-note">{option.note}</span>}
           </span>
         </label>
       ))}

@@ -145,13 +145,24 @@
     "managementIp": "Address for management",
     "managementIpHint": "The switch has this address in the management zone, for example for SSH or ping.",
     "models": {
+      "isr-1841": "2 ports with 100 Mbit/s: older model, often used in exercises.",
+      "isr-2811": "2 ports with 100 Mbit/s: like the 1841, with more slots for extra modules.",
       "isr-1941": "2 gigabit ports: one for the internet, one for your network.",
+      "isr-2901": "2 gigabit ports: like the 1941, with more slots for extra modules.",
       "isr-2911": "3 gigabit ports: like the 1941, plus one spare.",
       "isr-4321": "2 gigabit ports: newer model with IOS XE.",
+      "isr-4331": "2 gigabit ports, plus 1 slot for an SFP module: bigger sibling of the 4321.",
+      "c8200": "2 gigabit ports, plus 2 slots for SFP modules. Current model, called PT8200 in Packet Tracer 9.",
+      "c2950-24": "Layer 2: 24 ports with 100 Mbit/s, no gigabit ports. Old model, SSH may be missing in Packet Tracer.",
+      "c2950t-24": "Layer 2: 24 ports with 100 Mbit/s, plus 2 gigabit ports. Old model, SSH may be missing in Packet Tracer.",
       "c2960-24tt": "Layer 2: 24 ports with 100 Mbit/s, plus 2 gigabit ports. Enough for most networks.",
+      "ie-2000": "Layer 2: 8 ports with 100 Mbit/s, plus 2 gigabit ports. Small industrial switch, for example for a workshop.",
       "c3560-24ps": "Layer 3: 24 ports with 100 Mbit/s, plus 2 gigabit ports. Can route between the zones.",
-      "c3650-24ps": "Layer 3: 24 gigabit ports, plus 4 slots for fibre modules. Can route between the zones. Needs a power supply in Packet Tracer."
+      "c3650-24ps": "Layer 3: 24 gigabit ports, plus 4 slots for fibre modules. Can route between the zones. Needs a power supply in Packet Tracer.",
+      "c9200l-24t": "Layer 3: 24 gigabit ports, plus 4 slots for fibre modules. Current model. Can route between the zones. Needs Packet Tracer 9.2 and a power supply there.",
+      "ie-3400": "Layer 3: 8 gigabit ports, plus 2 slots for SFP modules. Industrial switch that can route between the zones. Needs Packet Tracer 9."
     },
+    "portsResearched": "Port names researched, not checked in Packet Tracer.",
     "roles": {
       "gateway": "Connects your network to the internet",
       "core": "Routes between the zones",
