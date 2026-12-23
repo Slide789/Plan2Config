@@ -36,6 +36,7 @@ export function DevicesStep({ site, setSite, editSite }: ProjectState) {
           value: profile.id,
           label: profile.displayName,
           description: t(`devices.models.${profile.id}`),
+          note: profile.portsConfirmed ? undefined : t('devices.portsResearched'),
         }))}
         onChange={replaceRouter}
       />
@@ -49,6 +50,7 @@ export function DevicesStep({ site, setSite, editSite }: ProjectState) {
               <span>
                 <strong>{profile.displayName}</strong>
                 <span>{t(`devices.models.${profile.id}`)}</span>
+                {!profile.portsConfirmed && <span className="model-note">{t('devices.portsResearched')}</span>}
               </span>
               <span className="stepper">
                 <button

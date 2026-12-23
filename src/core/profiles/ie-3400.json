@@ -1,0 +1,19 @@
+{
+  "id": "ie-3400",
+  "displayName": "IE-3400",
+  "kind": "switch",
+  "os": "ios-xe",
+  "ports": [
+    { "prefix": "GigabitEthernet1/", "from": 1, "to": 2, "use": "uplink", "requiresModule": true },
+    { "prefix": "GigabitEthernet1/", "from": 3, "to": 10, "use": "access" }
+  ],
+  "features": {
+    "layer3": true,
+    "needsIpRoutingCommand": true,
+    "needsTrunkEncapsulation": false,
+    "nat": false,
+    "dhcpServer": true
+  },
+  "portsConfirmed": false,
+  "verifiedIn": null
+}
