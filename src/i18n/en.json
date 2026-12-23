@@ -142,7 +142,6 @@
     "count": "Number of {{model}}",
     "managementIp": "Address for management",
     "managementIpHint": "You reach the switch over SSH at this address.",
-    "portsResearched": "Port names researched, not checked in Packet Tracer.",
     "models": {
       "isr-1841": "2 ports with 100 Mbit/s: older model, often used in exercises.",
       "isr-2811": "2 ports with 100 Mbit/s: like the 1841, with more slots for extra modules.",
@@ -161,6 +160,7 @@
       "c9200l-24t": "Layer 3: 24 gigabit ports, plus 4 slots for fibre modules. Current model. Can route between the zones. Needs Packet Tracer 9.2 and a power supply there.",
       "ie-3400": "Layer 3: 8 gigabit ports, plus 2 slots for SFP modules. Industrial switch that can route between the zones. Needs Packet Tracer 9."
     },
+    "portsResearched": "Port names researched, not checked in Packet Tracer.",
     "roles": {
       "gateway": "Connects your network to the internet",
       "core": "Routes between the zones",

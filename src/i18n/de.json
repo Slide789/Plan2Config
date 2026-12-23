@@ -142,7 +142,6 @@
     "count": "Anzahl {{model}}",
     "managementIp": "Adresse zum Verwalten",
     "managementIpHint": "Unter dieser Adresse erreichst du den Switch per SSH.",
-    "portsResearched": "Portnamen recherchiert, nicht in Packet Tracer geprüft.",
     "models": {
       "isr-1841": "2 Ports mit 100 Mbit/s: älteres Modell, kommt oft in Übungen vor.",
       "isr-2811": "2 Ports mit 100 Mbit/s: wie der 1841, mit mehr Steckplätzen für Zusatzmodule.",
@@ -161,6 +160,7 @@
       "c9200l-24t": "Layer 3: 24 Gigabit-Ports, dazu 4 Steckplätze für Glasfasermodule. Aktuelles Modell. Kann zwischen den Bereichen vermitteln. Braucht Packet Tracer 9.2 und dort ein Netzteil.",
       "ie-3400": "Layer 3: 8 Gigabit-Ports, dazu 2 Steckplätze für SFP-Module. Industrie-Switch, der zwischen den Bereichen vermitteln kann. Braucht Packet Tracer 9."
     },
+    "portsResearched": "Portnamen recherchiert, nicht in Packet Tracer geprüft.",
     "roles": {
       "gateway": "Verbindet dein Netz mit dem Internet",
       "core": "Vermittelt zwischen den Bereichen",
