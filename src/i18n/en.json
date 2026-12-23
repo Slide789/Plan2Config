@@ -50,6 +50,10 @@
     "diagram": {
       "title": "Network diagram",
       "intro": "This is how your network fits together, from the internet at the top down to the switches. Click a device or a link to see its details."
+    },
+    "extras": {
+      "title": "Extra functions",
+      "intro": "Your network also works without these functions. Switch on what you need. The right commands are then added to the configurations automatically."
     }
   },
   "errors": {
@@ -652,6 +656,50 @@
         "message": "Routing is switched off on {{device}}.",
         "fix": "Switch it on: ip routing"
       }
+    },
+    "P08": {
+      "title": "Devices per port",
+      "explain": "Port security blocks every device above the allowed number. If it is too small, planned devices are blocked as well.",
+      "limitTooLow": {
+        "message": "{{zone}} has {{hosts}} devices, but {{ports}} ports with {{limit}} allowed devices each are not enough for all.",
+        "fix": "Raise the devices per port or the cable connections."
+      }
+    },
+    "C11": {
+      "title": "Port security",
+      "explain": "Without this limit, somebody can connect any number of devices to a port.",
+      "off": {
+        "message": "Port security is not switched on for these ports of {{device}}: {{ports}}.",
+        "fix": "Set on these ports: switchport port-security"
+      },
+      "limit": {
+        "message": "{{port}} on {{device}} allows {{actual}} devices, but {{expected}} are planned for {{zone}}.",
+        "fix": "Correct it: switchport port-security maximum {{expected}}"
+      }
+    },
+    "C12": {
+      "title": "DHCP snooping",
+      "explain": "The switch has to know where address offers may come from. If too much is allowed, there is no protection. If too little is allowed, nobody gets an address.",
+      "off": {
+        "message": "DHCP snooping is not switched on for {{device}}.",
+        "fix": "Switch it on: ip dhcp snooping"
+      },
+      "vlans": {
+        "message": "DHCP snooping on {{device}} does not protect VLAN {{vlans}}.",
+        "fix": "Add: ip dhcp snooping vlan {{vlans}}"
+      },
+      "trunk": {
+        "message": "{{port}} on {{device}} leads to a router or switch but is not trusted. DHCP answers are discarded there.",
+        "fix": "Set on this port: ip dhcp snooping trust"
+      },
+      "openPort": {
+        "message": "Normal ports of {{device}} may also hand out addresses: {{ports}}.",
+        "fix": "Set on these ports: no ip dhcp snooping trust"
+      },
+      "option82": {
+        "message": "{{device}} adds extra information (option 82) to DHCP requests. Many DHCP servers then discard them.",
+        "fix": "Switch it off: no ip dhcp snooping information option"
+      }
     }
   },
   "diagram": {
@@ -731,7 +779,7 @@
     },
     "accessPorts": {
       "title": "Ports for {{subject}}",
-      "text": "Devices are plugged in here. \"mode access\" fixes the port to exactly one VLAN, the devices do not notice the VLAN."
+      "text": "Devices are connected here. \"mode access\" ties the port to exactly one VLAN, and the devices do not notice it. With \"port-security\", only as many devices may use the port as \"maximum\" says. \"violation restrict\" only blocks the surplus ones, the port stays on."
     },
     "unusedPorts": {
       "title": "Unused ports",
@@ -764,6 +812,10 @@
     "ssh": {
       "title": "Remote access",
       "text": "Allows administration over the network. \"transport input ssh\" forbids Telnet, which would send passwords as plain text. \"access-class\" only lets the management zone in. \"transport input none\" means that remote access is off, because the plan has no SSH or no management zone."
+    },
+    "dhcpSnooping": {
+      "title": "Protection against foreign DHCP servers",
+      "text": "The switch checks DHCP messages in the listed VLANs. It only accepts answers of DHCP servers on ports with \"ip dhcp snooping trust\", which are the trunks. The last line prevents extra information (option 82) that would make a router discard the requests."
     }
   },
   "header": {
@@ -782,7 +834,7 @@
   "start": {
     "plan": {
       "title": "Plan",
-      "text": "Describe your network in six steps. The tool suggests suitable values."
+      "text": "Describe your network in seven steps. The tool suggests suitable values."
     },
     "generate": {
       "title": "Get the configurations",
@@ -893,7 +945,32 @@
         "name": "running-config",
         "text": "The settings the device is working with right now."
       }
+    },
+    "extras": {
+      "mac": {
+        "name": "MAC address",
+        "text": "The fixed number of every network card. The switch uses it to count the devices on a port."
+      },
+      "rogueDhcp": {
+        "name": "Foreign DHCP server",
+        "text": "A device that hands out addresses without permission. Whoever accepts them has no internet or sends data through the foreign device."
+      }
     }
   },
-  "termsTitle": "In short"
+  "termsTitle": "In short",
+  "extras": {
+    "protection": "Protection on the switch ports",
+    "portSecurity": {
+      "title": "Port security: only as many devices per port as planned",
+      "text": "If somebody secretly plugs in their own switch with many devices, the port blocks the surplus ones. The first devices keep working.",
+      "limits": "This many devices may use one port at the same time:",
+      "limit": "Devices per port in {{zone}}",
+      "limitHint": "The suggestion is 2, for example for a PC and a phone. If a zone has more devices than cable connections, the tool expects Wi-Fi: all devices can then come through the same port, so the number is higher. Without Wi-Fi, 2 is the better choice."
+    },
+    "dhcpSnooping": {
+      "title": "DHCP snooping: block foreign DHCP servers",
+      "text": "If somebody brings a Wi-Fi router from home, it may hand out wrong addresses. The switch then only accepts address offers from the cables to router and switches, not from normal ports.",
+      "models": "We found no proof that DHCP snooping works in Packet Tracer on {{models}}. If PCs do not get an address there, switch it off again. For the 2960 there is proof."
+    }
+  }
 }

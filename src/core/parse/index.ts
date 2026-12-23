@@ -25,6 +25,7 @@ export function parseConfig(text: string): ParsedConfig {
     interfaces: {},
     vlans: {},
     vlansKnown: false,
+    dhcpSnooping: { enabled: false, vlans: [], option82: true },
     dhcpPools: [],
     dhcpExcluded: [],
     accessLists: {},
@@ -59,6 +60,14 @@ function parseGlobal(config: ParsedConfig, line: string, negated: boolean): Sect
 
   if (match(/^ip routing$/i)) {
     config.ipRouting = !negated;
+    return undefined;
+  }
+  if (match(/^ip dhcp snooping$/i)) {
+    config.dhcpSnooping.enabled = !negated;
+    return undefined;
+  }
+  if (match(/^ip dhcp snooping information option$/i)) {
+    config.dhcpSnooping.option82 = !negated;
     return undefined;
   }
   if (negated) return undefined;
@@ -99,7 +108,8 @@ function parseGlobal(config: ParsedConfig, line: string, negated: boolean): Sect
     return (command, isNegated) => parseVtyLine(vty, command, isNegated);
   }
 
-  if ((args = match(/^hostname\s+(\S+)$/i))) config.hostname = args[0]!;
+  if ((args = match(/^ip dhcp snooping vlan\s+([\d,\s-]+)$/i))) config.dhcpSnooping.vlans.push(...parseVlanList(args[0]!));
+  else if ((args = match(/^hostname\s+(\S+)$/i))) config.hostname = args[0]!;
   else if ((args = match(/^ip default-gateway\s+([\d.]+)$/i))) config.defaultGateway = args[0]!;
   else if ((args = match(/^ip dhcp excluded-address\s+([\d.]+)(?:\s+([\d.]+))?$/i))) {
     config.dhcpExcluded.push({ from: args[0]!, to: args[1] ?? args[0]! });
@@ -126,6 +136,8 @@ function parseInterfaceLine(target: ParsedInterface, line: string, negated: bool
 
   if (match(/^shutdown$/i)) target.shutdown = !negated;
   else if (match(/^switchport$/i)) target.switchport = !negated;
+  else if (match(/^switchport port-security$/i)) target.portSecurity = !negated;
+  else if (match(/^ip dhcp snooping trust$/i)) target.dhcpSnoopingTrust = !negated;
   else if (negated) {
     if (match(/^ip address/i)) delete target.address;
   } else if (match(/^ip address dhcp/i)) target.address = 'dhcp';
@@ -138,6 +150,7 @@ function parseInterfaceLine(target: ParsedInterface, line: string, negated: bool
   } else if ((args = match(/^switchport mode\s+(access|trunk|dynamic)/i))) {
     target.mode = args[0]!.toLowerCase() as ParsedInterface['mode'];
   } else if ((args = match(/^switchport access vlan\s+(\d+)$/i))) target.accessVlan = Number(args[0]);
+  else if ((args = match(/^switchport port-security maximum\s+(\d+)$/i))) target.portSecurityMaximum = Number(args[0]);
   else if ((args = match(/^switchport trunk native vlan\s+(\d+)$/i))) target.nativeVlan = Number(args[0]);
   else if ((args = match(/^switchport trunk allowed vlan\s+(.+)$/i))) {
     target.allowedVlans = applyAllowedVlans(target.allowedVlans, args[0]!.toLowerCase());

@@ -8,6 +8,7 @@ const STEPS = [
   'Devices',
   'Access',
   'Ports and links',
+  'Extra functions',
   'Network diagram',
   'Configurations',
   'Check',
@@ -32,6 +33,8 @@ test('loads nothing from other servers and does not break its security policy', 
 
 test('no step is wider than the screen', async ({ page }) => {
   await page.goto('./');
+  await openStep(page, 'Extra functions');
+  for (const box of await page.getByRole('main').getByRole('checkbox').all()) await box.check();
   for (const step of STEPS) {
     await openStep(page, step);
     const overflow = await page.evaluate(

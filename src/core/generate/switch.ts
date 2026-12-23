@@ -1,5 +1,5 @@
 import { netmask, parseSubnet } from '../ip';
-import { assignedPorts, deviceOf, linksOf, managementZone, type Device, type Site } from '../model';
+import { assignedPorts, deviceOf, linksOf, managementZone, portLimit, type Device, type Site } from '../model';
 import { portsOf, profileOf } from '../profiles';
 import { block, type ConfigBlock } from './blocks';
 import { zoneMask } from './router';
@@ -8,7 +8,7 @@ import { aclBlocks, aclName, basicsBlock, dhcpBlocks, sshBlock } from './service
 export function switchBlocks(site: Site, device: Device, domain: string): ConfigBlock[] {
   const { features } = profileOf(device);
   const routesVlans = device.role === 'core';
-  const blocks = [basicsBlock(site, device.hostname, domain), vlanBlock(site)];
+  const blocks = [basicsBlock(site, device.hostname, domain), vlanBlock(site), ...dhcpSnoopingBlocks(site)];
   if (routesVlans && features.needsIpRoutingCommand) blocks.push(block('ipRouting', ['ip routing']));
 
   for (const { link, own, peer } of linksOf(site, device.id)) {
@@ -40,8 +40,28 @@ function vlanBlock(site: Site): ConfigBlock {
   ]);
 }
 
+/** Answers of DHCP servers are only accepted on trusted ports, see trunkBlock(). */
+function dhcpSnoopingBlocks(site: Site): ConfigBlock[] {
+  if (!site.dhcpSnooping || site.zones.length === 0) return [];
+  return [
+    block('dhcpSnooping', [
+      'ip dhcp snooping',
+      `ip dhcp snooping vlan ${zoneVlans(site)}`,
+      // Routers discard requests with this extra information, unless a DHCP relay added it.
+      'no ip dhcp snooping information option',
+    ]),
+  ];
+}
+
+const portSecurityLines = (maximum: number): string[] => [
+  ' switchport port-security',
+  ` switchport port-security maximum ${maximum}`,
+  ' switchport port-security violation restrict',
+];
+
+const zoneVlans = (site: Site): string => site.zones.map((zone) => zone.vlan).sort((a, b) => a - b).join(',');
+
 function trunkBlock(site: Site, port: string, peerName: string, needsEncapsulation: boolean): ConfigBlock {
-  const vlans = site.zones.map((zone) => zone.vlan).sort((a, b) => a - b);
   return block(
     'trunk',
     [
@@ -50,8 +70,9 @@ function trunkBlock(site: Site, port: string, peerName: string, needsEncapsulati
       ...(needsEncapsulation ? [' switchport trunk encapsulation dot1q'] : []),
       ' switchport mode trunk',
       ` switchport trunk native vlan ${site.vlans.native}`,
-      ` switchport trunk allowed vlan ${vlans.length > 0 ? vlans.join(',') : 'none'}`,
+      ` switchport trunk allowed vlan ${zoneVlans(site) || 'none'}`,
       ' switchport nonegotiate',
+      ...(site.dhcpSnooping ? [' ip dhcp snooping trust'] : []),
       ' no shutdown',
     ],
     port,
@@ -89,6 +110,7 @@ function accessPortBlocks(site: Site, device: Device): ConfigBlock[] {
           ` description ${zone.name}`,
           ' switchport mode access',
           ` switchport access vlan ${zone.vlan}`,
+          ...(site.portSecurity ? portSecurityLines(portLimit(zone)) : []),
           ' no shutdown',
         ],
         zone.name,

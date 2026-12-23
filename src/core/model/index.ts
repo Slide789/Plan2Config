@@ -1,4 +1,4 @@
-import { projectFileSchema, SCHEMA_VERSION, type ProjectFile, type Site } from './schema';
+import { projectFileSchema, SCHEMA_VERSION, type ProjectFile, type Site, type Zone } from './schema';
 
 export * from './schema';
 export * from './topology';
@@ -46,6 +46,21 @@ export function requiredHosts(site: Site, zoneId: string): number {
   // Integer arithmetic first: 1.1 * 100 would be slightly more than 110.
   return Math.ceil((zone.hosts * (100 + zone.reservePercent)) / 100) + managedSwitches;
 }
+
+/** One PC and one phone behind it. */
+const DEVICES_AT_A_DESK = 2;
+
+/**
+ * Port security: devices that may use one port of the zone. More devices than
+ * ports means that there are access points, and all wireless devices of a zone
+ * may be connected through the same port.
+ */
+export function suggestPortLimit(zone: Zone): number {
+  const hosts = Math.ceil((zone.hosts * (100 + zone.reservePercent)) / 100);
+  return hosts <= zone.wiredPorts ? DEVICES_AT_A_DESK : Math.min(Math.max(hosts, DEVICES_AT_A_DESK), 132);
+}
+
+export const portLimit = (zone: Zone): number => zone.portLimit ?? suggestPortLimit(zone);
 
 /** SSH needs a management zone, because only that zone may reach the devices. */
 export const hasRemoteAccess = (site: Site): boolean => site.ssh && managementZone(site) !== undefined;

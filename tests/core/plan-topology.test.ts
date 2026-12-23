@@ -17,6 +17,7 @@ test.each<[string, (site: Site) => void]>([
   ['P07 usedTwice error', (site) => (site.wan.port = 'GigabitEthernet0/1')],
   ['P06 unconnected error', (site) => (site.links = [])],
   ['P06 wrongLinkType error', (site) => (site.links[0]!.type = 'routed')],
+  ['P08 limitTooLow warning', (site) => { site.portSecurity = true; site.zones[2]!.portLimit = 2; }],
 ])('small: %s', (expected, change) => {
   expect(check(exampleProject(), change)).toEqual([expected]);
 });

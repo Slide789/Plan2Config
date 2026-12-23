@@ -11,6 +11,7 @@ export const TOPICS = [
   'svi',
   'trunk',
   'accessPorts',
+  'dhcpSnooping',
   'unusedPorts',
   'managementAddress',
   'defaultGateway',

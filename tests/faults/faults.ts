@@ -60,4 +60,12 @@ export const FAULTS: Fault[] = [
   { expected: 'D04 route', network: 'large', device: 'rt1', find: /ip route 10.10.0.0 .*\n/, replace: '' },
   { expected: 'D04 defaultGateway', network: 'small', device: 'sw1', find: /ip default-gateway .*\n/, replace: '' },
   { expected: 'D05 ipRouting', network: 'large', device: 'sw1', find: 'ip routing\n', replace: '' },
+  { expected: 'C11 off', network: 'protected', device: 'sw1', find: ' switchport port-security\n', replace: '' },
+  { expected: 'C11 limit', network: 'protected', device: 'sw1', find: 'port-security maximum 2', replace: 'port-security maximum 20' },
+  { expected: 'C11 limit', network: 'protected', device: 'sw1', find: / switchport port-security maximum 39\n/, replace: '' },
+  { expected: 'C12 off', network: 'protected', device: 'sw2', find: 'ip dhcp snooping\n', replace: '' },
+  { expected: 'C12 vlans', network: 'protected', device: 'sw1', find: 'snooping vlan 10,20,99', replace: 'snooping vlan 10,99' },
+  { expected: 'C12 trunk', network: 'protected', device: 'sw1', find: ' ip dhcp snooping trust\n', replace: '' },
+  { expected: 'C12 openPort', network: 'protected', device: 'sw1', find: ' switchport port-security\n', replace: ' switchport port-security\n ip dhcp snooping trust\n' },
+  { expected: 'C12 option82', network: 'protected', device: 'sw1', find: 'no ip dhcp snooping information option\n', replace: '' },
 ];

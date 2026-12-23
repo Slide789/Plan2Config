@@ -1,4 +1,5 @@
-import { proposeProject, type PlanInput } from '../../src/core/planner';
+import { siteOf, type ProjectFile, type Site } from '../../src/core/model';
+import { proposeProject, replan, type PlanInput } from '../../src/core/planner';
 
 const shared = {
   domain: 'example.internal',
@@ -6,8 +7,8 @@ const shared = {
   wan: { type: 'static', address: '203.0.113.2/30', gateway: '203.0.113.1' },
 } as const;
 
-/** The three acceptance networks from section 10 of docs/PLAN.md. */
-export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large', PlanInput> = {
+/** The three acceptance networks from section 10 of docs/PLAN.md, then networks with optional functions. */
+export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected', PlanInput> = {
   small: {
     ...shared,
     name: 'Demo Small',
@@ -59,8 +60,31 @@ export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large', PlanInput> = {
     ],
     devices: { 'isr-4321': 1, 'c3650-24ps': 1, 'c2960-24tt': 2 },
   },
+  protected: {
+    ...shared,
+    name: 'Demo Protected',
+    zones: [
+      { name: 'OFFICE', role: 'user', hosts: 12, wiredPorts: 16 },
+      { name: 'GUEST', role: 'guest', hosts: 30, wiredPorts: 2 },
+      { name: 'MGMT', role: 'management', hosts: 2, wiredPorts: 3 },
+    ],
+    access: [{ from: 'mgmt', to: 'office', mode: 'oneWay' }],
+    devices: { 'isr-1941': 1, 'c2960-24tt': 2 },
+  },
 };
 
 export type NetworkName = keyof typeof NETWORK_INPUTS;
 export const NETWORK_NAMES = Object.keys(NETWORK_INPUTS) as NetworkName[];
-export const network = (name: NetworkName) => proposeProject(NETWORK_INPUTS[name]);
+
+const OPTIONS: Partial<Record<NetworkName, (site: Site) => void>> = {
+  protected: (site) => Object.assign(site, { portSecurity: true, dhcpSnooping: true }),
+};
+
+export function network(name: NetworkName): ProjectFile {
+  const project = proposeProject(NETWORK_INPUTS[name]);
+  const change = OPTIONS[name];
+  if (!change) return project;
+  const site = structuredClone(siteOf(project));
+  change(site);
+  return { ...project, sites: [replan(siteOf(project), site)] };
+}

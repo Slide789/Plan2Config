@@ -167,7 +167,27 @@ Diese Punkte lassen sich ohne Packet Tracer nicht sicher beurteilen:
 - `established` und `echo-reply` in den ACLs des 3650
 - ob `show running-config` in Packet Tracer anders aussieht, als der Parser erwartet
 
-## 7. Ergebnis
+## 7. Zusatzfunktionen
+
+Teste sie erst, wenn Small ohne Fehler läuft. Der Provider aus Abschnitt 2 bleibt gleich.
+
+### Schutz an den Ports (`examples/protected.json`)
+
+Geräte: 1 × 1941 (`RT-HQ-01`), 2 × 2960-24TT (`SW-HQ-01`, `SW-HQ-02`)
+
+Kabel: `RT-HQ-01` Gi0/1 – `SW-HQ-01` Gi0/1, `SW-HQ-01` Gi0/2 – `SW-HQ-02` Gi0/1
+
+| Test | So geht es | erwartet |
+|---|---|---|
+| DHCP läuft weiter | PC an `SW-HQ-01` Fa0/1, auf DHCP stellen | Adresse 10.10.10.51 oder höher |
+| Port-Security | An Fa0/2 einen Hub mit drei PCs hängen, feste Adressen aus 10.10.10.0/24, jeder pingt 10.10.10.1 | Zwei PCs kommen durch, der dritte nicht. `show port-security interface fa0/2` zählt Verstöße |
+| DHCP-Snooping | Server an Fa0/3, dort DHCP mit einem Pool für 192.168.77.0 einschalten. Danach einen PC an Fa0/4 auf DHCP stellen | Der PC bekommt nie eine Adresse aus 192.168.77.0 |
+
+| Prüfung | Ergebnis |
+|---|---|
+| Schutz an den Ports | offen |
+
+## 8. Ergebnis
 
 | Prüfung | Small | Medium | Large |
 |---|---|---|---|

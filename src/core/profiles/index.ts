@@ -37,6 +37,8 @@ const profileSchema = z.strictObject({
     needsTrunkEncapsulation: z.boolean(),
     nat: z.boolean(),
     dhcpServer: z.boolean(),
+    /** True if a source shows DHCP snooping working on this model in Packet Tracer, see docs/DEVICES.md. */
+    dhcpSnoopingConfirmed: z.boolean().optional(),
   }),
   /** False if the port names come from documentation or published labs, see docs/DEVICES.md. */
   portsConfirmed: z.boolean(),

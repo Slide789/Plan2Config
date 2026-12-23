@@ -11,6 +11,7 @@ import { AccessStep } from './steps/AccessStep';
 import { CheckStep } from './steps/CheckStep';
 import { ConfigsStep } from './steps/ConfigsStep';
 import { DevicesStep } from './steps/DevicesStep';
+import { ExtrasStep } from './steps/ExtrasStep';
 import { InternetStep } from './steps/InternetStep';
 import { PortsStep } from './steps/PortsStep';
 import { ProjectStep } from './steps/ProjectStep';
@@ -29,6 +30,7 @@ const STEPS = [
   ['devices', DevicesStep],
   ['access', AccessStep],
   ['ports', PortsStep],
+  ['extras', ExtrasStep],
   ['diagram', DiagramStep],
   ['configs', ConfigsStep],
   ['check', CheckStep],
@@ -36,8 +38,8 @@ const STEPS = [
 
 /** The first steps describe the network, the others show the result. */
 const GROUPS = [
-  { title: 'nav.plan', steps: STEPS.slice(0, 6) },
-  { title: 'nav.result', steps: STEPS.slice(6) },
+  { title: 'nav.plan', steps: STEPS.slice(0, 7) },
+  { title: 'nav.result', steps: STEPS.slice(7) },
 ];
 
 // Every language is listed in its own language.
@@ -53,6 +55,7 @@ function stepOf({ code, variant, params }: Finding): StepId {
   if (variant.startsWith('transit') || params.zone === 'NATIVE' || params.zone === 'PARKING')
     return 'project';
   if (variant === 'wanGateway' || variant === 'noWanPort') return 'internet';
+  if (code === 'P08') return 'extras';
   if (variant === 'notEnoughPorts') return 'devices';
   if (code === 'P05' || code === 'P07') return 'ports';
   if (code === 'P06') return variant.startsWith('no') || variant === 'multipleRouters' ? 'devices' : 'ports';
