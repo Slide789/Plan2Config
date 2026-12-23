@@ -32,8 +32,9 @@ test('changes appear in the configuration', async ({ page }) => {
   await page.getByRole('button', { name: 'Add one Catalyst 3650-24PS' }).click();
 
   await openStep(page, 'Access');
-  await page.getByRole('checkbox', { name: 'BUERO-2 may reach OFFICE' }).check();
-  await expect(page.getByRole('listitem').filter({ hasText: 'BUERO-2reachesOFFICEonly in this direction' })).toBeVisible();
+  const access = page.getByRole('group', { name: 'Devices in BUERO-2 may access:' });
+  await access.getByRole('checkbox', { name: 'OFFICE blocked' }).click();
+  await expect(access.getByRole('checkbox', { name: 'OFFICE allowed' })).toBeChecked();
 
   await openStep(page, 'Configurations');
   await expect(page.getByRole('region', { name: 'RT-HQ-01' })).toContainText('ip address 198.51.100.6 255.255.255.248');

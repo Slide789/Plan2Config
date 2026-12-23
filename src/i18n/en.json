@@ -33,7 +33,7 @@
     },
     "access": {
       "title": "Access",
-      "intro": "Decide which zone may reach which. Without a tick, access is blocked."
+      "intro": "Switch on what the devices in each zone may access. Everything else stays blocked."
     },
     "ports": {
       "title": "Ports and links",
@@ -174,17 +174,13 @@
     "nameOf": "Name"
   },
   "access": {
-    "caption": "Read the table from left to top: a tick means that the zone on the left may reach the zone at the top.",
-    "from": "May reach",
-    "cell": "{{from}} may reach {{to}}",
-    "oneWayNote": "Replies to pings and to normal TCP connections such as websites or SSH come back. Replies over UDP are blocked, because the router does not remember connections. Services such as DNS or SNMP therefore need ticks in both directions.",
-    "summary": "What your choice means",
-    "reaches": "reaches",
-    "nothing": "no other zone",
-    "internet": "Internet",
-    "both": "in both directions",
-    "only": "only in this direction",
-    "oneWayTitle": "Good to know about \"only in this direction\""
+    "from": "Devices in <zone/> may access:",
+    "allowed": "allowed",
+    "blocked": "blocked",
+    "internetHint": "You set who may use the internet in the step \"Internet\".",
+    "oneWayTitle": "Access in only one direction: do replies come back?",
+    "oneWayNote": "Yes. {{from}} may access {{to}}, the other way round is blocked. If a device in {{from}} opens a website on a device in {{to}}, the page still arrives. {{to}} just cannot start a connection to {{from}} by itself.",
+    "udpNote": "Exception: with services over UDP, for example DNS, the replies are blocked. Allow both directions for these."
   },
   "ports": {
     "brush": "To change ports, pick a zone and then click the ports below",
@@ -869,11 +865,7 @@
     "access": {
       "acl": {
         "name": "ACL (access list)",
-        "text": "A list of rules about what is let through and what is blocked. The tool creates it from your table."
-      },
-      "direction": {
-        "name": "Direction",
-        "text": "What counts is who starts the connection. For example, management may reach the office, but the office may not reach management."
+        "text": "A list of rules about what is let through and what is blocked. The tool creates it from your switches."
       }
     },
     "ports": {
