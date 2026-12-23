@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { gatewayRouter, ipSchema, routingDevice, wanPort, type Site } from '../../core/model';
-import { isDhcpAddress, otherPcs, testCases, testPcs, testProvider, type OtherPc, type TestCase, type TestPc } from '../../core/testplan';
+import { isDhcpAddress, otherPcs, testCases, testPcs, testProvider, type OtherPc, type TestCase, type TestPc, type TestProvider } from '../../core/testplan';
 import { ConfigText } from '../ConfigText';
 import { TextField } from '../fields';
 import { HowTo } from '../HowTo';
@@ -18,6 +18,7 @@ export function TestStep({ project, site, configs, testLogs, setTestLog }: StepP
   const pcs = testPcs(site, testLog.addresses);
   const reported = Object.fromEntries(Object.entries(testLogs).map(([id, { addresses }]) => [id, addresses]));
   const others = otherPcs(project, site, reported);
+  const provider = testProvider(site, project);
   const withoutPort = site.zones.filter((zone) => !pcs.some((pc) => pc.zone.id === zone.id));
   return (
     <>
@@ -45,9 +46,9 @@ export function TestStep({ project, site, configs, testLogs, setTestLog }: StepP
         {withoutPort.length > 0 && (
           <p className="note">{t('test.withoutPort', { zones: withoutPort.map(({ name }) => name).join(', ') })}</p>
         )}
-        <ProviderSetup site={site} />
+        <ProviderSetup provider={provider} />
       </section>
-      {pcs.length > 0 && <Tests site={site} pcs={pcs} others={others} log={testLog} onChange={setTestLog} />}
+      {pcs.length > 0 && <Tests site={site} pcs={pcs} others={others} provider={provider} log={testLog} onChange={setTestLog} />}
     </>
   );
 }
@@ -93,18 +94,23 @@ function PcCard({ site, pc, onAddress }: { site: Site; pc: TestPc; onAddress: (a
   );
 }
 
-function ProviderSetup({ site }: { site: Site }) {
+function ProviderSetup({ provider: { server, cables, config } }: { provider: TestProvider }) {
   const { t } = useTranslation();
-  const { server, config } = testProvider(site);
   return (
     <details className="more">
       <summary>{t('test.provider.title')}</summary>
       <p>{t('test.provider.intro')}</p>
       <ol className="number-list">
         <li>{t('test.provider.place')}</li>
-        <li>
-          {t('test.provider.wanCable', { device: gatewayRouter(site)?.hostname ?? '', port: wanPort(site) ?? '' })}
-        </li>
+        {cables.map(({ port, site }) => (
+          <li key={port}>
+            {t('test.provider.wanCable', {
+              own: port,
+              device: gatewayRouter(site)?.hostname ?? '',
+              port: wanPort(site) ?? '',
+            })}
+          </li>
+        ))}
         <li>{t('test.provider.serverCable')}</li>
         <li>{t('test.provider.server', server)}</li>
         <li>{t('test.provider.config')}</li>
@@ -119,15 +125,16 @@ interface TestsProps {
   pcs: TestPc[];
   /** Computers at other sites. */
   others: OtherPc[];
+  provider: TestProvider;
   log: TestLog;
   onChange: (log: TestLog) => void;
 }
 
-function Tests({ site, pcs, others, log, onChange }: TestsProps) {
+function Tests({ site, pcs, others, provider, log, onChange }: TestsProps) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string>();
   const pc = pcs.find(({ zone }) => zone.id === selected) ?? pcs[0]!;
-  const tests = testCases(site, pcs, others);
+  const tests = testCases(site, pcs, others, provider);
   const count = (list: TestCase[]) => ({
     total: list.length,
     used: list.filter(({ id }) => log.results[id]).length,
@@ -217,7 +224,7 @@ function TestRow({ site, targetSite, pc, test, result, onResult }: TestRowProps)
             i18nKey={`test.kind.${kind}`}
             values={{ ...range, site: targetSite?.name }}
             components={{
-              target: kind === 'zone' || kind === 'site' ? (
+              target: ['zone', 'site', 'vpn'].includes(kind) ? (
                 <ZoneTag site={targetSite ?? site} zoneId={target} />
               ) : (
                 <strong>{target}</strong>

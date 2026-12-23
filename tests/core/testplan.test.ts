@@ -151,6 +151,16 @@ describe('provider', () => {
     expect(config).toContain('ip dhcp pool CUSTOMER\n network 203.0.113.0 255.255.255.252\n default-router 203.0.113.1');
   });
 
+  test('connects both ends of a VPN', () => {
+    const project = network('vpn');
+    const [main, branch] = project.sites as [Site, Site];
+    const provider = testProvider(branch, project);
+    expect(provider).toEqual(testProvider(main, project));
+    expect(provider.cables.map(({ port, site }) => `${port} ${site.id}`)).toEqual(['GigabitEthernet0/0 hq', 'GigabitEthernet0/2 br1']);
+    expect(provider.config).toContain('interface GigabitEthernet0/2\n ip address 203.0.113.5 255.255.255.252');
+    expect(otherPcs(project, main).every(({ kind }) => kind === 'vpn')).toBe(true);
+  });
+
   test('puts the server in a network that differs from the WAN', () => {
     const project = exampleProject((site) => {
       site.wan = { type: 'static', address: '198.51.100.6/29', gateway: '198.51.100.1' };

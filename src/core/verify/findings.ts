@@ -34,7 +34,7 @@ export const FINDING_VARIANTS = {
   P07: ['unknownPort', 'usedTwice', 'noWanPort', 'needsModule'],
   P08: ['limitTooLow'],
   P09: ['parallel', 'ring', 'bundleBroken', 'mixedSpeed'],
-  P10: ['overlap', 'lineSubnet', 'noPort', 'sameAddress', 'notConnected'],
+  P10: ['overlap', 'lineSubnet', 'noPort', 'sameAddress', 'notConnected', 'needsFixedAddress', 'vpnUnconfirmed'],
   C01: ['missing', 'notTrunk'],
   C02: ['missing', 'notCheckable'],
   C03: ['mismatch', 'notPlanned'],
@@ -50,6 +50,7 @@ export const FINDING_VARIANTS = {
   C13: ['notBundled', 'modes', 'portChannel'],
   C14: ['mode', 'notRoot', 'wrongRoot', 'portfast', 'bpduGuard'],
   C15: ['missing', 'line', 'passive', 'notAdvertised', 'sameId'],
+  C16: ['notApplied', 'peer', 'methods', 'traffic', 'nat'],
   // Deviations from the plan that a real device can have in addition.
   D01: ['hostname'],
   D02: ['wrongVlan', 'notAccess', 'shutdown', 'unusedOpen'],

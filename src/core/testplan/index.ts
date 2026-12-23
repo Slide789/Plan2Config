@@ -11,13 +11,14 @@ import {
   reachableSites,
   remoteRules,
   routingDevice,
+  vpnPeersOf,
   type ProjectFile,
   type Site,
   type Zone,
 } from '../model';
 
 /** Every kind has texts in the language files under test.kind.<kind> and test.help.<kind>. */
-export const TEST_KINDS = ['address', 'gateway', 'zone', 'site', 'internet', 'ssh', 'telnet'] as const;
+export const TEST_KINDS = ['address', 'gateway', 'zone', 'site', 'vpn', 'internet', 'ssh', 'telnet'] as const;
 export type TestKind = (typeof TEST_KINDS)[number];
 
 /** A computer that stands for its whole zone. */
@@ -36,9 +37,9 @@ export interface TestCase {
   kind: TestKind;
   /** Id of the zone whose computer runs the command. */
   from: string;
-  /** Zone id for the kinds "zone" and "site", host name for "ssh" and "telnet", otherwise empty. */
+  /** Zone id for the kinds "zone", "site" and "vpn", host name for "ssh" and "telnet", otherwise empty. */
   target: string;
-  /** Site of the target for the kind "site". */
+  /** Site of the target for the kinds "site" and "vpn". */
   targetSite?: string;
   command: string;
   /** False if the connection has to be blocked. */
@@ -90,6 +91,7 @@ export function testPcs(site: Site, reported: Record<string, string> = {}): Test
 /** A computer at another site. */
 export interface OtherPc extends TestPc {
   site: Site;
+  kind: 'site' | 'vpn';
   /** Zones of the own site that may open a connection to it. */
   openFor: string[];
 }
@@ -104,6 +106,7 @@ export const otherPcs = (
     testPcs(other, reported[other.id]).map((pc) => ({
       ...pc,
       site: other,
+      kind: vpnPeersOf(project, site).some(({ peer }) => peer === other) ? 'vpn' : 'site',
       openFor: site.zones
         .filter((zone) => remoteRules(project, site, zone).some((rule) => rule.zone === pc.zone && rule.mayStart))
         .map((zone) => zone.id),
@@ -113,42 +116,56 @@ export const otherPcs = (
 /** A small provider network, so that internet access can be tested without the internet. */
 export interface TestProvider {
   server: { address: string; mask: string; gateway: string };
+  /** Cables from the provider router to the routers of the sites. */
+  cables: { port: string; site: Site }[];
   /** Configuration of the provider router, a 2911. */
   config: string;
 }
 
-// Networks reserved for documentation (RFC 5737). The second one is used if the first one is the WAN network.
-const SERVER_NETS = ['198.51.100.0/24', '192.0.2.0/24'].map(parseSubnet);
+// Networks reserved for documentation (RFC 5737). The first one that is not a WAN network is used.
+const SERVER_NETS = ['198.51.100.0/24', '192.0.2.0/24', '203.0.113.0/24'].map(parseSubnet);
 
-export function testProvider({ wan }: Site): TestProvider {
-  const gateway = wan.type === 'static' ? wan.gateway : '203.0.113.1';
-  const { subnet } = parseInterfaceAddress(wan.type === 'static' ? wan.address : '203.0.113.0/30');
-  const serverNet = SERVER_NETS.find((net) => !overlaps(net, subnet))!;
+/** Ports of the 2911 for customers. The remaining port belongs to the server. */
+const CUSTOMER_PORTS = ['GigabitEthernet0/0', 'GigabitEthernet0/2'];
+
+/** Also connects a second site if there is a VPN to it. */
+export function testProvider(site: Site, project?: ProjectFile): TestProvider {
+  const peers = project ? vpnPeersOf(project, site).map(({ peer }) => peer) : [];
+  const chosen = [site, ...peers].slice(0, CUSTOMER_PORTS.length);
+  // The same order for every site, so that the cables do not depend on the selected site.
+  const sites = project ? project.sites.filter((candidate) => chosen.includes(candidate)) : chosen;
+  const customers = sites.map(({ wan }) => ({
+    gateway: wan.type === 'static' ? wan.gateway : '203.0.113.1',
+    subnet: parseInterfaceAddress(wan.type === 'static' ? wan.address : '203.0.113.0/30').subnet,
+    dhcp: wan.type === 'dhcp',
+  }));
+  const serverNet = SERVER_NETS.find((net) => !customers.some(({ subnet }) => overlaps(net, subnet)))!;
   const server = {
     address: formatIp(serverNet.network + 10),
     mask: netmask(serverNet.prefix),
     gateway: formatIp(firstHost(serverNet)),
   };
-  const mask = netmask(subnet.prefix);
   const config = [
     'hostname ISP',
-    'interface GigabitEthernet0/0',
-    ` ip address ${gateway} ${mask}`,
-    ' no shutdown',
+    ...customers.flatMap(({ gateway, subnet }, index) => [
+      `interface ${CUSTOMER_PORTS[index]}`,
+      ` ip address ${gateway} ${netmask(subnet.prefix)}`,
+      ' no shutdown',
+    ]),
     'interface GigabitEthernet0/1',
     ` ip address ${server.gateway} ${server.mask}`,
     ' no shutdown',
-    ...(wan.type === 'dhcp'
-      ? [
-          `ip dhcp excluded-address ${gateway}`,
-          'ip dhcp pool CUSTOMER',
-          ` network ${formatIp(subnet.network)} ${mask}`,
-          ` default-router ${gateway}`,
-        ]
-      : []),
+    ...customers
+      .filter(({ dhcp }) => dhcp)
+      .flatMap(({ gateway, subnet }) => [
+        `ip dhcp excluded-address ${gateway}`,
+        'ip dhcp pool CUSTOMER',
+        ` network ${formatIp(subnet.network)} ${netmask(subnet.prefix)}`,
+        ` default-router ${gateway}`,
+      ]),
     'end',
   ].join('\n');
-  return { server, config };
+  return { server, cables: sites.map((customer, index) => ({ port: CUSTOMER_PORTS[index]!, site: customer })), config };
 }
 
 type Draft = Omit<TestCase, 'id' | 'from'>;
@@ -188,8 +205,12 @@ function remoteTests(site: Site, zone: Zone): Draft[] {
 }
 
 /** All tests, ordered by computer. The plan must not contain errors, see checkPlan(). */
-export function testCases(site: Site, pcs: TestPc[], others: OtherPc[] = []): TestCase[] {
-  const { server } = testProvider(site);
+export function testCases(
+  site: Site,
+  pcs: TestPc[],
+  others: OtherPc[] = [],
+  { server } = testProvider(site),
+): TestCase[] {
   return pcs.flatMap(({ zone }) => {
     const ping = (kind: TestKind, address: string, works: boolean, target = ''): Draft => ({
       kind,
@@ -204,7 +225,7 @@ export function testCases(site: Site, pcs: TestPc[], others: OtherPc[] = []): Te
         .filter((other) => other.zone.id !== zone.id)
         .map((other) => ping('zone', other.address, mayConnect(site, zone.id, other.zone.id), other.zone.id)),
       ...others.map((other) => ({
-        ...ping('site', other.address, other.openFor.includes(zone.id), other.zone.id),
+        ...ping(other.kind, other.address, other.openFor.includes(zone.id), other.zone.id),
         targetSite: other.site.id,
       })),
       ping('internet', server.address, zone.internet),

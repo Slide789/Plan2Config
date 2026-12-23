@@ -12,6 +12,7 @@ import {
 } from '../model';
 import { block, type ConfigBlock } from './blocks';
 import { aclBlocks, aclName, aclNet, basicsBlock, dhcpBlocks, natBlocks, sshBlock } from './services';
+import { vpnBlocks } from './vpn';
 
 export const zoneMask = (zone: Zone): string => netmask(parseSubnet(zone.subnet).prefix);
 
@@ -25,7 +26,7 @@ export function routerBlocks(project: ProjectFile, site: Site, device: Device): 
   }
   blocks.push(...lineBlocks(project, site));
   if (routesVlans) blocks.push(...dhcpBlocks(site), ...aclBlocks(project, site));
-  blocks.push(...natBlocks(site), ...routeBlocks(site), ...ospfBlocks(project, site), sshBlock(site));
+  blocks.push(...natBlocks(project, site), ...routeBlocks(site), ...ospfBlocks(project, site), ...vpnBlocks(project, site), sshBlock(site));
   return blocks;
 }
 

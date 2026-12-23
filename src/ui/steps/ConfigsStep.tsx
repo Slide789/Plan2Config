@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { manualSteps, type DeviceConfig } from '../../core/generate';
-import { hasRemoteAccess } from '../../core/model';
+import { licenseSteps, manualSteps, type DeviceConfig } from '../../core/generate';
+import { hasRemoteAccess, vpnPeersOf } from '../../core/model';
 import { profileOf } from '../../core/profiles';
 import { ConfigText } from '../ConfigText';
 import { downloadText, toFileName } from '../download';
@@ -32,10 +32,14 @@ export function ConfigsStep({ project, site, configs: allConfigs }: ProjectState
   };
 
   const remoteAccess = hasRemoteAccess(site);
+  // Only the router ends a VPN, so its steps differ from those of the switches.
+  const vpnPeers = current.device.role === 'gateway' ? vpnPeersOf(project, site) : [];
+  const license = vpnPeers.length > 0 ? licenseSteps(profileOf(current.device)) : [];
   const manualTopics = [
     ['enable', 'enable secret'],
     ['username', 'username admin secret'],
     ...(remoteAccess ? [['crypto', 'crypto key generate rsa'] as const] : []),
+    ...(vpnPeers.length > 0 ? [['vpnKey', 'crypto isakmp key'] as const] : []),
     ['console', 'line console 0, login local'],
     ['save', 'copy running-config startup-config'],
   ] as const;
@@ -63,6 +67,13 @@ export function ConfigsStep({ project, site, configs: allConfigs }: ProjectState
           </button>
         ))}
       </div>
+      {license.length > 0 && (
+        <section className="note">
+          <h2>{t('configs.license', { device: current.device.hostname })}</h2>
+          <p>{t('configs.licenseIntro')}</p>
+          <ConfigText text={license.join('\n')} />
+        </section>
+      )}
       <section className="config" aria-label={current.device.hostname}>
         <div className="button-row">
           <button type="button" onClick={() => void copy(current.text, current.device.id)}>
@@ -80,7 +91,7 @@ export function ConfigsStep({ project, site, configs: allConfigs }: ProjectState
       <section>
         <h2>{remoteAccess ? t('configs.manual') : t('configs.manualWithoutSsh')}</h2>
         <p>{t('configs.manualIntro')}</p>
-        <ConfigText text={manualSteps(remoteAccess).join('\n')} />
+        <ConfigText text={manualSteps(remoteAccess, vpnPeers).join('\n')} />
         {explanations && (
           <dl className="command-list">
             {manualTopics.map(([topic, command]) => (

@@ -8,7 +8,7 @@ const shared = {
 } as const;
 
 /** The three acceptance networks from section 10 of docs/PLAN.md, then networks with optional functions. */
-export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected' | 'redundant' | 'sites', PlanInput> = {
+export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected' | 'redundant' | 'sites' | 'vpn', PlanInput> = {
   small: {
     ...shared,
     name: 'Demo Small',
@@ -99,15 +99,29 @@ export const NETWORK_INPUTS: Record<'small' | 'medium' | 'large' | 'protected' |
     ],
     devices: { 'isr-2911': 1, 'c2960-24tt': 1 },
   },
+  vpn: {
+    ...shared,
+    name: 'Demo VPN',
+    zones: [
+      { name: 'OFFICE', role: 'user', hosts: 12, wiredPorts: 12 },
+      { name: 'SERVER', role: 'server', hosts: 4, wiredPorts: 4 },
+      { name: 'MGMT', role: 'management', hosts: 2, wiredPorts: 2 },
+    ],
+    access: [
+      { from: 'office', to: 'server', mode: 'oneWay' },
+      { from: 'mgmt', to: 'server', mode: 'oneWay' },
+    ],
+    devices: { 'isr-1941': 1, 'c2960-24tt': 1 },
+  },
 };
 
 export type NetworkName = keyof typeof NETWORK_INPUTS;
 export const NETWORK_NAMES = Object.keys(NETWORK_INPUTS) as NetworkName[];
 
-/** A branch with a layer 3 switch, connected by a line. Its office may use the servers of the first site. */
-function withBranch(project: ProjectFile): ProjectFile {
+/** A branch, by default with a layer 3 switch. The 2911 has a port for a line, the 1941 uses a VPN. Its office may use the servers of the first site. */
+function withBranch(project: ProjectFile, hasCore = true): ProjectFile {
   const connected = addSite(project, () => 'Branch');
-  const branch = setDeviceCount(connected.sites[1]!, 'c3560-24ps', 1);
+  const branch = setDeviceCount(connected.sites[1]!, 'c3560-24ps', hasCore ? 1 : 0);
   return setSiteAccess(
     updateSite(connected, branch),
     { site: 'br1', zone: 'office' },
@@ -121,6 +135,7 @@ const OPTIONS: Partial<Record<NetworkName, (project: ProjectFile) => ProjectFile
     updateSite(project, replan(siteOf(project), { ...siteOf(project), portSecurity: true, dhcpSnooping: true })),
   redundant: (project) => updateSite(project, setDoubleLinks({ ...siteOf(project), spanningTree: true }, true)),
   sites: withBranch,
+  vpn: (project) => withBranch(project, false),
 };
 
 export function network(name: NetworkName): ProjectFile {

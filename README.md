@@ -29,7 +29,7 @@ The user interface is available in English and German.
 
 The port names of six models were read in Packet Tracer. Those of the other ten come from documentation and published labs, see [docs/DEVICES.md](docs/DEVICES.md).
 
-Up to four sites, each with one router. Routers of different sites are connected with a direct line and exchange their networks with OSPF.
+Up to four sites, each with one router. Routers of different sites are connected with a direct line and exchange their networks with OSPF, or they build an encrypted VPN tunnel (IPsec) through the internet.
 
 ## Privacy and security
 

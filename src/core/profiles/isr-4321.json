@@ -11,7 +11,8 @@
     "needsIpRoutingCommand": false,
     "needsTrunkEncapsulation": false,
     "nat": true,
-    "dhcpServer": true
+    "dhcpServer": true,
+    "vpnConfirmed": true
   },
   "portsConfirmed": true,
   "verifiedIn": null

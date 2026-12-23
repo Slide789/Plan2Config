@@ -1,6 +1,6 @@
 // Services of the device that routes between the VLANs, plus NAT and SSH.
 import { firstHost, formatIp, lastHost, netmask, parseIp, parseSubnet, wildcard } from '../ip';
-import { hasRemoteAccess, managementZone, remoteRules, wanPort, type ProjectFile, type Site, type Zone } from '../model';
+import { hasRemoteAccess, managementZone, remoteRules, vpnPeersOf, wanPort, type ProjectFile, type Site, type Zone } from '../model';
 import { block, type ConfigBlock } from './blocks';
 
 /** Subnet and wildcard mask as used in access lists, for example "10.10.10.0 0.0.0.255". */
@@ -79,15 +79,30 @@ export function aclBlocks(project: ProjectFile, site: Site): ConfigBlock[] {
   });
 }
 
-export function natBlocks(site: Site): ConfigBlock[] {
+export function natBlocks(project: ProjectFile, site: Site): ConfigBlock[] {
   const zones = site.zones.filter((zone) => zone.internet);
   if (zones.length === 0) return [];
+  const rule = `ip nat inside source list NAT-INSIDE interface ${wanPort(site)} overload`;
+  const peers = vpnPeersOf(project, site);
+  if (peers.length > 0) {
+    const own = aclNet(site.addressing.supernet);
+    return [
+      block('natVpn', [
+        'ip access-list extended NAT-INSIDE',
+        // Translated packets would not match the access list of the tunnel.
+        ...peers.map(({ peer }) => ` deny ip ${own} ${aclNet(peer.addressing.supernet)}`),
+        ...zones.map((zone) => ` permit ip ${aclNet(zone.subnet)} any`),
+        '!',
+        rule,
+      ]),
+    ];
+  }
   return [
     block('nat', [
       'ip access-list standard NAT-INSIDE',
       ...zones.map((zone) => ` permit ${aclNet(zone.subnet)}`),
       '!',
-      `ip nat inside source list NAT-INSIDE interface ${wanPort(site)} overload`,
+      rule,
     ]),
   ];
 }

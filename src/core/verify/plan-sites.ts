@@ -1,5 +1,6 @@
 import { overlaps, parseSubnet } from '../ip';
-import { gatewayRouter, linesOf, siteLinksOf, type ProjectFile } from '../model';
+import { gatewayRouter, linesOf, siteLinksOf, vpnPeersOf, type ProjectFile } from '../model';
+import { profileOf } from '../profiles';
 import { finding, type Finding } from './findings';
 
 /** P10: the sites cannot be connected as planned. */
@@ -29,10 +30,19 @@ export function checkSites(project: ProjectFile): Finding[] {
       const device = gatewayRouter(site)?.hostname;
       if (device && !port) findings.push(finding('P10', 'noPort', 'error', { device, peer: peer.name }));
     }
+    if (vpnPeersOf(project, site).length > 0) {
+      const router = gatewayRouter(site);
+      if (site.wan.type !== 'static') findings.push(finding('P10', 'needsFixedAddress', 'error', { site: site.name }));
+      if (router && !profileOf(router).features.vpnConfirmed) {
+        const params = { device: router.hostname, model: profileOf(router).displayName };
+        findings.push(finding('P10', 'vpnUnconfirmed', 'hint', params));
+      }
+    }
   });
 
-  siteLinks.forEach(({ subnet }, index) => {
-    const others = [...sites.map(rangeOf), ...siteLinks.slice(index + 1).map((link) => link.subnet)];
+  const subnets = siteLinks.flatMap((link) => (link.type === 'line' ? [link.subnet] : []));
+  subnets.forEach((subnet, index) => {
+    const others = [...sites.map(rangeOf), ...subnets.slice(index + 1)];
     if (others.some((other) => overlaps(parseSubnet(subnet), parseSubnet(other)))) {
       findings.push(finding('P10', 'lineSubnet', 'error', { subnet }));
     }
