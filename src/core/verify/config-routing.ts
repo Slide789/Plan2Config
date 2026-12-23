@@ -190,7 +190,7 @@ function simulateTraffic(
   for (const source of sources) {
     expectVerdict({ protocol: 'icmp', icmpType: 'echo', source, destination: gateway }, 'permit', zone.gateway);
   }
-  if (zone.role === 'management') {
+  if (site.ssh && zone.role === 'management') {
     for (const address of [zone.gateway, ...(site.transit ? [site.transit.routerAddress] : [])]) {
       for (const source of sources) {
         const ssh = { sourcePort: 50000, destinationPort: 22 };
@@ -213,7 +213,7 @@ function simulateTraffic(
   return [...results.values()];
 }
 
-/** C10: Telnet is possible or SSH is not limited to the management zones. */
+/** C10: Telnet is possible, SSH is not limited to the management zones or is on although the plan has it off. */
 export function checkRemoteAccess(site: Site, device: Device, config: ParsedConfig): Finding[] {
   const params = { device: device.hostname };
   if (config.vtyLines.length === 0) return [finding('C10', 'noVty', 'warning', params, device.id)];
@@ -230,7 +230,7 @@ export function checkRemoteAccess(site: Site, device: Device, config: ParsedConf
     if (transportInput?.join() === 'none') continue;
     // Without the command, older IOS versions accept Telnet.
     if (transportInput?.join() !== 'ssh') report('telnet', line);
-    if (zones.length === 0) {
+    if (!site.ssh || zones.length === 0) {
       report('shouldBeOff', line);
       continue;
     }

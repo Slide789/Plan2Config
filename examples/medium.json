@@ -16,6 +16,7 @@
         "native": 999,
         "parking": 998
       },
+      "ssh": true,
       "wan": {
         "type": "static",
         "address": "203.0.113.2/30",

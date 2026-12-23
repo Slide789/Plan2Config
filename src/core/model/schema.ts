@@ -130,6 +130,8 @@ const siteSchema = z
     vlans: z
       .strictObject({ native: vlanSchema, parking: vlanSchema })
       .default({ native: 999, parking: 998 }),
+    /** Remote access to the devices. Older project files do not have this field, there it was always on. */
+    ssh: z.boolean().default(true),
     wan: wanSchema,
     /** Only needed when a layer 3 switch routes between the VLANs. */
     transit: z

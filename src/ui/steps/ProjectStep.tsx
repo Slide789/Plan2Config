@@ -3,7 +3,7 @@ import { domainSchema, projectNameSchema, subnetSchema, supernetSchema, vlanSche
 import { transitIn } from '../../core/planner';
 import { AddressPlan } from '../AddressPlan';
 import { useExplanations } from '../explanations';
-import { Choice, NumberField, TextField } from '../fields';
+import { CheckField, Choice, NumberField, TextField } from '../fields';
 import { HowTo } from '../HowTo';
 import type { ProjectState } from '../project-state';
 
@@ -28,14 +28,6 @@ export function ProjectStep({ project, site, setDetails, editSite }: ProjectStat
           onCommit={(name) => setDetails({ name })}
         />
         <TextField
-          label={t('project.domain')}
-          hint={t('project.domainHint')}
-          value={project.project.domain}
-          schema={domainSchema}
-          onCommit={(domain) => setDetails({ domain })}
-          mono
-        />
-        <TextField
           label={t('project.supernet')}
           hint={t('project.supernetHint')}
           value={site.addressing.supernet}
@@ -43,6 +35,24 @@ export function ProjectStep({ project, site, setDetails, editSite }: ProjectStat
           onCommit={(supernet) => editSite((draft) => (draft.addressing.supernet = supernet))}
           mono
         />
+        <div className="field">
+          <CheckField
+            label={t('project.ssh')}
+            checked={site.ssh}
+            onChange={(ssh) => editSite((draft) => (draft.ssh = ssh))}
+          />
+          <p className="field-hint">{t('project.sshHint')}</p>
+        </div>
+        {site.ssh && (
+          <TextField
+            label={t('project.domain')}
+            hint={t('project.domainHint')}
+            value={project.project.domain}
+            schema={domainSchema}
+            onCommit={(domain) => setDetails({ domain })}
+            mono
+          />
+        )}
       </div>
       <Choice
         legend={t('project.mode')}

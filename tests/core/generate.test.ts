@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { generateConfigs } from '../../src/core/generate';
+import { generateConfigs, manualSteps } from '../../src/core/generate';
 import { siteOf } from '../../src/core/model';
 import { proposeProject, replan, setDeviceCount } from '../../src/core/planner';
 import { exampleProject, readFixture, withSite } from '../fixtures';
@@ -62,6 +62,18 @@ test('without a management zone remote access is off', () => {
   const text = configOf(project, 'sw1');
   expect(text).toContain(' transport input none');
   expect(text).not.toContain('ip default-gateway');
+});
+
+test('with SSH switched off nothing of it is left in the configurations', () => {
+  for (const name of NETWORK_NAMES) {
+    const project = network(name);
+    siteOf(project).ssh = false;
+    for (const { text } of generateConfigs(project)) {
+      expect(text).toContain('line vty 0 15\n login local\n transport input none\n');
+      expect(text).not.toMatch(/ssh|domain-name|eq 22/i);
+    }
+  }
+  expect(manualSteps(false).join('\n')).not.toMatch(/crypto|ssh/);
 });
 
 test('without internet access there is no NAT rule', () => {

@@ -69,8 +69,10 @@
   },
   "project": {
     "name": "Projektname",
+    "ssh": "Fernzugriff per SSH (optional)",
+    "sshHint": "Damit verwaltest du Router und Switches über das Netz. Ohne SSH kommst du nur über das Konsolenkabel darauf, in Packet Tracer über den Tab „CLI“.",
     "domain": "Domainname",
-    "domainHint": "Ein interner Name für dein Netz. Die Geräte brauchen ihn für den SSH-Schlüssel.",
+    "domainHint": "Ein interner Name für dein Netz. Die Geräte brauchen ihn nur für den SSH-Schlüssel. Du musst keine Domain kaufen.",
     "supernet": "Privater Adressbereich",
     "supernetHint": "Daraus bekommt jeder Bereich ein eigenes Stück. Der Vorschlag passt für die meisten Büros.",
     "mode": "Wie groß sollen die Subnetze sein?",
@@ -141,7 +143,7 @@
     "less": "Einen {{model}} entfernen",
     "count": "Anzahl {{model}}",
     "managementIp": "Adresse zum Verwalten",
-    "managementIpHint": "Unter dieser Adresse erreichst du den Switch per SSH.",
+    "managementIpHint": "Diese Adresse hat der Switch im Management-Bereich, zum Beispiel für SSH oder Ping.",
     "models": {
       "isr-1941": "2 Gigabit-Ports: einer fürs Internet, einer für dein Netz.",
       "isr-2911": "3 Gigabit-Ports: wie der 1941, dazu einer als Reserve.",
@@ -203,6 +205,7 @@
     "copy": "Konfiguration kopieren",
     "copied": "Kopiert",
     "manual": "Zum Schluss: Passwörter, SSH-Schlüssel und Speichern",
+    "manualWithoutSsh": "Zum Schluss: Passwörter und Speichern",
     "manualIntro": "Gib diese Befehle auf jedem Gerät von Hand ein. Ersetze die Teile in spitzen Klammern durch eigene Passwörter. Das Tool speichert nie Passwörter, deshalb stehen sie nicht in der Konfiguration.",
     "download": "Konfiguration herunterladen",
     "downloadAll": "Alle herunterladen",
@@ -221,7 +224,7 @@
       },
       "finish": {
         "title": "Passwörter setzen und speichern",
-        "text": "Gib zum Schluss die Befehle ganz unten auf dieser Seite ein. Ohne sie funktioniert SSH nicht und nach einem Neustart ist alles weg."
+        "text": "Gib zum Schluss die Befehle ganz unten auf dieser Seite ein. Ohne sie hat das Gerät keine Passwörter, SSH funktioniert nicht, falls du es nutzt, und nach einem Neustart ist alles weg."
       }
     },
     "sameAs": "Gleiches Prinzip wie bei {{first}} weiter oben, hier mit den Werten für {{subject}}.",
@@ -575,8 +578,8 @@
         "fix": "Erlaube in dieser Liste das ganze Management-Subnetz."
       },
       "shouldBeOff": {
-        "message": "{{line}} auf {{device}} ist offen, der Plan hat aber keinen Management-Bereich.",
-        "fix": "Füge einen Management-Bereich hinzu oder stell ein: transport input none"
+        "message": "{{line}} auf {{device}} ist offen, der Plan erlaubt aber keinen Fernzugriff.",
+        "fix": "Stell ein: transport input none. Willst du SSH nutzen, schalte es im Schritt „Projekt“ ein und füge einen Management-Bereich hinzu."
       },
       "noVty": {
         "message": "Der Text für {{device}} enthält keinen Abschnitt „line vty“.",
@@ -681,7 +684,7 @@
   "explain": {
     "basics": {
       "title": "Grundeinstellungen",
-      "text": "Der erste Befehl gibt dem Gerät seinen Namen. „service password-encryption“ macht einfache Passwörter in der Konfiguration unleserlich. „no ip domain-lookup“ verhindert Wartezeiten nach Tippfehlern. Der Domainname wird für den SSH-Schlüssel gebraucht."
+      "text": "Der erste Befehl gibt dem Gerät seinen Namen. „service password-encryption“ macht einfache Passwörter in der Konfiguration unleserlich. „no ip domain-lookup“ verhindert Wartezeiten nach Tippfehlern. Mit SSH kommt ein Domainname dazu, weil der SSH-Schlüssel ihn braucht."
     },
     "vlans": {
       "title": "VLANs anlegen",
@@ -729,7 +732,7 @@
     },
     "managementAddress": {
       "title": "Management-Adresse",
-      "text": "Ein Layer-2-Switch braucht zum Weiterleiten keine Adresse. Diese hier dient nur dazu, ihn über SSH zu verwalten."
+      "text": "Ein Layer-2-Switch braucht zum Weiterleiten keine Adresse. Diese hier dient nur dazu, den Switch selbst zu erreichen, zum Beispiel per Ping oder SSH."
     },
     "defaultGateway": {
       "title": "Gateway des Switches",
@@ -753,7 +756,7 @@
     },
     "ssh": {
       "title": "Fernzugriff",
-      "text": "Regelt die Verwaltung über das Netz. „transport input ssh“ verbietet Telnet, das Passwörter im Klartext übertragen würde. „access-class“ lässt nur den Management-Bereich zu. Ohne Management-Bereich ist der Fernzugriff abgeschaltet."
+      "text": "Regelt die Verwaltung über das Netz. „transport input ssh“ verbietet Telnet, das Passwörter im Klartext übertragen würde. „access-class“ lässt nur den Management-Bereich zu. „transport input none“ heißt: Der Fernzugriff ist abgeschaltet, weil im Plan SSH oder ein Management-Bereich fehlt."
     }
   },
   "header": {
@@ -817,7 +820,7 @@
       },
       "management": {
         "name": "Management",
-        "text": "Der Bereich für dich als Admin. Nur von hier kommst du per SSH auf Router und Switches."
+        "text": "Der Bereich für dich als Admin. Ist SSH eingeschaltet, kommst du nur von hier auf Router und Switches."
       },
       "gateway": {
         "name": "Gateway",
