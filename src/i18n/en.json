@@ -54,6 +54,10 @@
     "extras": {
       "title": "Extra functions",
       "intro": "Your network also works without these functions. Switch on what you need. The right commands are then added to the configurations automatically."
+    },
+    "test": {
+      "title": "Test",
+      "intro": "This list was made from your plan. Use it in Packet Tracer to find out whether your network really works the way you planned it."
     }
   },
   "errors": {
@@ -69,7 +73,8 @@
     "invalidHostname": "Start with a letter. Use only letters, digits and hyphens.",
     "invalidDomain": "Enter a domain name, for example example.internal.",
     "invalidVlan": "Enter a VLAN ID from 1 to 4094.",
-    "invalidNumber": "Enter a whole number in the possible range."
+    "invalidNumber": "Enter a whole number in the possible range.",
+    "notFromDhcp": "This address is not in the DHCP range. If it starts with 169.254, the PC did not get an address. Check the cable and the port."
   },
   "project": {
     "name": "Project name",
@@ -955,6 +960,16 @@
         "name": "Foreign DHCP server",
         "text": "A device that hands out addresses without permission. Whoever accepts them has no internet or sends data through the foreign device."
       }
+    },
+    "test": {
+      "ping": {
+        "name": "Ping",
+        "text": "Asks another device: \"Can you hear me?\" If there is a reply, the connection works."
+      },
+      "prompt": {
+        "name": "Command Prompt",
+        "text": "The command line of a PC. In Packet Tracer: click the PC, open the \"Desktop\" tab, then \"Command Prompt\"."
+      }
     }
   },
   "termsTitle": "In short",
@@ -971,6 +986,94 @@
       "title": "DHCP snooping: block foreign DHCP servers",
       "text": "If somebody brings a Wi-Fi router from home, it may hand out wrong addresses. The switch then only accepts address offers from the cables to router and switches, not from normal ports.",
       "models": "We found no proof that DHCP snooping works in Packet Tracer on {{models}}. If PCs do not get an address there, switch it off again. For the 2960 there is proof."
+    }
+  },
+  "test": {
+    "howTo": {
+      "devices": {
+        "title": "Set up the devices",
+        "text": "Connect routers and switches as shown in the step \"Ports and links\" and paste the configurations. Each device also needs the commands under \"Last step\"."
+      },
+      "computers": {
+        "title": "Connect the PCs",
+        "text": "Place one PC for every zone. The port and the settings are listed below."
+      },
+      "run": {
+        "title": "Run the tests",
+        "text": "Open the \"Command Prompt\" on the PC, type the command and compare the result with the list."
+      }
+    },
+    "computers": "Place the PCs",
+    "computersIntro": "Click the PC in Packet Tracer and open \"Desktop\", then \"IP Configuration\". This is where you set the address.",
+    "pc": "PC in {{zone}}",
+    "pcTitle": "PC in <zone/>",
+    "cable": "Cable to",
+    "settings": "Setting",
+    "dhcp": "DHCP",
+    "static": "Static",
+    "address": "IPv4 Address",
+    "mask": "Subnet Mask",
+    "received": "Address the PC gets",
+    "receivedHint": "Does the PC show a different one? Enter it here, and the commands below will match.",
+    "withoutPort": "Not tested because no port is assigned: {{zones}}. You assign ports in the step \"Ports and links\".",
+    "provider": {
+      "title": "Build a small internet for testing",
+      "intro": "Packet Tracer has no real internet. A second router therefore plays the internet provider and a server plays a website.",
+      "place": "Place a 2911 router and a server.",
+      "wanCable": "Connect GigabitEthernet0/0 of the 2911 to {{port}} of {{device}} (\"Copper Cross-Over\" cable).",
+      "serverCable": "Connect GigabitEthernet0/1 of the 2911 to the server (also \"Copper Cross-Over\").",
+      "server": "On the server, open \"Desktop\", \"IP Configuration\" and set: address {{address}}, mask {{mask}}, gateway {{gateway}}.",
+      "config": "In the \"CLI\" tab of the 2911, type \"enable\" and \"configure terminal\", then paste this text:"
+    },
+    "tests": "Tests",
+    "testsIntro": "Choose a PC and work through its list from top to bottom. \"Must work\" means that there is a reply (\"Reply from\"). \"Must be blocked\" means that there is none. If only the first reply is missing, repeat the command once.",
+    "choosePc": "PC",
+    "count": "{{used}} of {{total}}",
+    "progress": "{{used}} of {{total}} tests done.",
+    "different": "{{number}} different",
+    "allExpected": "All tests done. Your network behaves as planned.",
+    "kept": "Your results stay until you close or reload the page. If you change the plan, you only have to repeat the tests it affects.",
+    "kind": {
+      "address": "Show the address, it must be between {{start}} and {{end}}",
+      "gateway": "Ping the PC's own gateway",
+      "zone": "Ping the PC in <target/>",
+      "internet": "Ping the server on the internet",
+      "ssh": "SSH to <target/>",
+      "telnet": "Telnet to <target/>"
+    },
+    "expect": {
+      "works": "must work",
+      "blocked": "must be blocked",
+      "range": "must be in the range"
+    },
+    "result": "Result of {{command}}",
+    "results": {
+      "expected": "As expected",
+      "different": "Different"
+    },
+    "helpTitle": "What you can check:",
+    "help": {
+      "address": {
+        "works": "Is the cable plugged into {{port}} of {{device}}, and is its light green? Is the PC set to DHCP? If so, compare {{routing}} with your plan in the step \"Check\"."
+      },
+      "gateway": {
+        "works": "Is the cable plugged into {{port}} of {{device}}, and is the address of the PC correct? After plugging it in, wait about 30 seconds until the port is green. All other tests depend on this one."
+      },
+      "zone": {
+        "works": "Does the other PC reach its own gateway, and is its address correct? If so, compare {{routing}} with your plan in the step \"Check\".",
+        "blocked": "The block is missing or has no effect. Compare {{routing}} with your plan in the step \"Check\"."
+      },
+      "internet": {
+        "works": "Did you build the small internet? Does \"show ip interface brief\" on {{router}} show an address at the WAN port? If so, compare {{router}} with your plan in the step \"Check\".",
+        "blocked": "This zone must not reach the internet. Compare {{routing}} with your plan in the step \"Check\"."
+      },
+      "ssh": {
+        "works": "Did you type the commands under \"Last step\" in the step \"Configurations\" on this device? SSH does not work without a user and a key.",
+        "blocked": "Nobody may log in from here. Compare the device with your plan in the step \"Check\"."
+      },
+      "telnet": {
+        "blocked": "Telnet is not encrypted and must be off. Compare the device with your plan in the step \"Check\"."
+      }
     }
   }
 }

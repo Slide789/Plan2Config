@@ -6,13 +6,14 @@ Plan a Cisco network, generate the configuration for every device and check it a
 
 ![Network diagram with an ISR 2911 and three Catalyst 2960 switches](docs/images/diagram.png)
 
-> **Status:** All three steps work and are covered by automated tests. The acceptance test in Packet Tracer is still open, see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) (German). Check every configuration before you use it on real devices.
+> **Status:** All steps work and are covered by automated tests. The acceptance test in Packet Tracer is still open, see [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) (German). Check every configuration before you use it on real devices.
 
 ## What it does
 
 1. **Plan.** An assistant asks for zones such as office, guests or servers, the internet connection, the devices and who may reach whom. It suggests VLANs, subnets, DHCP ranges, ports and links. Every value can be changed.
 2. **Generate.** Each router and switch gets a complete configuration: VLANs, trunks, routing, DHCP, access lists, NAT and, if you want it, SSH. Port security and DHCP snooping can be added. Each block comes with an explanation, which can be switched off.
 3. **Check.** The plan and the generated configurations are checked for typical mistakes, for example a VLAN missing on a trunk or an access list in the wrong direction. You can also paste `show running-config` from a real device and compare it with the plan.
+4. **Test.** A checklist made from the plan says which PC to connect where, which commands to type in Packet Tracer and what has to work or be blocked.
 
 The user interface is available in English and German.
 
@@ -50,7 +51,7 @@ project file ─► planner ─► generator ─► configuration text ─► pa
 
 | Folder | Content |
 |---|---|
-| `src/core` | Logic without user interface: model, ip, planner, profiles, generate, parse, verify |
+| `src/core` | Logic without user interface: model, ip, planner, profiles, generate, parse, verify, testplan |
 | `src/ui` | Assistant, network diagram, configurations, report |
 | `src/i18n` | All texts in English and German |
 | `tests/golden` | Reference configurations for three example networks |

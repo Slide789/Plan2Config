@@ -13,6 +13,7 @@ export const TERMS = {
   diagram: [],
   configs: ['console', 'ssh'],
   check: ['running'],
+  test: ['ping', 'prompt'],
 } as const satisfies Record<string, readonly string[]>;
 
 export function Terms({ step }: { step: keyof typeof TERMS }) {
