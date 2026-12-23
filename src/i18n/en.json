@@ -255,8 +255,11 @@
       "username": "Creates the user \"admin\" that you log in with.",
       "crypto": "Creates the key for SSH. The 2048 answers the question about its length.",
       "console": "From now on, a login is also needed on the console cable.",
-      "save": "Saves everything permanently. Confirm the question about the file name with Enter."
-    }
+      "save": "Saves everything permanently. Confirm the question about the file name with Enter.",
+      "vpnKey": "Shared key for the VPN. It must be exactly the same on both routers."
+    },
+    "license": "First on {{device}}: activate the licence for VPN",
+    "licenseIntro": "Without this licence, the router does not accept the VPN commands. Type the commands before you paste the configuration, confirm the questions with \"yes\" or the Enter key and wait for the restart. In Packet Tracer the licence is free."
   },
   "severity": {
     "error": "Error",
@@ -785,7 +788,7 @@
       },
       "noPort": {
         "message": "{{device}} has no free port for the line to {{peer}}.",
-        "fix": "Choose a router with more ports in the step \"Devices\", for example the ISR 2911."
+        "fix": "Choose a router with more ports in the step \"Devices\", for example the ISR 2911, or connect the sites with a VPN."
       },
       "sameAddress": {
         "message": "{{site}} and {{other}} both have the internet address {{address}}.",
@@ -794,6 +797,14 @@
       "notConnected": {
         "message": "{{site}} is not connected to any other site.",
         "fix": "Switch the connection on if the sites should access each other."
+      },
+      "needsFixedAddress": {
+        "message": "{{site}} has no fixed internet address, but the VPN needs one.",
+        "fix": "Choose \"Fixed address\" for this site in the step \"Internet\" or use a leased line."
+      },
+      "vpnUnconfirmed": {
+        "message": "There is no evidence that a VPN works on {{device}} ({{model}}) in Packet Tracer.",
+        "fix": "To be on the safe side, use an ISR 1941, 2911 or 4321."
       }
     },
     "C15": {
@@ -818,6 +829,30 @@
       "sameId": {
         "message": "{{a}} and {{b}} have the same router ID {{id}}.",
         "fix": "Give every router its own router-id."
+      }
+    },
+    "C16": {
+      "title": "VPN",
+      "explain": "Both routers have to use the same methods and know which data belongs in the tunnel. Otherwise there is no connection.",
+      "notApplied": {
+        "message": "The VPN is not switched on at {{port}} of {{device}}.",
+        "fix": "Add on this port: crypto map VPN-MAP"
+      },
+      "peer": {
+        "message": "The tunnel to {{peer}} ({{address}}) is missing on {{device}}.",
+        "fix": "Add in the crypto map: set peer {{address}}"
+      },
+      "methods": {
+        "message": "{{device}} uses other methods than planned for the tunnel to {{peer}}.",
+        "fix": "Use the same methods on both routers. If you changed both to stronger ones on purpose, everything is fine."
+      },
+      "traffic": {
+        "message": "The list {{list}} on {{device}} does not send exactly the data for {{peer}} into the tunnel.",
+        "fix": "The list may only contain one line: from the own address range to the range of {{peer}}."
+      },
+      "nat": {
+        "message": "{{device}} also translates the addresses of data for {{peer}}. This keeps it out of the tunnel.",
+        "fix": "Put a \"deny ip\" line for the address range of {{peer}} at the start of the list {{list}}."
       }
     }
   },
@@ -856,7 +891,8 @@
     "zones": "Connected zones",
     "legendBundle": "Bundle: several cables that work as one",
     "linkHint": "Other ports can be chosen in the step \"Ports and links\".",
-    "legendLine": "Connection to another site"
+    "legendLine": "Connection to another site",
+    "legendVpn": "VPN to another site, runs through the internet"
   },
   "explain": {
     "basics": {
@@ -954,6 +990,22 @@
     "ospf": {
       "title": "Exchange networks (OSPF)",
       "text": "The \"network\" lines name the networks this router tells the others about. The inverted mask gives the size. \"area 0\" is the common group of all routers. \"passive-interface default\" makes OSPF speak only on the line to the other router and not to the PCs. \"redistribute static\" is only there if a layer 3 switch manages the zones."
+    },
+    "natVpn": {
+      "title": "Address translation (NAT) with an exception for the VPN",
+      "text": "Private addresses do not work on the internet. The router replaces them with its public address, and with \"overload\" many devices share this one address. The \"deny\" lines exclude data for other sites: it goes through the tunnel and keeps its private address."
+    },
+    "vpn": {
+      "title": "VPN: choose the methods",
+      "text": "\"isakmp policy\" controls how the two routers prove who they are and agree on a key. \"transform-set\" defines how the data is encrypted (AES) and how changes are noticed (SHA). Packet Tracer supports nothing stronger than \"group 5\" and SHA. On real devices use stronger methods, for example group 14 and SHA-256."
+    },
+    "vpnPeer": {
+      "title": "Tunnel to {{subject}}",
+      "text": "The list says which data belongs in the tunnel: everything from the own site to the other one. \"set peer\" is the internet address of the other router, where the tunnel ends."
+    },
+    "vpnPort": {
+      "title": "Switch the VPN on at the internet port",
+      "text": "Only this line makes the VPN active. The tunnel is set up as soon as the first packet wants to go to the other site."
     }
   },
   "header": {
@@ -1106,6 +1158,10 @@
       "ospf": {
         "name": "OSPF",
         "text": "Lets routers tell each other which networks they have. If a network is added, the others learn it by themselves."
+      },
+      "vpn": {
+        "name": "VPN",
+        "text": "An encrypted tunnel through the internet. You need no line of your own, and nobody on the way can read along."
       }
     },
     "test": {
@@ -1158,10 +1214,18 @@
     "newName": "Branch {{number}}",
     "name": "Name of the site",
     "zones": "Zones",
-    "connected": "Connected to {{site}}",
     "edit": "Edit {{site}}",
     "remove": "Remove {{site}}",
-    "add": "Add site"
+    "add": "Add site",
+    "connection": "Connection to {{site}}",
+    "options": {
+      "line": "Leased line (cable) with OSPF",
+      "vpn": "VPN through the internet",
+      "none": "No connection"
+    },
+    "vpn": "VPN, encrypted",
+    "noFixedAddress": "no fixed address",
+    "vpnAddresses": "For a VPN, both sites need a fixed internet address. Addresses that start with 203.0.113 are only examples. Enter the real address of every site in the step \"Internet\"."
   },
   "test": {
     "howTo": {
@@ -1195,7 +1259,7 @@
       "title": "Build a small internet for testing",
       "intro": "Packet Tracer has no real internet. A second router therefore plays the internet provider and a server plays a website.",
       "place": "Place a 2911 router and a server.",
-      "wanCable": "Connect GigabitEthernet0/0 of the 2911 to {{port}} of {{device}} (\"Copper Cross-Over\" cable).",
+      "wanCable": "Connect {{own}} on the 2911 to {{port}} on {{device}} (cable \"Copper Cross-Over\").",
       "serverCable": "Connect GigabitEthernet0/1 of the 2911 to the server (also \"Copper Cross-Over\").",
       "server": "On the server, open \"Desktop\", \"IP Configuration\" and set: address {{address}}, mask {{mask}}, gateway {{gateway}}.",
       "config": "In the \"CLI\" tab of the 2911, type \"enable\" and \"configure terminal\", then paste this text:"
@@ -1215,7 +1279,8 @@
       "internet": "Ping the server on the internet",
       "ssh": "SSH to <target/>",
       "telnet": "Telnet to <target/>",
-      "site": "Ping the computer in <target/> at the site {{site}}"
+      "site": "Ping the computer in <target/> at the site {{site}}",
+      "vpn": "Ping through the VPN to the computer in <target/> at the site {{site}}"
     },
     "expect": {
       "works": "must work",
@@ -1252,6 +1317,10 @@
       },
       "site": {
         "works": "Does \"show ip ospf neighbor\" on {{router}} show the other router with \"FULL\"? If not, check the cable between the routers and compare both routers with your plan in the step \"Check\".",
+        "blocked": "The block is missing or has no effect. Compare {{routing}} with your plan in the step \"Check\"."
+      },
+      "vpn": {
+        "works": "The first pings often get lost while the tunnel is set up. Repeat the command. If nothing changes: do both routers reach the internet, and is the VPN key the same on both? \"show crypto isakmp sa\" on {{router}} shows the tunnel. Then compare both routers with your plan in the step \"Check\".",
         "blocked": "The block is missing or has no effect. Compare {{routing}} with your plan in the step \"Check\"."
       }
     }

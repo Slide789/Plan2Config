@@ -1,6 +1,6 @@
 import { parseAclEntry } from './acl';
 import { canonicalInterface, expandInterfaces, parseVlanList } from './names';
-import type { ParsedConfig, ParsedInterface, ParsedOspf, ParsedPool, ParsedVty } from './types';
+import type { ParsedConfig, ParsedCryptoMap, ParsedInterface, ParsedIsakmpPolicy, ParsedOspf, ParsedPool, ParsedVty } from './types';
 
 export * from './types';
 export { canonicalInterface };
@@ -32,6 +32,9 @@ export function parseConfig(text: string): ParsedConfig {
     accessLists: {},
     natRules: [],
     routes: [],
+    isakmpPolicies: [],
+    transformSets: {},
+    cryptoMaps: [],
     vtyLines: [],
   };
 
@@ -108,6 +111,20 @@ function parseGlobal(config: ParsedConfig, line: string, negated: boolean): Sect
     config.ospf = ospf;
     return (command, isNegated) => parseOspfLine(ospf, command, isNegated);
   }
+  if (match(/^crypto isakmp policy\s+\d+$/i)) {
+    const policy: ParsedIsakmpPolicy = { encryption: 'des', hash: 'sha', authentication: 'rsa-sig', group: '1' };
+    config.isakmpPolicies.push(policy);
+    return (command, isNegated) => {
+      if (!isNegated) parsePolicyLine(policy, command.toLowerCase());
+    };
+  }
+  if ((args = match(/^crypto map\s+(\S+)\s+\d+\s+ipsec-isakmp$/i))) {
+    const map: ParsedCryptoMap = { name: args[0]!, peers: [] };
+    config.cryptoMaps.push(map);
+    return (command, isNegated) => {
+      if (!isNegated) parseCryptoMapLine(map, command);
+    };
+  }
   if ((args = match(/^line vty\s+(\d+)(?:\s+(\d+))?$/i))) {
     const vty: ParsedVty = { from: Number(args[0]), to: Number(args[1] ?? args[0]) };
     config.vtyLines.push(vty);
@@ -118,7 +135,9 @@ function parseGlobal(config: ParsedConfig, line: string, negated: boolean): Sect
   else if ((args = match(/^spanning-tree vlan\s+([\d,\s-]+?)\s+priority\s+(\d+)$/i))) {
     for (const vlan of parseVlanList(args[0]!)) config.spanningTree.priorities[vlan] = Number(args[1]);
   } else if ((args = match(/^ip dhcp snooping vlan\s+([\d,\s-]+)$/i))) config.dhcpSnooping.vlans.push(...parseVlanList(args[0]!));
-  else if ((args = match(/^hostname\s+(\S+)$/i))) config.hostname = args[0]!;
+  else if ((args = match(/^crypto ipsec transform-set\s+(\S+)\s+(.+)$/i))) {
+    config.transformSets[args[0]!] = args[1]!.toLowerCase().split(/\s+/);
+  } else if ((args = match(/^hostname\s+(\S+)$/i))) config.hostname = args[0]!;
   else if ((args = match(/^ip default-gateway\s+([\d.]+)$/i))) config.defaultGateway = args[0]!;
   else if ((args = match(/^ip dhcp excluded-address\s+([\d.]+)(?:\s+([\d.]+))?$/i))) {
     config.dhcpExcluded.push({ from: args[0]!, to: args[1] ?? args[0]! });
@@ -152,6 +171,7 @@ function parseInterfaceLine(target: ParsedInterface, line: string, negated: bool
   else if (match(/^spanning-tree bpduguard enable$/i)) target.bpduGuard = !negated;
   else if (negated) {
     if (match(/^ip address/i)) delete target.address;
+    else if (match(/^crypto map/i)) delete target.cryptoMap;
   } else if (match(/^ip address dhcp/i)) target.address = 'dhcp';
   else if ((args = match(/^ip address\s+([\d.]+)\s+([\d.]+)$/i))) target.address = { ip: args[0]!, mask: args[1]! };
   else if ((args = match(/^ip nat\s+(inside|outside)$/i))) target.nat = args[0]!.toLowerCase() as 'inside' | 'outside';
@@ -162,6 +182,7 @@ function parseInterfaceLine(target: ParsedInterface, line: string, negated: bool
   } else if ((args = match(/^switchport mode\s+(access|trunk|dynamic)/i))) {
     target.mode = args[0]!.toLowerCase() as ParsedInterface['mode'];
   } else if ((args = match(/^switchport access vlan\s+(\d+)$/i))) target.accessVlan = Number(args[0]);
+  else if ((args = match(/^crypto map\s+(\S+)$/i))) target.cryptoMap = args[0]!;
   else if ((args = match(/^switchport port-security maximum\s+(\d+)$/i))) target.portSecurityMaximum = Number(args[0]);
   else if ((args = match(/^channel-group\s+(\d+)\s+mode\s+(\S+)$/i))) {
     target.channelGroup = { number: Number(args[0]), mode: args[1]!.toLowerCase() };
@@ -201,6 +222,23 @@ function parseOspfLine(ospf: ParsedOspf, line: string, negated: boolean): void {
   if (network) ospf.networks.push({ ip: network[1]!, wildcard: network[2]!, area: network[3]! });
   else if (routerId) ospf.routerId = routerId[1]!;
   else if (/^redistribute static\b.*\bsubnets\b/i.test(line)) ospf.redistributeStatic = true;
+}
+
+function parsePolicyLine(policy: ParsedIsakmpPolicy, line: string): void {
+  // The running configuration shortens "encryption" to "encr".
+  const encryption = /^encr(?:yption)?\s+(.+)$/.exec(line);
+  const other = /^(hash|authentication|group)\s+(\S+)$/.exec(line);
+  if (encryption) policy.encryption = encryption[1]!;
+  else if (other) policy[other[1] as 'hash' | 'authentication' | 'group'] = other[2]!;
+}
+
+function parseCryptoMapLine(map: ParsedCryptoMap, line: string): void {
+  const peer = /^set peer\s+([\d.]+)/i.exec(line);
+  const transformSet = /^set transform-set\s+(\S+)/i.exec(line);
+  const accessList = /^match address\s+(\S+)$/i.exec(line);
+  if (peer) map.peers.push(peer[1]!);
+  else if (transformSet) map.transformSet = transformSet[1]!;
+  else if (accessList) map.accessList = accessList[1]!;
 }
 
 function parseVtyLine(vty: ParsedVty, line: string, negated: boolean): void {

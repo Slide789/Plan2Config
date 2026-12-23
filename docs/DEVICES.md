@@ -78,12 +78,16 @@ Read on 2026-12-23. The owner has not tested any of these functions yet.
 | EtherChannel with LACP (`channel-group ... mode active`) | used in a [Packet Tracer lab][l624] of the CCNA course |
 | Spanning tree root through the priority | used in the [same lab][l624] |
 | OSPF with `network ... area 0`, `router-id`, `passive-interface` | used in a [Packet Tracer lab][l271] of the CCNA course. `passive-interface default` and `redistribute static subnets` are standard IOS commands, but no source shows them in Packet Tracer |
+| Site-to-site VPN (IPsec with `crypto map`) | used in [Packet Tracer labs][l1955] of the Cisco security courses on 1900 and 2900 routers. The strongest methods there are Diffie-Hellman group 5 and SHA-1. A blog post (nagareaniruddh.vercel.app) shows it on the 4321, but reports that its 2911 rejected the commands, perhaps because of the missing licence. The 1841 is also reported to work. These models have `vpnConfirmed` in the profile, nothing was found for the 2811, 2901, 4331 and Catalyst 8200 |
+| `license boot module ... technology-package securityk9` | needed on 1900 and 2900 routers before they accept VPN commands, shown in the [same labs][l1955]. The 4321 already has it, see its `show version` above |
+| NAT exception for the VPN with an extended access list | the usual way on IOS, no source shows it in Packet Tracer |
 | PortFast and BPDU guard per port | used in the [switch security lab][l116] |
 
 The labs do not name the switch model for every command, so it is open whether all switches in the list accept them.
 
 [l116]: https://itexamanswers.net/11-6-1-packet-tracer-switch-security-configuration-instructions-answer.html
 [l624]: https://itexamanswers.net/6-2-4-packet-tracer-configure-etherchannel-instructions-answer.html
+[l1955]: https://itexamanswers.net/19-5-5-packet-tracer-configure-and-verify-a-site-to-site-ipsec-vpn-answers.html
 [l271]: https://itexamanswers.net/2-7-1-packet-tracer-single-area-ospfv2-configuration-answers.html
 [snoop]: https://blog.certskills.com/clab343/
 [snoop2]: https://www.certskills.com/clab344/

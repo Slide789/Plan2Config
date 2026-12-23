@@ -213,11 +213,30 @@ Kabel: in beiden Standorten wie im Schritt **Ports und Kabel**, dazu `RT-HQ-01` 
 | Erlaubt | PC in OFFICE der Filiale pingt einen PC in SERVER der Zentrale | Antwort |
 | Gesperrt | PC in SERVER der Zentrale pingt einen PC in OFFICE der Filiale | keine Antwort |
 
+### VPN (`examples/vpn.json`)
+
+Geräte in der Zentrale: 1 × 1941 (`RT-HQ-01`), 1 × 2960-24TT (`SW-HQ-01`)
+
+Geräte in der Filiale: 1 × 1941 (`RT-BR1-01`), 1 × 2960-24TT (`SW-BR1-01`)
+
+Internet: Bau es so nach, wie es im Schritt **Testen** unter „Internet zum Testen nachbauen“ steht. Der Provider verbindet dort beide Standorte.
+
+Reihenfolge auf beiden Routern: erst die Lizenz einschalten und neu starten, dann die Konfiguration einfügen, dann die Befehle „Zum Schluss“ mit demselben VPN-Schlüssel.
+
+| Test | So geht es | erwartet |
+|---|---|---|
+| Lizenz aktiv | `show version` | `security` mit `securityk9` |
+| Tunnel entsteht | PC in OFFICE der Filiale pingt zweimal einen PC in SERVER der Zentrale | Spätestens beim zweiten Mal kommt eine Antwort |
+| Daten sind verschlüsselt | `show crypto ipsec sa` auf `RT-HQ-01` | `pkts encaps` und `pkts decaps` steigen bei jedem Ping |
+| Gesperrt | PC in SERVER der Zentrale pingt einen PC in OFFICE der Filiale | keine Antwort |
+| Internet geht weiter | PC in OFFICE pingt den Server beim Provider | Antwort |
+
 | Prüfung | Ergebnis |
 |---|---|
 | Schutz an den Ports | offen |
 | Ausfallsicherheit | offen |
 | Mehrere Standorte | offen |
+| VPN | offen |
 
 ## 8. Ergebnis
 

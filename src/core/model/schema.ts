@@ -211,12 +211,21 @@ const siteEndSchema = z.strictObject({
 });
 
 /** line = direct cable or leased line between the routers of two sites */
-const siteLinkSchema = z.strictObject({
+const lineSchema = z.strictObject({
   type: z.literal('line'),
   subnet: subnetSchema,
   a: siteEndSchema,
   b: siteEndSchema,
 });
+
+/** vpn = encrypted tunnel through the internet, between the WAN ports of two sites */
+const vpnSchema = z.strictObject({
+  type: z.literal('vpn'),
+  a: z.strictObject({ site: idSchema }),
+  b: z.strictObject({ site: idSchema }),
+});
+
+const siteLinkSchema = z.discriminatedUnion('type', [lineSchema, vpnSchema]);
 
 const siteZoneSchema = z.strictObject({ site: idSchema, zone: idSchema });
 
@@ -267,6 +276,7 @@ export const projectFileSchema = z
 
 export type ProjectFile = z.infer<typeof projectFileSchema>;
 export type SiteLink = ProjectFile['siteLinks'][number];
+export type SiteLine = Extract<SiteLink, { type: 'line' }>;
 export type SiteAccessRule = NonNullable<ProjectFile['siteAccess']>[number];
 export type SiteZoneRef = SiteAccessRule['from'];
 export type Site = ProjectFile['sites'][number];

@@ -21,6 +21,8 @@ import {
   linesOf,
   linksOf,
   routingDevice,
+  siteLinksOf,
+  vpnPeersOf,
   wanPort,
   type Device,
   type Link,
@@ -94,14 +96,14 @@ const nodeTypes = { device: DeviceBox, internet: InternetBox, otherSite: OtherSi
 function buildNodes(project: ProjectFile, site: Site, internetLabel: string): DiagramNode[] {
   const positions = layoutDevices(site);
   const router = gatewayRouter(site);
-  const lines = linesOf(project, site);
+  const connections = siteLinksOf(project, site.id);
   const nodes: DiagramNode[] = site.devices.map((device) => ({
     id: device.id,
     type: 'device',
     position: positions[device.id] ?? { x: 0, y: 0 },
     // Nodes are placed by their centre, so boxes of different width line up.
     origin: [0.5, 0],
-    data: { site, deviceId: device.id, hasLines: device.id === router?.id && lines.length > 0 },
+    data: { site, deviceId: device.id, hasLines: device.id === router?.id && connections.length > 0 },
     deletable: false,
     ariaLabel: device.hostname,
   }));
@@ -118,7 +120,7 @@ function buildNodes(project: ProjectFile, site: Site, internetLabel: string): Di
       focusable: false,
       deletable: false,
     });
-    lines.forEach(({ peer }, index) =>
+    connections.forEach(({ peer }, index) =>
       nodes.push({
         id: `site-${peer.id}`,
         type: 'otherSite',
@@ -175,14 +177,15 @@ function buildEdges(project: ProjectFile, site: Site, selected: string | undefin
       focusable: false,
       deletable: false,
     });
-    for (const { peer, port } of linesOf(project, site)) {
+    const lines = linesOf(project, site);
+    for (const { link, peer } of siteLinksOf(project, site.id)) {
       edges.push({
         id: `line-${peer.id}`,
         source: router.id,
         sourceHandle: 'sites',
         target: `site-${peer.id}`,
-        label: shortPort(port ?? '?'),
-        className: 'link-line',
+        label: link.type === 'vpn' ? 'VPN' : shortPort(lines.find((line) => line.link === link)?.port ?? '?'),
+        className: `link-${link.type}`,
         selectable: false,
         focusable: false,
         deletable: false,
@@ -294,6 +297,7 @@ export function DiagramStep({ project, site, setSite, editSite }: ProjectState) 
           <li className="legend-bundle">{t('diagram.legendBundle')}</li>
         )}
         {linesOf(project, site).length > 0 && <li className="legend-line">{t('diagram.legendLine')}</li>}
+        {vpnPeersOf(project, site).length > 0 && <li className="legend-vpn">{t('diagram.legendVpn')}</li>}
         <li className="legend-wan">{t('diagram.legendWan')}</li>
         <li>{t('diagram.legendPorts')}</li>
       </ul>

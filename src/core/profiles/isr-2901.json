@@ -11,7 +11,8 @@
     "needsIpRoutingCommand": false,
     "needsTrunkEncapsulation": false,
     "nat": true,
-    "dhcpServer": true
+    "dhcpServer": true,
+    "securityLicense": "c2900"
   },
   "portsConfirmed": false,
   "verifiedIn": null

@@ -2,10 +2,12 @@ import { contains, findFreeSubnet, formatSubnet, overlaps, parseSubnet, PRIVATE_
 import {
   gatewayRouter,
   isSameZone,
+  linesOf,
   siteOf,
   type ProjectFile,
   type Site,
   type SiteAccessRule,
+  type SiteLink,
   type SiteZoneRef,
 } from '../model';
 import { addZone, setDeviceCount } from './index';
@@ -34,7 +36,7 @@ export function suggestSupernet(project: ProjectFile): string {
 function suggestLineSubnet(project: ProjectFile): string {
   const taken = [
     ...project.sites.map((site) => site.addressing.supernet),
-    ...project.siteLinks.map((link) => link.subnet),
+    ...project.siteLinks.flatMap((link) => (link.type === 'line' ? [link.subnet] : [])),
   ].map(parseSubnet);
   for (const range of [LINE_RANGE, ...PRIVATE_RANGES]) {
     const free = findFreeSubnet(range, 30, taken, 'end');
@@ -46,6 +48,21 @@ function suggestLineSubnet(project: ProjectFile): string {
 /** 203.0.113.0/24 is reserved for documentation, so nobody owns these addresses. Every site gets a /30. */
 export function exampleWan(index: number): { address: string; gateway: string } {
   return { address: `203.0.113.${index * 4 + 2}/30`, gateway: `203.0.113.${index * 4 + 1}` };
+}
+
+/** A VPN needs a fixed address at both ends. A site without one gets an example address. */
+function withFixedAddress(project: ProjectFile, id: string): ProjectFile {
+  const used = project.sites.flatMap(({ wan }) => (wan.type === 'static' ? [wan.address] : []));
+  let index = project.sites.findIndex((site) => site.id === id);
+  while (used.includes(exampleWan(index).address)) index++;
+  return {
+    ...project,
+    sites: project.sites.map((site) =>
+      site.id === id && site.wan.type === 'dhcp'
+        ? { ...site, wan: { ...site.wan, type: 'static' as const, ...exampleWan(index) } }
+        : site,
+    ),
+  };
 }
 
 /** Adds a small office with the same models as the first site and connects it to the first site. */
@@ -76,14 +93,11 @@ export function addSite(project: ProjectFile, name: (number: number) => string):
   site = setDeviceCount(site, 'c2960-24tt', 1);
   site = { ...site, access: [{ from: 'mgmt', to: 'office', mode: 'oneWay' }] };
 
-  const connected: ProjectFile = {
-    ...project,
-    sites: [...project.sites, site],
-    siteLinks: [
-      ...project.siteLinks,
-      { type: 'line', subnet: suggestLineSubnet({ ...project, sites: [...project.sites, site] }), a: { site: main.id }, b: { site: id } },
-    ],
-  };
+  const separate: ProjectFile = { ...project, sites: [...project.sites, site] };
+  const withLine = setConnection(separate, main.id, id, 'line');
+  // Small routers have no third port. A VPN uses the port to the internet.
+  const hasPorts = [main, site].every((end) => linesOf(withLine, end).every(({ port }) => port));
+  const connected = hasPorts ? withLine : setConnection(separate, main.id, id, 'vpn');
   const office = main.zones.find((zone) => zone.role === 'user');
   if (!office) return connected;
   return {
@@ -114,12 +128,18 @@ function cleanUp(project: ProjectFile): ProjectFile {
   return { ...project, siteAccess: project.siteAccess.filter(({ from, to }) => exists(from) && exists(to)) };
 }
 
-/** Connects or separates two sites. */
-export function setConnected(project: ProjectFile, a: string, b: string, connected: boolean): ProjectFile {
-  const others = project.siteLinks.filter((link) => ![link.a.site, link.b.site].every((id) => id === a || id === b));
-  if (!connected) return { ...project, siteLinks: others };
-  const link = { type: 'line' as const, subnet: suggestLineSubnet({ ...project, siteLinks: others }), a: { site: a }, b: { site: b } };
-  return { ...project, siteLinks: [...others, link] };
+/** Connects two sites or, without a type, separates them. */
+export function setConnection(project: ProjectFile, a: string, b: string, type?: SiteLink['type']): ProjectFile {
+  const siteLinks = project.siteLinks.filter((link) => ![link.a.site, link.b.site].every((id) => id === a || id === b));
+  const separate = { ...project, siteLinks };
+  const ends = { a: { site: a }, b: { site: b } };
+  if (type === 'line') {
+    return { ...separate, siteLinks: [...siteLinks, { type, subnet: suggestLineSubnet(separate), ...ends }] };
+  }
+  if (type === 'vpn') {
+    return withFixedAddress(withFixedAddress({ ...separate, siteLinks: [...siteLinks, { type, ...ends }] }, a), b);
+  }
+  return separate;
 }
 
 /** True if devices of one zone may open connections to a zone of another site. */

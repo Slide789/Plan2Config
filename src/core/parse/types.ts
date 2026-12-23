@@ -19,7 +19,27 @@ export interface ParsedConfig {
   natRules: { accessList: string; outside: string; overload: boolean }[];
   routes: { network: string; mask: string; target: string }[];
   ospf?: ParsedOspf;
+  isakmpPolicies: ParsedIsakmpPolicy[];
+  /** Key: name, value: methods such as esp-aes. */
+  transformSets: Record<string, string[]>;
+  cryptoMaps: ParsedCryptoMap[];
   vtyLines: ParsedVty[];
+}
+
+/** Values that are missing in the text have the default of the devices. */
+export interface ParsedIsakmpPolicy {
+  encryption: string;
+  hash: string;
+  authentication: string;
+  group: string;
+}
+
+/** One numbered entry of a crypto map. */
+export interface ParsedCryptoMap {
+  name: string;
+  peers: string[];
+  transformSet?: string;
+  accessList?: string;
 }
 
 export interface ParsedOspf {
@@ -52,6 +72,7 @@ export interface ParsedInterface {
   channelGroup?: { number: number; mode: string };
   portfast?: boolean;
   bpduGuard?: boolean;
+  cryptoMap?: string;
 }
 
 export interface ParsedPool {

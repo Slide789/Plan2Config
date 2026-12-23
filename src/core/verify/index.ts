@@ -12,6 +12,7 @@ import {
 import { checkBundles, checkSpanningTree } from './config-redundancy';
 import { checkOspf, checkRouterIds } from './config-sites';
 import { checkNativeVlans, checkTrunks, checkVlansExist } from './config-switching';
+import { checkVpn } from './config-vpn';
 import type { DeviceStates } from './context';
 import type { Finding } from './findings';
 import { checkAddressing } from './plan-addressing';
@@ -35,7 +36,7 @@ export function checkPlan(project: ProjectFile): Finding[] {
 }
 
 /**
- * Compares configurations with the plan: C01 to C15 and deviations D01 to D05.
+ * Compares configurations with the plan: C01 to C16 and deviations D01 to D05.
  * Works for generated configurations and for pasted output of real devices.
  */
 export function checkConfigs(project: ProjectFile, states: DeviceStates): Finding[] {
@@ -58,7 +59,7 @@ function checkSite(project: ProjectFile, site: Site, states: DeviceStates): Find
       );
     }
     if (device.role === 'gateway') {
-      findings.push(...checkNat(site, device, config), ...checkOspf(project, site, device, config));
+      findings.push(...checkNat(site, device, config), ...checkOspf(project, site, device, config), ...checkVpn(project, site, device, config));
     }
     findings.push(
       ...checkRemoteAccess(site, device, config),

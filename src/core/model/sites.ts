@@ -1,6 +1,6 @@
 import { firstHost, formatIp, lastHost, parseSubnet } from '../ip';
 import { portsOf, profileOf } from '../profiles';
-import type { ProjectFile, Site, SiteLink, SiteZoneRef, Zone } from './schema';
+import type { ProjectFile, Site, SiteLine, SiteLink, SiteZoneRef, Zone } from './schema';
 import { gatewayRouter, linksOf, wanPort } from './topology';
 
 /** All connections of a site to other sites. */
@@ -12,7 +12,7 @@ export const siteLinksOf = (project: ProjectFile, siteId: string): { link: SiteL
   });
 
 export interface Line {
-  link: SiteLink;
+  link: SiteLine;
   peer: Site;
   /** Router port, undefined if the router has no free port. */
   port: string | undefined;
@@ -23,8 +23,8 @@ export interface Line {
 /** The direct lines of a site. Ports that are not set in the plan are chosen here, built-in ports first. */
 export function linesOf(project: ProjectFile, site: Site): Line[] {
   const router = gatewayRouter(site);
-  const links = siteLinksOf(project, site.id);
-  const ownPort = ({ a, b }: SiteLink) => (a.site === site.id ? a : b).port;
+  const links = siteLinksOf(project, site.id).flatMap(({ link, peer }) => (link.type === 'line' ? [{ link, peer }] : []));
+  const ownPort = ({ a, b }: SiteLine) => (a.site === site.id ? a : b).port;
   const taken = new Set([
     ...(router ? linksOf(site, router.id).map(({ own }) => own.port) : []),
     ...links.map(({ link }) => ownPort(link)),
@@ -42,12 +42,25 @@ export function linesOf(project: ProjectFile, site: Site): Line[] {
   });
 }
 
-/** Sites that can be reached over the lines, directly or through another site. */
+export interface VpnPeer {
+  peer: Site;
+  /** Internet address of its router, undefined if it has no fixed one. */
+  address: string | undefined;
+}
+
+/** The sites at the other ends of the VPN tunnels. */
+export const vpnPeersOf = (project: ProjectFile, site: Site): VpnPeer[] =>
+  siteLinksOf(project, site.id)
+    .filter(({ link }) => link.type === 'vpn')
+    .map(({ peer }) => ({ peer, address: peer.wan.type === 'static' ? peer.wan.address.split('/')[0] : undefined }));
+
+/** Sites that can be reached: over lines also through another site, over VPN only directly. */
 export function reachableSites(project: ProjectFile, siteId: string): Site[] {
   const reached = new Set([siteId]);
   for (const id of reached) {
-    for (const { peer } of siteLinksOf(project, id)) reached.add(peer.id);
+    for (const { link, peer } of siteLinksOf(project, id)) if (link.type === 'line') reached.add(peer.id);
   }
+  for (const { peer } of siteLinksOf(project, siteId)) reached.add(peer.id);
   return project.sites.filter((site) => site.id !== siteId && reached.has(site.id));
 }
 

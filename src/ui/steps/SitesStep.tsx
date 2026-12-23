@@ -5,14 +5,15 @@ import {
   MAX_SITES,
   siteLinksOf,
   siteNameSchema,
+  wanPort,
   siteOf,
   type ProjectFile,
   type Site,
   type SiteLink,
 } from '../../core/model';
-import { addSite, removeSite, setConnected, updateSite } from '../../core/planner';
+import { addSite, removeSite, setConnection, updateSite } from '../../core/planner';
 import { shortPort } from '../diagram-layout';
-import { CheckField, TextField } from '../fields';
+import { SelectField, TextField } from '../fields';
 import type { StepProps } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
 
@@ -28,6 +29,7 @@ export function SitesStep({ project, setProject, openSite }: StepProps) {
           ))}
         </ul>
       )}
+      {project.siteLinks.some(({ type }) => type === 'vpn') && <p className="note">{t('sites.vpnAddresses')}</p>}
       {project.sites.length > 1 && (
         <ul className="zones">
           {project.sites.map((site) => (
@@ -49,25 +51,33 @@ export function SitesStep({ project, setProject, openSite }: StepProps) {
   );
 }
 
-/** Two routers with the line between them. */
+/** Two routers with the line or the tunnel between them. */
 function Connection({ project, link }: { project: ProjectFile; link: SiteLink }) {
   const { t } = useTranslation();
+  const portAndAddress = (site: Site) => {
+    if (link.type === 'line') {
+      const line = linesOf(project, site).find((candidate) => candidate.link === link)!;
+      return { port: line.port, address: line.address };
+    }
+    const address = site.wan.type === 'static' ? site.wan.address.split('/')[0] : t('sites.noFixedAddress');
+    return { port: wanPort(site), address };
+  };
   const ends = [link.a.site, link.b.site].map((id) => {
     const site = project.sites.find((candidate) => candidate.id === id)!;
-    const line = linesOf(project, site).find((candidate) => candidate.link === link)!;
+    const { port, address } = portAndAddress(site);
     return (
       <span key={id}>
         <strong>{site.name}</strong>
         <span>{gatewayRouter(site)?.hostname}</span>
-        <span>{line.port ? shortPort(line.port) : t('sites.noPort')}</span>
-        <span className="mono">{line.address}</span>
+        <span>{port ? shortPort(port) : t('sites.noPort')}</span>
+        <span className="mono">{address}</span>
       </span>
     );
   });
   return (
     <li>
       {ends[0]}
-      <span className="bundle-line site-line">{t('sites.line')}</span>
+      <span className={`bundle-line site-${link.type}`}>{t(`sites.${link.type}`)}</span>
       {ends[1]}
     </li>
   );
@@ -84,7 +94,7 @@ function SiteCard({ project, site, setProject, openSite }: SiteCardProps) {
   const { t } = useTranslation();
   const main = siteOf(project);
   const isMain = site.id === main.id;
-  const isConnected = siteLinksOf(project, site.id).some(({ peer }) => peer.id === main.id);
+  const connection = siteLinksOf(project, site.id).find(({ peer }) => peer.id === main.id)?.link.type ?? 'none';
   return (
     <li className="site" aria-label={site.name}>
       <TextField
@@ -108,10 +118,11 @@ function SiteCard({ project, site, setProject, openSite }: SiteCardProps) {
         </div>
       </dl>
       {!isMain && (
-        <CheckField
-          label={t('sites.connected', { site: main.name })}
-          checked={isConnected}
-          onChange={(connected) => setProject(setConnected(project, main.id, site.id, connected))}
+        <SelectField
+          label={t('sites.connection', { site: main.name })}
+          value={connection}
+          options={(['line', 'vpn', 'none'] as const).map((value) => ({ value, label: t(`sites.options.${value}`) }))}
+          onChange={(value) => setProject(setConnection(project, main.id, site.id, value === 'none' ? undefined : value))}
         />
       )}
       <div className="button-row">

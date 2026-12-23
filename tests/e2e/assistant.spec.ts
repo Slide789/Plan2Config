@@ -107,6 +107,26 @@ test('a second site can be added, edited and connected', async ({ page }) => {
   await expect(page.getByText('Your network has one site.')).toBeVisible();
 });
 
+test('two sites with small routers are connected by a VPN', async ({ page }) => {
+  await page.goto('./');
+  await openStep(page, 'Sites');
+  await page.getByRole('button', { name: 'Add site' }).click();
+  await expect(page.getByLabel('Connection to HQ')).toHaveValue('vpn');
+  await expect(page.getByRole('list', { name: 'Connections' })).toContainText('203.0.113.6');
+
+  await openStep(page, 'Configurations');
+  await expect(page.getByText('license boot module c1900 technology-package securityk9')).toBeVisible();
+  await expect(page.getByText('crypto isakmp key <VPN-KEY> address 203.0.113.6')).toBeVisible();
+  await page.getByRole('button', { name: 'SW-HQ-01' }).click();
+  await expect(page.getByText('crypto isakmp key <VPN-KEY>')).toHaveCount(0);
+  await openStep(page, 'Check');
+  await expect(page.getByText('All checks passed.')).toHaveCount(2);
+
+  await openStep(page, 'Sites');
+  await page.getByLabel('Connection to HQ').selectOption('none');
+  await expect(page.getByRole('list', { name: 'Connections' })).toHaveCount(0);
+});
+
 test('invalid input and errors in the plan are explained', async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('Private address range').fill('8.8.0.0/16');

@@ -39,6 +39,10 @@ const profileSchema = z.strictObject({
     dhcpServer: z.boolean(),
     /** True if a source shows DHCP snooping working on this model in Packet Tracer, see docs/DEVICES.md. */
     dhcpSnoopingConfirmed: z.boolean().optional(),
+    /** True if a source shows a site-to-site VPN working on this model in Packet Tracer, see docs/DEVICES.md. */
+    vpnConfirmed: z.boolean().optional(),
+    /** Name of the licence module that has to be activated before VPN commands work. */
+    securityLicense: z.enum(['c1900', 'c2900']).optional(),
   }),
   /** False if the port names come from documentation or published labs, see docs/DEVICES.md. */
   portsConfirmed: z.boolean(),

@@ -255,8 +255,11 @@
       "username": "Legt den Benutzer „admin“ an, mit dem du dich anmeldest.",
       "crypto": "Erzeugt den Schlüssel für SSH. Die 2048 ist die Antwort auf die Frage nach der Länge.",
       "console": "Auch am Konsolenkabel muss man sich ab jetzt anmelden.",
-      "save": "Speichert alles dauerhaft. Bestätige die Frage nach dem Dateinamen mit der Eingabetaste."
-    }
+      "save": "Speichert alles dauerhaft. Bestätige die Frage nach dem Dateinamen mit der Eingabetaste.",
+      "vpnKey": "Gemeinsamer Schlüssel für das VPN. Er muss auf beiden Routern genau gleich sein."
+    },
+    "license": "Zuerst auf {{device}}: Lizenz für VPN einschalten",
+    "licenseIntro": "Ohne diese Lizenz nimmt der Router die VPN-Befehle nicht an. Gib die Befehle vor der Konfiguration ein, bestätige die Fragen mit „yes“ oder der Eingabetaste und warte den Neustart ab. In Packet Tracer ist die Lizenz kostenlos."
   },
   "severity": {
     "error": "Fehler",
@@ -785,7 +788,7 @@
       },
       "noPort": {
         "message": "{{device}} hat keinen freien Port für die Leitung zu {{peer}}.",
-        "fix": "Nimm im Schritt „Geräte“ einen Router mit mehr Ports, zum Beispiel den ISR 2911."
+        "fix": "Nimm im Schritt „Geräte“ einen Router mit mehr Ports, zum Beispiel den ISR 2911, oder verbinde die Standorte per VPN."
       },
       "sameAddress": {
         "message": "{{site}} und {{other}} haben beide die Internetadresse {{address}}.",
@@ -794,6 +797,14 @@
       "notConnected": {
         "message": "{{site}} ist mit keinem anderen Standort verbunden.",
         "fix": "Schalte die Verbindung ein, wenn die Standorte aufeinander zugreifen sollen."
+      },
+      "needsFixedAddress": {
+        "message": "{{site}} hat keine feste Internetadresse, das VPN braucht aber eine.",
+        "fix": "Wähle im Schritt „Internet“ für diesen Standort „Feste Adresse“ oder nimm eine Standleitung."
+      },
+      "vpnUnconfirmed": {
+        "message": "Für {{device}} ({{model}}) ist nicht belegt, dass ein VPN in Packet Tracer funktioniert.",
+        "fix": "Willst du sicher gehen, nimm einen ISR 1941, 2911 oder 4321."
       }
     },
     "C15": {
@@ -818,6 +829,30 @@
       "sameId": {
         "message": "{{a}} und {{b}} haben dieselbe Router-ID {{id}}.",
         "fix": "Gib jedem Router eine eigene router-id."
+      }
+    },
+    "C16": {
+      "title": "VPN",
+      "explain": "Beide Router müssen dieselben Verfahren nutzen und wissen, welche Daten in den Tunnel gehören. Sonst kommt keine Verbindung zustande.",
+      "notApplied": {
+        "message": "Das VPN ist an {{port}} von {{device}} nicht eingeschaltet.",
+        "fix": "Ergänze an diesem Port: crypto map VPN-MAP"
+      },
+      "peer": {
+        "message": "Auf {{device}} fehlt der Tunnel zu {{peer}} ({{address}}).",
+        "fix": "Ergänze in der crypto map: set peer {{address}}"
+      },
+      "methods": {
+        "message": "{{device}} nutzt für den Tunnel zu {{peer}} andere Verfahren als geplant.",
+        "fix": "Nimm auf beiden Routern dieselben Verfahren. Hast du beide absichtlich auf stärkere umgestellt, ist alles in Ordnung."
+      },
+      "traffic": {
+        "message": "Die Liste {{list}} auf {{device}} schickt nicht genau die Daten für {{peer}} in den Tunnel.",
+        "fix": "Die Liste darf nur eine Zeile enthalten: vom eigenen Adressbereich zum Bereich von {{peer}}."
+      },
+      "nat": {
+        "message": "{{device}} übersetzt auch die Adressen von Daten für {{peer}}. Damit landen sie nicht im Tunnel.",
+        "fix": "Setze in der Liste {{list}} eine „deny ip“-Zeile für den Adressbereich von {{peer}} an den Anfang."
       }
     }
   },
@@ -856,7 +891,8 @@
     "zones": "Angeschlossene Bereiche",
     "legendBundle": "Bündel: mehrere Kabel, die wie eines arbeiten",
     "linkHint": "Andere Ports wählst du im Schritt „Ports und Kabel“.",
-    "legendLine": "Verbindung zu einem anderen Standort"
+    "legendLine": "Verbindung zu einem anderen Standort",
+    "legendVpn": "VPN zu einem anderen Standort, läuft durch das Internet"
   },
   "explain": {
     "basics": {
@@ -954,6 +990,22 @@
     "ospf": {
       "title": "Netze austauschen (OSPF)",
       "text": "Die „network“-Zeilen nennen die Netze, die dieser Router den anderen mitteilt. Die umgekehrte Maske gibt die Größe an. „area 0“ ist die gemeinsame Gruppe aller Router. „passive-interface default“ sorgt dafür, dass OSPF nur auf der Leitung zum anderen Router spricht und nicht zu den PCs. „redistribute static“ steht nur dort, wo ein Layer-3-Switch die Bereiche verwaltet."
+    },
+    "natVpn": {
+      "title": "Adressübersetzung (NAT) mit Ausnahme für das VPN",
+      "text": "Private Adressen funktionieren im Internet nicht. Der Router ersetzt sie durch seine öffentliche Adresse, mit „overload“ teilen sich viele Geräte diese eine Adresse. Die „deny“-Zeilen nehmen Daten für andere Standorte davon aus: Sie laufen durch den Tunnel und behalten ihre private Adresse."
+    },
+    "vpn": {
+      "title": "VPN: Verfahren festlegen",
+      "text": "„isakmp policy“ regelt, wie sich die beiden Router ausweisen und einen Schlüssel aushandeln. „transform-set“ legt fest, wie die Daten verschlüsselt werden (AES) und wie Veränderungen auffallen (SHA). Mehr als „group 5“ und SHA kann Packet Tracer nicht. Auf echten Geräten nimmst du stärkere Verfahren, zum Beispiel group 14 und SHA-256."
+    },
+    "vpnPeer": {
+      "title": "Tunnel zu {{subject}}",
+      "text": "Die Liste sagt, welche Daten in den Tunnel gehören: alles vom eigenen Standort zum anderen. „set peer“ ist die Internetadresse des anderen Routers, dort endet der Tunnel."
+    },
+    "vpnPort": {
+      "title": "VPN am Internet-Port einschalten",
+      "text": "Erst mit dieser Zeile wird das VPN aktiv. Der Tunnel entsteht, sobald das erste Paket zum anderen Standort will."
     }
   },
   "header": {
@@ -1106,6 +1158,10 @@
       "ospf": {
         "name": "OSPF",
         "text": "Damit erzählen sich Router gegenseitig, welche Netze bei ihnen liegen. Kommt ein Netz dazu, lernen es die anderen von selbst."
+      },
+      "vpn": {
+        "name": "VPN",
+        "text": "Ein verschlüsselter Tunnel durch das Internet. Du brauchst keine eigene Leitung, und unterwegs kann niemand mitlesen."
       }
     },
     "test": {
@@ -1158,10 +1214,18 @@
     "newName": "Filiale {{number}}",
     "name": "Name des Standorts",
     "zones": "Bereiche",
-    "connected": "Mit {{site}} verbunden",
     "edit": "{{site}} bearbeiten",
     "remove": "{{site}} entfernen",
-    "add": "Standort hinzufügen"
+    "add": "Standort hinzufügen",
+    "connection": "Verbindung zu {{site}}",
+    "options": {
+      "line": "Standleitung (Kabel) mit OSPF",
+      "vpn": "VPN durch das Internet",
+      "none": "Keine Verbindung"
+    },
+    "vpn": "VPN, verschlüsselt",
+    "noFixedAddress": "keine feste Adresse",
+    "vpnAddresses": "Für ein VPN brauchen beide Standorte eine feste Internetadresse. Adressen, die mit 203.0.113 beginnen, sind nur Beispiele. Trag im Schritt „Internet“ für jeden Standort die echte Adresse ein."
   },
   "test": {
     "howTo": {
@@ -1195,7 +1259,7 @@
       "title": "Internet zum Testen nachbauen",
       "intro": "In Packet Tracer gibt es kein echtes Internet. Ein zweiter Router spielt deshalb den Internetanbieter und ein Server eine Webseite.",
       "place": "Stell einen Router 2911 und einen Server auf.",
-      "wanCable": "Verbinde GigabitEthernet0/0 am 2911 mit {{port}} an {{device}} (Kabel „Copper Cross-Over“).",
+      "wanCable": "Verbinde {{own}} am 2911 mit {{port}} an {{device}} (Kabel „Copper Cross-Over“).",
       "serverCable": "Verbinde GigabitEthernet0/1 am 2911 mit dem Server (auch „Copper Cross-Over“).",
       "server": "Stell am Server unter „Desktop“, „IP Configuration“ ein: Adresse {{address}}, Maske {{mask}}, Gateway {{gateway}}.",
       "config": "Gib am 2911 im Tab „CLI“ erst „enable“ und „configure terminal“ ein und füge dann diesen Text ein:"
@@ -1215,7 +1279,8 @@
       "internet": "Ping zum Server im Internet",
       "ssh": "SSH zu <target/>",
       "telnet": "Telnet zu <target/>",
-      "site": "Ping zum PC in <target/> am Standort {{site}}"
+      "site": "Ping zum PC in <target/> am Standort {{site}}",
+      "vpn": "Ping durch das VPN zum PC in <target/> am Standort {{site}}"
     },
     "expect": {
       "works": "muss gehen",
@@ -1252,6 +1317,10 @@
       },
       "site": {
         "works": "Zeigt „show ip ospf neighbor“ auf {{router}} den anderen Router mit „FULL“? Wenn nicht, prüf das Kabel zwischen den Routern und vergleiche beide Router im Schritt „Prüfung“ mit deinem Plan.",
+        "blocked": "Die Sperre fehlt oder wirkt nicht. Vergleiche {{routing}} im Schritt „Prüfung“ mit deinem Plan."
+      },
+      "vpn": {
+        "works": "Die ersten Pings gehen oft verloren, während der Tunnel entsteht. Wiederhole den Befehl. Bleibt es dabei: Erreichen beide Router das Internet und ist der VPN-Schlüssel auf beiden gleich? „show crypto isakmp sa“ auf {{router}} zeigt den Tunnel. Vergleiche danach beide Router im Schritt „Prüfung“ mit deinem Plan.",
         "blocked": "Die Sperre fehlt oder wirkt nicht. Vergleiche {{routing}} im Schritt „Prüfung“ mit deinem Plan."
       }
     }

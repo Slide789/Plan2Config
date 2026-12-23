@@ -137,3 +137,12 @@ VLAN Name                             Status    Ports
   expect(vlans).toEqual({ 1: 'default', 10: 'OFFICE', 1002: 'fddi-default' });
   expect(parseVlanBrief('% Invalid input')).toBeUndefined();
 });
+
+test('reads a VPN from a running configuration, which shortens commands and leaves out defaults', () => {
+  const config = parseConfig(
+    ['crypto isakmp policy 10', ' encr aes', ' authentication pre-share', ' group 5', '!', 'crypto map VPN-MAP 10 ipsec-isakmp ', ' set peer 203.0.113.6', ' set transform-set VPN-SET ', ' match address VPN-BR1', '!', 'interface GigabitEthernet0/0', ' crypto map VPN-MAP'].join('\n'),
+  );
+  expect(config.isakmpPolicies).toEqual([{ encryption: 'aes', hash: 'sha', authentication: 'pre-share', group: '5' }]);
+  expect(config.cryptoMaps).toEqual([{ name: 'VPN-MAP', peers: ['203.0.113.6'], transformSet: 'VPN-SET', accessList: 'VPN-BR1' }]);
+  expect(config.interfaces['GigabitEthernet0/0']?.cryptoMap).toBe('VPN-MAP');
+});

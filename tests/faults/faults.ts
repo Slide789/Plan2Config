@@ -84,4 +84,11 @@ export const FAULTS: Fault[] = [
   { expected: 'C15 notAdvertised', network: 'sites', device: 'rt1', find: ' network 10.10.20.0 0.0.0.255 area 0\n', replace: '' },
   { expected: 'C15 notAdvertised', network: 'sites', device: 'br1-rt1', find: ' redistribute static subnets\n', replace: '' },
   { expected: 'C15 sameId', network: 'sites', device: 'br1-rt1', find: 'router-id 2.2.2.2', replace: 'router-id 1.1.1.1' },
+  { expected: 'C16 notApplied', network: 'vpn', device: 'rt1', find: ' crypto map VPN-MAP\n', replace: '' },
+  { expected: 'C16 peer', network: 'vpn', device: 'rt1', find: 'set peer 203.0.113.6', replace: 'set peer 203.0.113.9' },
+  { expected: 'C16 methods', network: 'vpn', device: 'br1-rt1', find: ' group 5', replace: ' group 2' },
+  { expected: 'C16 methods', network: 'vpn', device: 'br1-rt1', find: 'esp-aes esp-sha-hmac', replace: 'esp-3des esp-sha-hmac' },
+  { expected: 'C16 traffic', network: 'vpn', device: 'rt1', find: 'permit ip 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255', replace: 'permit ip 10.10.0.0 0.0.255.255 any' },
+  { expected: 'C16 traffic', network: 'vpn', device: 'rt1', find: ' match address VPN-BR1\n', replace: '' },
+  { expected: 'C16 nat', network: 'vpn', device: 'rt1', find: / deny ip 10.10.0.0 0.0.255.255 10.20.0.0 0.0.255.255\n permit ip 10.10.10.0/, replace: ' permit ip 10.10.10.0' },
 ];

@@ -21,8 +21,12 @@ export const TOPICS = [
   'dhcp',
   'acl',
   'nat',
+  'natVpn',
   'routes',
   'ospf',
+  'vpn',
+  'vpnPeer',
+  'vpnPort',
   'ssh',
 ] as const;
 
