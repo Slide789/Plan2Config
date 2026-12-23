@@ -55,6 +55,10 @@
       "title": "Zusatzfunktionen",
       "intro": "Dein Netz läuft auch ohne diese Funktionen. Schalte ein, was du brauchst. Die passenden Befehle kommen dann automatisch in die Konfigurationen."
     },
+    "sites": {
+      "title": "Standorte",
+      "intro": "Hast du mehrere Gebäude, zum Beispiel eine Zentrale und eine Filiale? Hier verbindest du sie zu einem Netz. Mit nur einem Standort überspringst du diesen Schritt."
+    },
     "test": {
       "title": "Testen",
       "intro": "Diese Liste ist aus deinem Plan entstanden. Damit prüfst du in Packet Tracer, ob dein Netz wirklich so funktioniert, wie du es geplant hast."
@@ -189,7 +193,8 @@
     "internetHint": "Wer ins Internet darf, stellst du im Schritt „Internet“ ein.",
     "oneWayTitle": "Zugriff nur in eine Richtung: Kommen Antworten zurück?",
     "oneWayNote": "Ja. {{from}} darf auf {{to}} zugreifen, umgekehrt ist es gesperrt. Öffnet ein Gerät in {{from}} eine Webseite auf einem Gerät in {{to}}, kommt die Seite trotzdem an. Nur von sich aus kann {{to}} keine Verbindung zu {{from}} starten.",
-    "udpNote": "Ausnahme: Bei Diensten über UDP, zum Beispiel DNS, werden die Antworten gesperrt. Erlaube dafür beide Richtungen."
+    "udpNote": "Ausnahme: Bei Diensten über UDP, zum Beispiel DNS, werden die Antworten gesperrt. Erlaube dafür beide Richtungen.",
+    "atSite": "Am Standort {{site}}:"
   },
   "ports": {
     "brush": "Ports ändern: Wähle einen Bereich und klick dann unten auf die Ports",
@@ -404,7 +409,7 @@
       },
       "multipleRouters": {
         "message": "Der Plan enthält {{count}} Router.",
-        "fix": "Nimm einen Router. Mehrere Router sind für eine spätere Version geplant."
+        "fix": "Nimm einen Router pro Standort. Für einen zweiten Router legst du im Schritt „Standorte“ einen weiteren Standort an."
       },
       "noSwitch": {
         "message": "Der Plan enthält keinen Switch.",
@@ -766,6 +771,54 @@
         "message": "An diesen Ports von {{device}} könnte jemand einen eigenen Switch anstecken: {{ports}}.",
         "fix": "Stell an diesen Ports ein: spanning-tree bpduguard enable"
       }
+    },
+    "P10": {
+      "title": "Standorte",
+      "explain": "Alle Standorte bilden zusammen ein Netz. Jede Adresse darf es darin nur einmal geben, und jede Verbindung braucht an beiden Routern einen eigenen Port.",
+      "overlap": {
+        "message": "{{site}} ({{range}}) und {{other}} ({{otherRange}}) nutzen dieselben Adressen.",
+        "fix": "Gib einem der beiden Standorte im Schritt „Projekt“ einen anderen Adressbereich."
+      },
+      "lineSubnet": {
+        "message": "Das Netz {{subnet}} der Standleitung überlappt sich mit einem Standort oder einer anderen Leitung.",
+        "fix": "Trenne die Verbindung und verbinde die Standorte neu. Das Tool sucht dann ein freies Netz."
+      },
+      "noPort": {
+        "message": "{{device}} hat keinen freien Port für die Leitung zu {{peer}}.",
+        "fix": "Nimm im Schritt „Geräte“ einen Router mit mehr Ports, zum Beispiel den ISR 2911."
+      },
+      "sameAddress": {
+        "message": "{{site}} und {{other}} haben beide die Internetadresse {{address}}.",
+        "fix": "Trag im Schritt „Internet“ für jeden Standort seine eigene Adresse ein."
+      },
+      "notConnected": {
+        "message": "{{site}} ist mit keinem anderen Standort verbunden.",
+        "fix": "Schalte die Verbindung ein, wenn die Standorte aufeinander zugreifen sollen."
+      }
+    },
+    "C15": {
+      "title": "Verbindung der Standorte (OSPF)",
+      "explain": "Jeder Router muss den anderen mitteilen, welche Netze bei ihm liegen. Fehlt eines, findet niemand von außen dorthin.",
+      "missing": {
+        "message": "Auf {{device}} ist OSPF nicht eingerichtet.",
+        "fix": "Ergänze den Abschnitt „router ospf 1“ aus der Konfiguration."
+      },
+      "line": {
+        "message": "Die Leitung zu {{peer}} an {{port}} von {{device}} hat nicht die Adresse {{expected}} oder ist abgeschaltet.",
+        "fix": "Stell an diesem Port ein: ip address {{expected}} und no shutdown"
+      },
+      "passive": {
+        "message": "{{device}} spricht auf {{port}} kein OSPF.",
+        "fix": "Ergänze im Abschnitt „router ospf 1“: no passive-interface {{port}}"
+      },
+      "notAdvertised": {
+        "message": "{{device}} teilt das Netz {{subnet}} den anderen Routern nicht mit.",
+        "fix": "Ergänze im Abschnitt „router ospf 1“ eine network-Zeile, bei einem Layer-3-Switch dahinter: redistribute static subnets"
+      },
+      "sameId": {
+        "message": "{{a}} und {{b}} haben dieselbe Router-ID {{id}}.",
+        "fix": "Gib jedem Router eine eigene router-id."
+      }
     }
   },
   "diagram": {
@@ -802,7 +855,8 @@
     "portsUsed": "Belegte Ports",
     "zones": "Angeschlossene Bereiche",
     "legendBundle": "Bündel: mehrere Kabel, die wie eines arbeiten",
-    "linkHint": "Andere Ports wählst du im Schritt „Ports und Kabel“."
+    "linkHint": "Andere Ports wählst du im Schritt „Ports und Kabel“.",
+    "legendLine": "Verbindung zu einem anderen Standort"
   },
   "explain": {
     "basics": {
@@ -892,6 +946,14 @@
     "bundle": {
       "title": "Kabelbündel (EtherChannel)",
       "text": "„channel-group ... mode active“ fasst die Ports mit dem Verfahren LACP zu einem gemeinsamen Port zusammen, dem Port-channel. Alle Einstellungen müssen auf den einzelnen Ports und auf dem Port-channel gleich sein, sonst kommt das Bündel nicht zustande."
+    },
+    "siteLine": {
+      "title": "Leitung zu {{subject}}",
+      "text": "Dieser Port führt direkt zum Router des anderen Standorts. Beide Enden liegen in einem kleinen eigenen Netz mit nur zwei Adressen. NAT ist hier nicht nötig, weil beide Seiten die privaten Adressen kennen."
+    },
+    "ospf": {
+      "title": "Netze austauschen (OSPF)",
+      "text": "Die „network“-Zeilen nennen die Netze, die dieser Router den anderen mitteilt. Die umgekehrte Maske gibt die Größe an. „area 0“ ist die gemeinsame Gruppe aller Router. „passive-interface default“ sorgt dafür, dass OSPF nur auf der Leitung zum anderen Router spricht und nicht zu den PCs. „redistribute static“ steht nur dort, wo ein Layer-3-Switch die Bereiche verwaltet."
     }
   },
   "header": {
@@ -910,7 +972,7 @@
   "start": {
     "plan": {
       "title": "Planen",
-      "text": "In sieben Schritten beschreibst du dein Netz. Das Tool schlägt passende Werte vor."
+      "text": "In acht Schritten beschreibst du dein Netz. Das Tool schlägt passende Werte vor."
     },
     "generate": {
       "title": "Konfigurationen holen",
@@ -1036,6 +1098,16 @@
         "text": "Ein Kreis aus Kabeln, zum Beispiel von Switch 1 zu 2, zu 3 und zurück zu 1. Ohne Schutz kreisen Daten darin endlos."
       }
     },
+    "sites": {
+      "line": {
+        "name": "Standleitung",
+        "text": "Eine feste Verbindung zwischen zwei Gebäuden, die man mietet. In Packet Tracer ist das einfach ein Kabel zwischen den beiden Routern."
+      },
+      "ospf": {
+        "name": "OSPF",
+        "text": "Damit erzählen sich Router gegenseitig, welche Netze bei ihnen liegen. Kommt ein Netz dazu, lernen es die anderen von selbst."
+      }
+    },
     "test": {
       "ping": {
         "name": "Ping",
@@ -1076,6 +1148,20 @@
       "second": "Vertretung",
       "hint": "Für einen zweiten Weg ziehst du im Netzplan ein weiteres Kabel zwischen zwei Switches. An Ports für PCs sperrt der Switch den Port, sobald dort ein anderer Switch angesteckt wird (BPDU Guard)."
     }
+  },
+  "sites": {
+    "current": "Du bearbeitest:",
+    "single": "Dein Netz hat einen Standort. Ein weiterer Standort bekommt eigene Bereiche, einen eigenen Router und einen Switch. Alles lässt sich danach ändern.",
+    "connections": "Verbindungen",
+    "line": "Standleitung, OSPF",
+    "noPort": "kein freier Port",
+    "newName": "Filiale {{number}}",
+    "name": "Name des Standorts",
+    "zones": "Bereiche",
+    "connected": "Mit {{site}} verbunden",
+    "edit": "{{site}} bearbeiten",
+    "remove": "{{site}} entfernen",
+    "add": "Standort hinzufügen"
   },
   "test": {
     "howTo": {
@@ -1128,7 +1214,8 @@
       "zone": "Ping zum PC in <target/>",
       "internet": "Ping zum Server im Internet",
       "ssh": "SSH zu <target/>",
-      "telnet": "Telnet zu <target/>"
+      "telnet": "Telnet zu <target/>",
+      "site": "Ping zum PC in <target/> am Standort {{site}}"
     },
     "expect": {
       "works": "muss gehen",
@@ -1162,6 +1249,10 @@
       },
       "telnet": {
         "blocked": "Telnet ist unverschlüsselt und muss aus sein. Vergleiche das Gerät im Schritt „Prüfung“ mit deinem Plan."
+      },
+      "site": {
+        "works": "Zeigt „show ip ospf neighbor“ auf {{router}} den anderen Router mit „FULL“? Wenn nicht, prüf das Kabel zwischen den Routern und vergleiche beide Router im Schritt „Prüfung“ mit deinem Plan.",
+        "blocked": "Die Sperre fehlt oder wirkt nicht. Vergleiche {{routing}} im Schritt „Prüfung“ mit deinem Plan."
       }
     }
   }

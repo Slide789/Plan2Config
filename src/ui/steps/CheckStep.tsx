@@ -1,11 +1,13 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { hasRemoteAccess } from '../../core/model';
+import { hasRemoteAccess, type ProjectFile } from '../../core/model';
 import { activeChecks, checkConfigs, readDevice, type Finding, type FindingCode } from '../../core/verify';
 import { CheckList } from '../CheckList';
 import { FindingList } from '../FindingList';
 import { HowTo } from '../HowTo';
 import type { ProjectState, StepProps } from '../project-state';
+
+const devicesOf = (project: ProjectFile) => project.sites.flatMap((site) => site.devices);
 
 interface Paste {
   running: string;
@@ -14,9 +16,9 @@ interface Paste {
 
 const NOTHING: Paste = { running: '', vlans: '' };
 
-export function CheckStep({ project, site, planFindings, configs, configFindings, stepLink }: StepProps) {
+export function CheckStep({ project, planFindings, configs, configFindings, stepLink }: StepProps) {
   const { t } = useTranslation();
-  const checks = activeChecks(site);
+  const checks = activeChecks(project);
   const isPlanCheck = (code: FindingCode) => code.startsWith('P');
   return (
     <>
@@ -28,7 +30,7 @@ export function CheckStep({ project, site, planFindings, configs, configFindings
         <h2>{t('report.device')}</h2>
         {configs.length > 0 ? (
           // A new plan needs a new check, so the key discards old pastes of removed devices.
-          <DeviceCheck key={site.devices.map(({ id }) => id).join()} project={project} site={site} />
+          <DeviceCheck key={devicesOf(project).map(({ id }) => id).join()} project={project} />
         ) : (
           <p className="note">{t('configs.blocked')}</p>
         )}
@@ -61,12 +63,13 @@ function Report({ title, findings, checks, stepLink }: ReportProps) {
 }
 
 /** Pasted text can contain password hashes. It stays in the state of this component and is never saved. */
-function DeviceCheck({ project, site }: Pick<ProjectState, 'project' | 'site'>) {
+function DeviceCheck({ project }: Pick<ProjectState, 'project'>) {
   const { t } = useTranslation();
   const id = useId();
-  const [selected, setSelected] = useState(site.devices[0]?.id ?? '');
+  const devices = devicesOf(project);
+  const [selected, setSelected] = useState(devices[0]?.id ?? '');
   const [pastes, setPastes] = useState<Record<string, Paste>>({});
-  const device = site.devices.find((candidate) => candidate.id === selected);
+  const device = devices.find((candidate) => candidate.id === selected);
   if (!device) return null;
 
   const paste = pastes[selected] ?? NOTHING;
@@ -88,7 +91,7 @@ function DeviceCheck({ project, site }: Pick<ProjectState, 'project' | 'site'>) 
         }))}
       />
       <div className="tabs" role="group" aria-label={t('configs.devices')}>
-        {site.devices.map(({ id: key, hostname }) => (
+        {devices.map(({ id: key, hostname }) => (
           <button key={key} type="button" aria-pressed={key === selected} onClick={() => setSelected(key)}>
             {hostname}
           </button>
@@ -125,7 +128,7 @@ function DeviceCheck({ project, site }: Pick<ProjectState, 'project' | 'site'>) 
             <h2>{t('report.checklist')}</h2>
             <p>{t('report.checklistIntro')}</p>
             <ul className="plain-list">
-              {([...(hasRemoteAccess(site) ? (['rsa', 'version'] as const) : []), 'users', 'saved'] as const).map((item) => (
+              {([...(project.sites.some(hasRemoteAccess) ? (['rsa', 'version'] as const) : []), 'users', 'saved'] as const).map((item) => (
                 <li key={item}>{t(`report.manual.${item}`)}</li>
               ))}
             </ul>

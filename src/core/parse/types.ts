@@ -18,7 +18,17 @@ export interface ParsedConfig {
   accessLists: Record<string, AclEntry[]>;
   natRules: { accessList: string; outside: string; overload: boolean }[];
   routes: { network: string; mask: string; target: string }[];
+  ospf?: ParsedOspf;
   vtyLines: ParsedVty[];
+}
+
+export interface ParsedOspf {
+  routerId?: string;
+  networks: { ip: string; wildcard: string; area: string }[];
+  redistributeStatic: boolean;
+  passiveDefault: boolean;
+  /** Exceptions from passiveDefault. */
+  passive: Record<string, boolean>;
 }
 
 export interface ParsedInterface {

@@ -76,4 +76,12 @@ export const FAULTS: Fault[] = [
   { expected: 'C14 wrongRoot', network: 'redundant', device: 'sw2', find: / priority 28672/, replace: ' priority 4096' },
   { expected: 'C14 portfast', network: 'redundant', device: 'sw2', find: ' spanning-tree portfast\n', replace: '' },
   { expected: 'C14 bpduGuard', network: 'redundant', device: 'sw2', find: ' spanning-tree bpduguard enable\n', replace: '' },
+  { expected: 'C09 tooOpen', network: 'sites', device: 'rt1', find: /( deny ip 10.10.20.0 0.0.0.255) 10.20.0.0 0.0.255.255\n/, replace: '' },
+  { expected: 'C09 tooStrict', network: 'sites', device: 'br1-sw2', find: / permit ip 10.20.10.0 0.0.0.255 10.10.20.0 0.0.0.255\n/, replace: '' },
+  { expected: 'C15 missing', network: 'sites', device: 'rt1', find: 'router ospf 1\n', replace: '' },
+  { expected: 'C15 line', network: 'sites', device: 'rt1', find: 'ip address 172.31.255.253', replace: 'ip address 172.31.255.250' },
+  { expected: 'C15 passive', network: 'sites', device: 'rt1', find: / no passive-interface .*\n/, replace: '' },
+  { expected: 'C15 notAdvertised', network: 'sites', device: 'rt1', find: ' network 10.10.20.0 0.0.0.255 area 0\n', replace: '' },
+  { expected: 'C15 notAdvertised', network: 'sites', device: 'br1-rt1', find: ' redistribute static subnets\n', replace: '' },
+  { expected: 'C15 sameId', network: 'sites', device: 'br1-rt1', find: 'router-id 2.2.2.2', replace: 'router-id 1.1.1.1' },
 ];

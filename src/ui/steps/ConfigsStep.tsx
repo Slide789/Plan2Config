@@ -10,9 +10,10 @@ import { HowTo } from '../HowTo';
 import { Icon } from '../Icon';
 import type { ProjectState } from '../project-state';
 
-export function ConfigsStep({ project, site, configs }: ProjectState) {
+export function ConfigsStep({ project, site, configs: allConfigs }: ProjectState) {
   const { t } = useTranslation();
   const explanations = useExplanations();
+  const configs = allConfigs.filter(({ device }) => site.devices.some(({ id }) => id === device.id));
   const [selected, setSelected] = useState<string>();
   const [copied, setCopied] = useState<string>();
   const current = configs.find(({ device }) => device.id === selected) ?? configs[0];
@@ -24,7 +25,7 @@ export function ConfigsStep({ project, site, configs }: ProjectState) {
   };
 
   const downloadAll = () => {
-    const text = configs
+    const text = allConfigs
       .map(({ device, text: config }) => `! ===== ${device.hostname} =====\n${config}`)
       .join('\n');
     downloadText(`${toFileName(project.project.name)}-configs.txt`, text);

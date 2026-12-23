@@ -55,6 +55,10 @@
       "title": "Extra functions",
       "intro": "Your network also works without these functions. Switch on what you need. The right commands are then added to the configurations automatically."
     },
+    "sites": {
+      "title": "Sites",
+      "intro": "Do you have several buildings, for example a head office and a branch? Here you connect them to one network. With only one site, skip this step."
+    },
     "test": {
       "title": "Test",
       "intro": "This list was made from your plan. Use it in Packet Tracer to find out whether your network really works the way you planned it."
@@ -189,7 +193,8 @@
     "internetHint": "You set who may use the internet in the step \"Internet\".",
     "oneWayTitle": "Access in only one direction: do replies come back?",
     "oneWayNote": "Yes. {{from}} may access {{to}}, the other way round is blocked. If a device in {{from}} opens a website on a device in {{to}}, the page still arrives. {{to}} just cannot start a connection to {{from}} by itself.",
-    "udpNote": "Exception: with services over UDP, for example DNS, the replies are blocked. Allow both directions for these."
+    "udpNote": "Exception: with services over UDP, for example DNS, the replies are blocked. Allow both directions for these.",
+    "atSite": "At the site {{site}}:"
   },
   "ports": {
     "brush": "To change ports, pick a zone and then click the ports below",
@@ -404,7 +409,7 @@
       },
       "multipleRouters": {
         "message": "The plan contains {{count}} routers.",
-        "fix": "Use one router. Several routers are planned for a later version."
+        "fix": "Use one router per site. For a second router, add another site in the step \"Sites\"."
       },
       "noSwitch": {
         "message": "The plan contains no switch.",
@@ -766,6 +771,54 @@
         "message": "Somebody could plug their own switch into these ports of {{device}}: {{ports}}.",
         "fix": "Set on these ports: spanning-tree bpduguard enable"
       }
+    },
+    "P10": {
+      "title": "Sites",
+      "explain": "All sites together form one network. Every address may exist only once in it, and every connection needs its own port on both routers.",
+      "overlap": {
+        "message": "{{site}} ({{range}}) and {{other}} ({{otherRange}}) use the same addresses.",
+        "fix": "Give one of the two sites a different address range in the step \"Project\"."
+      },
+      "lineSubnet": {
+        "message": "The network {{subnet}} of the leased line overlaps with a site or another line.",
+        "fix": "Disconnect the sites and connect them again. The tool then looks for a free network."
+      },
+      "noPort": {
+        "message": "{{device}} has no free port for the line to {{peer}}.",
+        "fix": "Choose a router with more ports in the step \"Devices\", for example the ISR 2911."
+      },
+      "sameAddress": {
+        "message": "{{site}} and {{other}} both have the internet address {{address}}.",
+        "fix": "Enter the own address of every site in the step \"Internet\"."
+      },
+      "notConnected": {
+        "message": "{{site}} is not connected to any other site.",
+        "fix": "Switch the connection on if the sites should access each other."
+      }
+    },
+    "C15": {
+      "title": "Connection of the sites (OSPF)",
+      "explain": "Every router has to tell the others which networks it has. If one is missing, nobody outside finds the way to it.",
+      "missing": {
+        "message": "OSPF is not set up on {{device}}.",
+        "fix": "Add the section \"router ospf 1\" from the configuration."
+      },
+      "line": {
+        "message": "The line to {{peer}} on {{port}} of {{device}} does not have the address {{expected}} or is switched off.",
+        "fix": "Set on this port: ip address {{expected}} and no shutdown"
+      },
+      "passive": {
+        "message": "{{device}} does not speak OSPF on {{port}}.",
+        "fix": "Add in the section \"router ospf 1\": no passive-interface {{port}}"
+      },
+      "notAdvertised": {
+        "message": "{{device}} does not tell the other routers about the network {{subnet}}.",
+        "fix": "Add a network line in the section \"router ospf 1\", with a layer 3 switch behind it: redistribute static subnets"
+      },
+      "sameId": {
+        "message": "{{a}} and {{b}} have the same router ID {{id}}.",
+        "fix": "Give every router its own router-id."
+      }
     }
   },
   "diagram": {
@@ -802,7 +855,8 @@
     "portsUsed": "Ports in use",
     "zones": "Connected zones",
     "legendBundle": "Bundle: several cables that work as one",
-    "linkHint": "Other ports can be chosen in the step \"Ports and links\"."
+    "linkHint": "Other ports can be chosen in the step \"Ports and links\".",
+    "legendLine": "Connection to another site"
   },
   "explain": {
     "basics": {
@@ -892,6 +946,14 @@
     "bundle": {
       "title": "Bundled cables (EtherChannel)",
       "text": "\"channel-group ... mode active\" uses LACP to combine the ports into one shared port, the port channel. All settings have to be the same on the single ports and on the port channel, otherwise the bundle does not come up."
+    },
+    "siteLine": {
+      "title": "Line to {{subject}}",
+      "text": "This port leads directly to the router of the other site. Both ends are in a small network of their own with only two addresses. NAT is not needed here, because both sides know the private addresses."
+    },
+    "ospf": {
+      "title": "Exchange networks (OSPF)",
+      "text": "The \"network\" lines name the networks this router tells the others about. The inverted mask gives the size. \"area 0\" is the common group of all routers. \"passive-interface default\" makes OSPF speak only on the line to the other router and not to the PCs. \"redistribute static\" is only there if a layer 3 switch manages the zones."
     }
   },
   "header": {
@@ -910,7 +972,7 @@
   "start": {
     "plan": {
       "title": "Plan",
-      "text": "Describe your network in seven steps. The tool suggests suitable values."
+      "text": "Describe your network in eight steps. The tool suggests suitable values."
     },
     "generate": {
       "title": "Get the configurations",
@@ -1036,6 +1098,16 @@
         "text": "A circle of cables, for example from switch 1 to 2, to 3 and back to 1. Without protection, data runs around in it forever."
       }
     },
+    "sites": {
+      "line": {
+        "name": "Leased line",
+        "text": "A permanent connection between two buildings that you rent. In Packet Tracer it is simply a cable between the two routers."
+      },
+      "ospf": {
+        "name": "OSPF",
+        "text": "Lets routers tell each other which networks they have. If a network is added, the others learn it by themselves."
+      }
+    },
     "test": {
       "ping": {
         "name": "Ping",
@@ -1076,6 +1148,20 @@
       "second": "Backup",
       "hint": "For a second path, draw another cable between two switches in the network diagram. Ports for PCs are blocked as soon as somebody plugs in another switch there (BPDU guard)."
     }
+  },
+  "sites": {
+    "current": "You are editing:",
+    "single": "Your network has one site. Another site gets its own zones, its own router and a switch. You can change everything afterwards.",
+    "connections": "Connections",
+    "line": "Leased line, OSPF",
+    "noPort": "no free port",
+    "newName": "Branch {{number}}",
+    "name": "Name of the site",
+    "zones": "Zones",
+    "connected": "Connected to {{site}}",
+    "edit": "Edit {{site}}",
+    "remove": "Remove {{site}}",
+    "add": "Add site"
   },
   "test": {
     "howTo": {
@@ -1128,7 +1214,8 @@
       "zone": "Ping the PC in <target/>",
       "internet": "Ping the server on the internet",
       "ssh": "SSH to <target/>",
-      "telnet": "Telnet to <target/>"
+      "telnet": "Telnet to <target/>",
+      "site": "Ping the computer in <target/> at the site {{site}}"
     },
     "expect": {
       "works": "must work",
@@ -1162,6 +1249,10 @@
       },
       "telnet": {
         "blocked": "Telnet is not encrypted and must be off. Compare the device with your plan in the step \"Check\"."
+      },
+      "site": {
+        "works": "Does \"show ip ospf neighbor\" on {{router}} show the other router with \"FULL\"? If not, check the cable between the routers and compare both routers with your plan in the step \"Check\".",
+        "blocked": "The block is missing or has no effect. Compare {{routing}} with your plan in the step \"Check\"."
       }
     }
   }

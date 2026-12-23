@@ -9,6 +9,7 @@ import {
   rootCandidates,
   type Bundle,
   type Device,
+  type ProjectFile,
   type Site,
 } from '../model';
 import { portsOf, profileOf } from '../profiles';
@@ -16,10 +17,10 @@ import { block, type ConfigBlock } from './blocks';
 import { zoneMask } from './router';
 import { aclBlocks, aclName, basicsBlock, dhcpBlocks, sshBlock } from './services';
 
-export function switchBlocks(site: Site, device: Device, domain: string): ConfigBlock[] {
+export function switchBlocks(project: ProjectFile, site: Site, device: Device): ConfigBlock[] {
   const { features } = profileOf(device);
   const routesVlans = device.role === 'core';
-  const blocks = [basicsBlock(site, device.hostname, domain), vlanBlock(site), ...spanningTreeBlocks(site, device), ...dhcpSnoopingBlocks(site)];
+  const blocks = [basicsBlock(site, device.hostname, project.project.domain), vlanBlock(site), ...spanningTreeBlocks(site, device), ...dhcpSnoopingBlocks(site)];
   if (routesVlans && features.needsIpRoutingCommand) blocks.push(block('ipRouting', ['ip routing']));
 
   for (const { link, own, peer } of linksOf(site, device.id)) {
@@ -37,7 +38,7 @@ export function switchBlocks(site: Site, device: Device, domain: string): Config
   blocks.push(...accessPortBlocks(site, device), ...unusedPortBlocks(site, device));
 
   if (routesVlans) {
-    blocks.push(...sviBlocks(site), ...dhcpBlocks(site), ...aclBlocks(site));
+    blocks.push(...sviBlocks(site), ...dhcpBlocks(site), ...aclBlocks(project, site));
     if (site.transit) blocks.push(block('routes', [`ip route 0.0.0.0 0.0.0.0 ${site.transit.routerAddress}`]));
   } else {
     blocks.push(...managementBlocks(site, device));

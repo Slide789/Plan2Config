@@ -7,7 +7,7 @@ Plant ein Cisco-Netzwerk, erzeugt daraus die Konfiguration für jedes Gerät und
 > **Stand:** Alle Schritte funktionieren und sind automatisch getestet. Die Abnahme in Packet Tracer steht noch aus, siehe [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md). Prüfe jede Konfiguration, bevor du sie auf echten Geräten verwendest.
 
 1. **Planen:** Ein Assistent fragt nach Bereichen, Internetanschluss, Geräten und Zugriffsrechten. VLANs, Subnetze, DHCP-Bereiche, Ports und Kabel schlägt er vor, jeder Wert lässt sich ändern.
-2. **Generieren:** Jeder Router und Switch bekommt eine vollständige Konfiguration mit Erklärungen, die man ausblenden kann. Port-Security, DHCP-Snooping, gebündelte Kabel (EtherChannel) und Spanning Tree lassen sich dazuschalten.
+2. **Generieren:** Jeder Router und Switch bekommt eine vollständige Konfiguration mit Erklärungen, die man ausblenden kann. Port-Security, DHCP-Snooping, gebündelte Kabel (EtherChannel) und Spanning Tree lassen sich dazuschalten. Mehrere Standorte tauschen ihre Netze über OSPF aus.
 3. **Prüfen:** Das Tool sucht nach typischen Fehlern, im Plan, in den erzeugten Konfigurationen und in eingefügten Ausgaben echter Geräte.
 4. **Testen:** Eine Checkliste aus dem Plan zeigt, welcher PC an welchen Port kommt, welche Befehle in Packet Tracer einzugeben sind und was gehen oder gesperrt sein muss.
 

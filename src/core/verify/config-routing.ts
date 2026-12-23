@@ -1,5 +1,5 @@
 import { firstHost, formatIp, lastHost, netmask, parseIp, parseSubnet } from '../ip';
-import { gatewayRouter, linksOf, managementZone, wanPort, type Device, type Site, type Zone } from '../model';
+import { gatewayRouter, linksOf, managementZone, remoteRules, wanPort, type Device, type ProjectFile, type Site, type Zone } from '../model';
 import type { ParsedConfig, ParsedInterface } from '../parse';
 import { evaluate, type Packet } from './acl';
 import { gatewayInterface, managementZones, sampleHosts } from './context';
@@ -138,7 +138,7 @@ const TRAFFIC: { packet: Omit<Packet, 'source' | 'destination'>; reply: boolean 
 ];
 
 /** C09: an access list is missing, has the wrong direction or contradicts the access table. */
-export function checkAccessLists(site: Site, device: Device, config: ParsedConfig): Finding[] {
+export function checkAccessLists(project: ProjectFile, site: Site, device: Device, config: ParsedConfig): Finding[] {
   return site.zones.flatMap((zone) => {
     const parsed = gatewayInterface(device, config, zone);
     if (!parsed) return []; // reported by C04
@@ -152,11 +152,12 @@ export function checkAccessLists(site: Site, device: Device, config: ParsedConfi
     if (!entries || entries.length === 0) {
       return [finding('C09', 'undefinedList', 'error', { ...params, list: inbound.list }, device.id)];
     }
-    return simulateTraffic(site, zone, entries, { ...params, list: inbound.list }, device.id);
+    return simulateTraffic(project, site, zone, entries, { ...params, list: inbound.list }, device.id);
   });
 }
 
 function simulateTraffic(
+  project: ProjectFile,
   site: Site,
   zone: Zone,
   entries: ParsedConfig['accessLists'][string],
@@ -207,6 +208,16 @@ function simulateTraffic(
         (reply) => (allowed === 'allowed' || (allowed === 'repliesOnly' && reply) ? 'permit' : 'deny'),
         other.name,
       );
+    }
+  }
+  const remote = remoteRules(project, site, zone);
+  for (const otherSite of project.sites) {
+    if (otherSite.id === site.id) continue;
+    for (const other of otherSite.zones) {
+      const rule = remote.find((candidate) => candidate.zone === other);
+      for (const destination of sampleHosts(other)) {
+        send(destination, (reply) => (rule && (rule.mayStart || reply) ? 'permit' : 'deny'), `${otherSite.name} ${other.name}`);
+      }
     }
   }
   for (const destination of INTERNET_HOSTS) send(destination, () => (zone.internet ? 'permit' : 'deny'), 'Internet');

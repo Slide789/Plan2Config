@@ -13,7 +13,9 @@ const names = (findings: Finding[]) => findings.map(({ code, variant }) => `${co
 /** Reads the reference files, so that these tests do not depend on the generator. */
 function goldenTexts(name: (typeof NETWORK_NAMES)[number]): Record<string, string> {
   return Object.fromEntries(
-    siteOf(network(name)).devices.map(({ id, hostname }) => [id, readFixture(`../golden/${name}/${hostname}.cfg`)]),
+    network(name)
+      .sites.flatMap((site) => site.devices)
+      .map(({ id, hostname }) => [id, readFixture(`../golden/${name}/${hostname}.cfg`)]),
   );
 }
 
@@ -32,7 +34,7 @@ describe('correct configurations', () => {
     const states = Object.fromEntries(
       Object.entries(goldenTexts(name)).map(([id, text]) => [
         id,
-        readDevice(asRunningConfig(text), id.startsWith('sw') ? asVlanBrief(text) : ''),
+        readDevice(asRunningConfig(text), id.includes('sw') ? asVlanBrief(text) : ''),
       ]),
     );
     expect(checkConfigs(network(name), states)).toEqual([]);

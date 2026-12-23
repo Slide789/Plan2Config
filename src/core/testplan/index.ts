@@ -8,13 +8,16 @@ import {
   hasRemoteAccess,
   managementZone,
   mayConnect,
+  reachableSites,
+  remoteRules,
   routingDevice,
+  type ProjectFile,
   type Site,
   type Zone,
 } from '../model';
 
 /** Every kind has texts in the language files under test.kind.<kind> and test.help.<kind>. */
-export const TEST_KINDS = ['address', 'gateway', 'zone', 'internet', 'ssh', 'telnet'] as const;
+export const TEST_KINDS = ['address', 'gateway', 'zone', 'site', 'internet', 'ssh', 'telnet'] as const;
 export type TestKind = (typeof TEST_KINDS)[number];
 
 /** A computer that stands for its whole zone. */
@@ -33,8 +36,10 @@ export interface TestCase {
   kind: TestKind;
   /** Id of the zone whose computer runs the command. */
   from: string;
-  /** Zone id for the kind "zone", host name for "ssh" and "telnet", otherwise empty. */
+  /** Zone id for the kinds "zone" and "site", host name for "ssh" and "telnet", otherwise empty. */
   target: string;
+  /** Site of the target for the kind "site". */
+  targetSite?: string;
   command: string;
   /** False if the connection has to be blocked. */
   works: boolean;
@@ -81,6 +86,29 @@ export function testPcs(site: Site, reported: Record<string, string> = {}): Test
     };
   });
 }
+
+/** A computer at another site. */
+export interface OtherPc extends TestPc {
+  site: Site;
+  /** Zones of the own site that may open a connection to it. */
+  openFor: string[];
+}
+
+/** The computers at all sites that are connected to this one. reported: assigned addresses by site and zone. */
+export const otherPcs = (
+  project: ProjectFile,
+  site: Site,
+  reported: Record<string, Record<string, string>> = {},
+): OtherPc[] =>
+  reachableSites(project, site.id).flatMap((other) =>
+    testPcs(other, reported[other.id]).map((pc) => ({
+      ...pc,
+      site: other,
+      openFor: site.zones
+        .filter((zone) => remoteRules(project, site, zone).some((rule) => rule.zone === pc.zone && rule.mayStart))
+        .map((zone) => zone.id),
+    })),
+  );
 
 /** A small provider network, so that internet access can be tested without the internet. */
 export interface TestProvider {
@@ -160,7 +188,7 @@ function remoteTests(site: Site, zone: Zone): Draft[] {
 }
 
 /** All tests, ordered by computer. The plan must not contain errors, see checkPlan(). */
-export function testCases(site: Site, pcs: TestPc[]): TestCase[] {
+export function testCases(site: Site, pcs: TestPc[], others: OtherPc[] = []): TestCase[] {
   const { server } = testProvider(site);
   return pcs.flatMap(({ zone }) => {
     const ping = (kind: TestKind, address: string, works: boolean, target = ''): Draft => ({
@@ -175,6 +203,10 @@ export function testCases(site: Site, pcs: TestPc[]): TestCase[] {
       ...pcs
         .filter((other) => other.zone.id !== zone.id)
         .map((other) => ping('zone', other.address, mayConnect(site, zone.id, other.zone.id), other.zone.id)),
+      ...others.map((other) => ({
+        ...ping('site', other.address, other.openFor.includes(zone.id), other.zone.id),
+        targetSite: other.site.id,
+      })),
       ping('internet', server.address, zone.internet),
       ...remoteTests(site, zone),
     ];

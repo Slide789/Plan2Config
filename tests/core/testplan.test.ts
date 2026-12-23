@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { generateConfigs } from '../../src/core/generate';
 import { parseIp } from '../../src/core/ip';
 import { routingDevice, siteOf, type ProjectFile, type Site } from '../../src/core/model';
-import { testCases, testPcs, testProvider, type TestCase } from '../../src/core/testplan';
+import { otherPcs, testCases, testPcs, testProvider, type TestCase } from '../../src/core/testplan';
 import { readDevice } from '../../src/core/verify';
 import { evaluate } from '../../src/core/verify/acl';
 import { exampleProject } from '../fixtures';
@@ -125,6 +125,18 @@ test('only a changed rule changes the ids of the tests it affects', () => {
   const before = new Set(ids(exampleProject()));
   const after = ids(exampleProject((site) => site.access.push({ from: 'guest', to: 'office', mode: 'oneWay' })));
   expect(after.filter((id) => !before.has(id))).toEqual(['guest zone office ping 10.10.10.51 true ']);
+});
+
+test('computers at other sites are tested in both directions', () => {
+  const project = network('sites');
+  const [main, branch] = project.sites as [Site, Site];
+  const lines = (site: Site, from: string) =>
+    summary(testCases(site, testPcs(site), otherPcs(project, site)).filter(({ kind }) => kind === 'site'), from);
+  // The branch may open connections to the servers, but not the other way round.
+  expect(lines(branch, 'office')).toEqual(['+ ping 10.10.10.51', '+ ping 10.10.20.2', '- ping 10.10.99.2']);
+  expect(lines(main, 'server')).toEqual(['- ping 10.20.10.51', '- ping 10.20.99.2']);
+  expect(otherPcs(project, main, { br1: { office: '10.20.10.60' } })[0]).toMatchObject({ address: '10.20.10.60' });
+  expect(otherPcs({ ...project, siteLinks: [] }, main)).toEqual([]);
 });
 
 describe('provider', () => {

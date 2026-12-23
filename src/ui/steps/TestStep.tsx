@@ -1,20 +1,23 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { gatewayRouter, ipSchema, routingDevice, wanPort, type Site } from '../../core/model';
-import { isDhcpAddress, testCases, testPcs, testProvider, type TestCase, type TestPc } from '../../core/testplan';
+import { isDhcpAddress, otherPcs, testCases, testPcs, testProvider, type OtherPc, type TestCase, type TestPc } from '../../core/testplan';
 import { ConfigText } from '../ConfigText';
 import { TextField } from '../fields';
 import { HowTo } from '../HowTo';
 import { Icon } from '../Icon';
 import { Meter } from '../Meter';
-import type { StepProps, TestLog } from '../project-state';
+import { EMPTY_TEST_LOG, type StepProps, type TestLog } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
 
-export function TestStep({ site, configs, testLog, setTestLog }: StepProps) {
+export function TestStep({ project, site, configs, testLogs, setTestLog }: StepProps) {
   const { t } = useTranslation();
+  const testLog = testLogs[site.id] ?? EMPTY_TEST_LOG;
   if (configs.length === 0) return <p className="note">{t('configs.blocked')}</p>;
 
   const pcs = testPcs(site, testLog.addresses);
+  const reported = Object.fromEntries(Object.entries(testLogs).map(([id, { addresses }]) => [id, addresses]));
+  const others = otherPcs(project, site, reported);
   const withoutPort = site.zones.filter((zone) => !pcs.some((pc) => pc.zone.id === zone.id));
   return (
     <>
@@ -44,7 +47,7 @@ export function TestStep({ site, configs, testLog, setTestLog }: StepProps) {
         )}
         <ProviderSetup site={site} />
       </section>
-      {pcs.length > 0 && <Tests site={site} pcs={pcs} log={testLog} onChange={setTestLog} />}
+      {pcs.length > 0 && <Tests site={site} pcs={pcs} others={others} log={testLog} onChange={setTestLog} />}
     </>
   );
 }
@@ -114,15 +117,17 @@ function ProviderSetup({ site }: { site: Site }) {
 interface TestsProps {
   site: Site;
   pcs: TestPc[];
+  /** Computers at other sites. */
+  others: OtherPc[];
   log: TestLog;
   onChange: (log: TestLog) => void;
 }
 
-function Tests({ site, pcs, log, onChange }: TestsProps) {
+function Tests({ site, pcs, others, log, onChange }: TestsProps) {
   const { t } = useTranslation();
   const [selected, setSelected] = useState<string>();
   const pc = pcs.find(({ zone }) => zone.id === selected) ?? pcs[0]!;
-  const tests = testCases(site, pcs);
+  const tests = testCases(site, pcs, others);
   const count = (list: TestCase[]) => ({
     total: list.length,
     used: list.filter(({ id }) => log.results[id]).length,
@@ -169,6 +174,7 @@ function Tests({ site, pcs, log, onChange }: TestsProps) {
             <TestRow
               key={test.id}
               site={site}
+              targetSite={others.find((other) => other.site.id === test.targetSite)?.site}
               pc={pc}
               test={test}
               result={log.results[test.id]}
@@ -191,13 +197,14 @@ type Result = TestLog['results'][string];
 
 interface TestRowProps {
   site: Site;
+  targetSite: Site | undefined;
   pc: TestPc;
   test: TestCase;
   result: Result | undefined;
   onResult: (result: Result) => void;
 }
 
-function TestRow({ site, pc, test, result, onResult }: TestRowProps) {
+function TestRow({ site, targetSite, pc, test, result, onResult }: TestRowProps) {
   const { t } = useTranslation();
   const { kind, target, command, works } = test;
   const expectation = kind === 'address' ? 'range' : works ? 'works' : 'blocked';
@@ -208,9 +215,13 @@ function TestRow({ site, pc, test, result, onResult }: TestRowProps) {
         <p>
           <Trans
             i18nKey={`test.kind.${kind}`}
-            values={range}
+            values={{ ...range, site: targetSite?.name }}
             components={{
-              target: kind === 'zone' ? <ZoneTag site={site} zoneId={target} /> : <strong>{target}</strong>,
+              target: kind === 'zone' || kind === 'site' ? (
+                <ZoneTag site={targetSite ?? site} zoneId={target} />
+              ) : (
+                <strong>{target}</strong>
+              ),
             }}
           />
         </p>

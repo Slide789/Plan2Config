@@ -10,6 +10,7 @@ export const TERMS = {
   access: ['acl'],
   ports: ['access', 'trunk'],
   extras: ['mac', 'rogueDhcp', 'loop'],
+  sites: ['line', 'ospf'],
   diagram: [],
   configs: ['console', 'ssh'],
   check: ['running'],

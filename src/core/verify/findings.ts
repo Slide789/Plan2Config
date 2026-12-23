@@ -10,6 +10,8 @@ export interface Finding {
   severity: Severity;
   params: Record<string, string | number>;
   device?: string;
+  /** Site of a problem in the plan, only set if there are several sites. */
+  site?: string;
 }
 
 /** Every variant that exists. A test compares this list with the language files. */
@@ -32,6 +34,7 @@ export const FINDING_VARIANTS = {
   P07: ['unknownPort', 'usedTwice', 'noWanPort', 'needsModule'],
   P08: ['limitTooLow'],
   P09: ['parallel', 'ring', 'bundleBroken', 'mixedSpeed'],
+  P10: ['overlap', 'lineSubnet', 'noPort', 'sameAddress', 'notConnected'],
   C01: ['missing', 'notTrunk'],
   C02: ['missing', 'notCheckable'],
   C03: ['mismatch', 'notPlanned'],
@@ -46,6 +49,7 @@ export const FINDING_VARIANTS = {
   C12: ['off', 'vlans', 'trunk', 'openPort', 'option82'],
   C13: ['notBundled', 'modes', 'portChannel'],
   C14: ['mode', 'notRoot', 'wrongRoot', 'portfast', 'bpduGuard'],
+  C15: ['missing', 'line', 'passive', 'notAdvertised', 'sameId'],
   // Deviations from the plan that a real device can have in addition.
   D01: ['hostname'],
   D02: ['wrongVlan', 'notAccess', 'shutdown', 'unusedOpen'],

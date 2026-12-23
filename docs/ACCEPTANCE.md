@@ -198,10 +198,26 @@ Kabel: wie im Schritt **Ports und Kabel**. Zwischen `SW-HQ-01` und `SW-HQ-02` so
 | Mitte des Netzes | `show spanning-tree vlan 10` auf `SW-HQ-01` | „This bridge is the root“ |
 | BPDU Guard | Einen weiteren 2960 an einen OFFICE-Port stecken | Der Port wird rot (err-disabled) |
 
+### Mehrere Standorte (`examples/sites.json`)
+
+Geräte in der Zentrale: 1 × 2911 (`RT-HQ-01`), 1 × 2960-24TT (`SW-HQ-01`)
+
+Geräte in der Filiale: 1 × 2911 (`RT-BR1-01`), 1 × 2960-24TT (`SW-BR1-01`), 1 × 3560-24PS (`SW-BR1-02`)
+
+Kabel: in beiden Standorten wie im Schritt **Ports und Kabel**, dazu `RT-HQ-01` Gi0/2 – `RT-BR1-01` Gi0/2 (gekreuztes Kabel). Den Provider brauchst du hier nicht.
+
+| Test | So geht es | erwartet |
+|---|---|---|
+| Router kennen sich | `show ip ospf neighbor` auf `RT-HQ-01` | Ein Nachbar mit `FULL` |
+| Netze sind bekannt | `show ip route` auf `RT-HQ-01` | Zeilen mit `O E2` für 10.20.10.0 und 10.20.99.0 |
+| Erlaubt | PC in OFFICE der Filiale pingt einen PC in SERVER der Zentrale | Antwort |
+| Gesperrt | PC in SERVER der Zentrale pingt einen PC in OFFICE der Filiale | keine Antwort |
+
 | Prüfung | Ergebnis |
 |---|---|
 | Schutz an den Ports | offen |
 | Ausfallsicherheit | offen |
+| Mehrere Standorte | offen |
 
 ## 8. Ergebnis
 
