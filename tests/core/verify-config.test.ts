@@ -65,7 +65,7 @@ describe('faults', () => {
     },
   );
 
-  test('every check from C01 to C10 has at least one fault', () => {
+  test('every check of a configuration has at least one fault', () => {
     const covered = new Set(FAULTS.map(({ expected }) => expected.split(' ')[0]));
     const codes = Object.keys(FINDING_VARIANTS).filter((code) => /^[CD]/.test(code));
     expect(codes.filter((code) => !covered.has(code))).toEqual([]);

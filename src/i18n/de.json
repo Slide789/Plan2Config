@@ -51,6 +51,10 @@
       "title": "Netzplan",
       "intro": "So hängt dein Netz zusammen, vom Internet oben bis zu den Switches unten. Klick auf ein Gerät oder eine Verbindung, um Details zu sehen."
     },
+    "extras": {
+      "title": "Zusatzfunktionen",
+      "intro": "Dein Netz läuft auch ohne diese Funktionen. Schalte ein, was du brauchst. Die passenden Befehle kommen dann automatisch in die Konfigurationen."
+    },
     "test": {
       "title": "Testen",
       "intro": "Diese Liste ist aus deinem Plan entstanden. Damit prüfst du in Packet Tracer, ob dein Netz wirklich so funktioniert, wie du es geplant hast."
@@ -657,6 +661,50 @@
         "message": "Auf {{device}} ist das Routing abgeschaltet.",
         "fix": "Schalte es ein: ip routing"
       }
+    },
+    "P08": {
+      "title": "Geräte pro Port",
+      "explain": "Port-Security sperrt jedes Gerät, das über der erlaubten Zahl liegt. Ist sie zu klein, trifft das auch geplante Geräte.",
+      "limitTooLow": {
+        "message": "{{zone}} hat {{hosts}} Geräte, an {{ports}} Ports mit je {{limit}} erlaubten Geräten passen aber nicht alle.",
+        "fix": "Erhöhe die Geräte pro Port oder die Kabelanschlüsse."
+      }
+    },
+    "C11": {
+      "title": "Port-Security",
+      "explain": "Ohne diese Grenze kann jemand an einem Port beliebig viele Geräte anschließen.",
+      "off": {
+        "message": "Auf {{device}} ist Port-Security an diesen Ports nicht eingeschaltet: {{ports}}.",
+        "fix": "Stell an diesen Ports ein: switchport port-security"
+      },
+      "limit": {
+        "message": "{{port}} an {{device}} erlaubt {{actual}} Geräte, für {{zone}} geplant sind {{expected}}.",
+        "fix": "Korrigiere es: switchport port-security maximum {{expected}}"
+      }
+    },
+    "C12": {
+      "title": "DHCP-Snooping",
+      "explain": "Der Switch muss wissen, woher Adressvergaben kommen dürfen. Ist zu viel erlaubt, fehlt der Schutz. Ist zu wenig erlaubt, bekommt niemand eine Adresse.",
+      "off": {
+        "message": "Auf {{device}} ist DHCP-Snooping nicht eingeschaltet.",
+        "fix": "Schalte es ein: ip dhcp snooping"
+      },
+      "vlans": {
+        "message": "DHCP-Snooping auf {{device}} schützt VLAN {{vlans}} nicht.",
+        "fix": "Ergänze: ip dhcp snooping vlan {{vlans}}"
+      },
+      "trunk": {
+        "message": "{{port}} an {{device}} führt zu Router oder Switch, gilt aber nicht als vertrauenswürdig. DHCP-Antworten werden dort verworfen.",
+        "fix": "Stell an diesem Port ein: ip dhcp snooping trust"
+      },
+      "openPort": {
+        "message": "Auf {{device}} dürfen auch normale Ports Adressen verteilen: {{ports}}.",
+        "fix": "Stell an diesen Ports ein: no ip dhcp snooping trust"
+      },
+      "option82": {
+        "message": "{{device}} hängt eine Zusatzinfo (Option 82) an DHCP-Anfragen. Viele DHCP-Server verwerfen sie dann.",
+        "fix": "Schalte das ab: no ip dhcp snooping information option"
+      }
     }
   },
   "diagram": {
@@ -736,7 +784,7 @@
     },
     "accessPorts": {
       "title": "Ports für {{subject}}",
-      "text": "Hier werden Geräte angeschlossen. „mode access“ legt den Port auf genau ein VLAN fest, die Geräte merken davon nichts."
+      "text": "Hier werden Geräte angeschlossen. „mode access“ legt den Port auf genau ein VLAN fest, die Geräte merken davon nichts. Mit „port-security“ dürfen nur so viele Geräte an den Port, wie bei „maximum“ steht. „violation restrict“ sperrt nur die überzähligen, der Port bleibt an."
     },
     "unusedPorts": {
       "title": "Freie Ports",
@@ -769,6 +817,10 @@
     "ssh": {
       "title": "Fernzugriff",
       "text": "Regelt die Verwaltung über das Netz. „transport input ssh“ verbietet Telnet, das Passwörter im Klartext übertragen würde. „access-class“ lässt nur den Management-Bereich zu. „transport input none“ heißt: Der Fernzugriff ist abgeschaltet, weil im Plan SSH oder ein Management-Bereich fehlt."
+    },
+    "dhcpSnooping": {
+      "title": "Schutz vor fremden DHCP-Servern",
+      "text": "Der Switch prüft DHCP-Nachrichten in den aufgeführten VLANs. Antworten von DHCP-Servern nimmt er nur an Ports mit „ip dhcp snooping trust“ an, das sind die Trunks. Die letzte Zeile verhindert eine Zusatzinfo (Option 82), mit der ein Router die Anfragen verwerfen würde."
     }
   },
   "header": {
@@ -787,7 +839,7 @@
   "start": {
     "plan": {
       "title": "Planen",
-      "text": "In sechs Schritten beschreibst du dein Netz. Das Tool schlägt passende Werte vor."
+      "text": "In sieben Schritten beschreibst du dein Netz. Das Tool schlägt passende Werte vor."
     },
     "generate": {
       "title": "Konfigurationen holen",
@@ -899,6 +951,16 @@
         "text": "Die Einstellungen, mit denen das Gerät gerade arbeitet."
       }
     },
+    "extras": {
+      "mac": {
+        "name": "MAC-Adresse",
+        "text": "Die feste Nummer jeder Netzwerkkarte. Daran zählt der Switch, wie viele Geräte an einem Port hängen."
+      },
+      "rogueDhcp": {
+        "name": "Fremder DHCP-Server",
+        "text": "Ein Gerät, das ungefragt Adressen verteilt. Wer sie annimmt, hat kein Internet oder schickt seine Daten über das fremde Gerät."
+      }
+    },
     "test": {
       "ping": {
         "name": "Ping",
@@ -911,6 +973,21 @@
     }
   },
   "termsTitle": "Kurz erklärt",
+  "extras": {
+    "protection": "Schutz an den Switch-Ports",
+    "portSecurity": {
+      "title": "Port-Security: nur so viele Geräte pro Port wie geplant",
+      "text": "Steckt jemand heimlich einen eigenen Switch mit vielen Geräten an, sperrt der Port alle überzähligen Geräte. Die ersten arbeiten weiter.",
+      "limits": "So viele Geräte dürfen gleichzeitig an einem Port hängen:",
+      "limit": "Geräte pro Port in {{zone}}",
+      "limitHint": "Der Vorschlag ist 2, zum Beispiel für PC und Telefon. Hat ein Bereich mehr Geräte als Kabelanschlüsse, rechnet das Tool mit WLAN: Dann können alle Geräte über denselben Port kommen, deshalb ist die Zahl höher. Ohne WLAN trägst du besser 2 ein."
+    },
+    "dhcpSnooping": {
+      "title": "DHCP-Snooping: fremde DHCP-Server blockieren",
+      "text": "Bringt jemand einen WLAN-Router von zu Hause mit, verteilt der womöglich falsche Adressen. Der Switch nimmt Adressvergaben dann nur noch von den Kabeln zu Router und Switches an, nicht von normalen Ports.",
+      "models": "Für {{models}} haben wir keinen Beleg gefunden, dass DHCP-Snooping in Packet Tracer funktioniert. Bekommen PCs dort keine Adresse, schalte es wieder aus. Beim 2960 ist es belegt."
+    }
+  },
   "test": {
     "howTo": {
       "devices": {

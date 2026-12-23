@@ -3,7 +3,7 @@ import { openStep } from './helpers';
 
 test('leads from the start to a configuration with the suggested values', async ({ page }) => {
   await page.goto('./');
-  for (const step of ['Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Network diagram', 'Configurations']) {
+  for (const step of ['Zones', 'Internet', 'Devices', 'Access', 'Ports and links', 'Extra functions', 'Network diagram', 'Configurations']) {
     await page.getByRole('button', { name: `Next: ${step}`, exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: step })).toBeFocused();
   }
@@ -56,6 +56,24 @@ test('SSH can be switched off', async ({ page }) => {
   await expect(page.getByText('crypto key generate rsa')).toHaveCount(0);
   await openStep(page, 'Check');
   await expect(page.getByText('All checks passed.')).toHaveCount(2);
+});
+
+test('protection of the ports can be switched on and adjusted', async ({ page }) => {
+  await page.goto('./');
+  await openStep(page, 'Extra functions');
+  await page.getByRole('checkbox', { name: 'Port security' }).check();
+  await page.getByRole('checkbox', { name: 'DHCP snooping' }).check();
+  await page.getByLabel('Devices per port in GUEST').fill('3');
+  await page.getByLabel('Devices per port in GUEST').press('Enter');
+  await expect(page.getByText('GUEST has 30 devices')).toBeVisible();
+
+  await openStep(page, 'Configurations');
+  await page.getByRole('button', { name: 'SW-HQ-01' }).click();
+  const config = page.getByRole('region', { name: 'SW-HQ-01' });
+  await expect(config).toContainText('switchport port-security maximum 3');
+  await expect(config).toContainText('ip dhcp snooping vlan 10,20,99');
+  await openStep(page, 'Check');
+  await expect(page.getByText('All checks passed.')).toHaveCount(1);
 });
 
 test('invalid input and errors in the plan are explained', async ({ page }) => {

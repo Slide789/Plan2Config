@@ -1,4 +1,5 @@
 import { routingDevice, siteOf, type ProjectFile } from '../model';
+import { checkDhcpSnooping, checkPortSecurity } from './config-protection';
 import { checkAccessPorts } from './config-ports';
 import {
   checkAccessLists,
@@ -15,16 +16,17 @@ import { checkAddressing } from './plan-addressing';
 import { checkTopology } from './plan-topology';
 
 export * from './findings';
+export { activeChecks } from './active';
 export { readDevice, type DeviceState, type DeviceStates } from './context';
 
-/** Checks the plan itself: P01 to P07. */
+/** Checks the plan itself: P01 to P08. */
 export function checkPlan(project: ProjectFile): Finding[] {
   const site = siteOf(project);
   return [...checkAddressing(site), ...checkTopology(site)];
 }
 
 /**
- * Compares configurations with the plan: C01 to C10 and deviations D01 to D05.
+ * Compares configurations with the plan: C01 to C12 and deviations D01 to D05.
  * Works for generated configurations and for pasted output of real devices.
  */
 export function checkConfigs(project: ProjectFile, states: DeviceStates): Finding[] {
@@ -47,6 +49,8 @@ export function checkConfigs(project: ProjectFile, states: DeviceStates): Findin
       ...checkRemoteAccess(site, device, config),
       ...checkDeviations(site, device, config),
       ...checkAccessPorts(site, device, config),
+      ...checkPortSecurity(site, device, config),
+      ...checkDhcpSnooping(site, device, config),
     );
   }
   return findings.sort((a, b) => a.code.localeCompare(b.code));

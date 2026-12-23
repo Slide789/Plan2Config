@@ -53,6 +53,8 @@ const count = (max: number) => z.number().int().min(0, 'invalidNumber').max(max,
 export const hostsSchema = count(65000).min(1, 'invalidNumber');
 export const reserveSchema = count(500);
 export const wiredPortsSchema = count(500);
+/** 132 is the limit of the Catalyst 2950, newer models allow more. */
+export const portLimitSchema = count(132).min(1, 'invalidNumber');
 
 const idSchema = z.string().regex(/^[a-z][a-z0-9-]*$/, 'invalidId');
 const portNameSchema = z.string().regex(/^[A-Za-z]+\d+(\/\d+)*$/, 'invalidPort');
@@ -65,6 +67,8 @@ const zoneSchema = z.strictObject({
   hosts: hostsSchema,
   reservePercent: reserveSchema,
   wiredPorts: wiredPortsSchema,
+  /** Port security: devices allowed on one port. Without it, the value from portLimit() is used. */
+  portLimit: portLimitSchema.optional(),
   subnet: subnetSchema,
   gateway: ipSchema,
   dhcp: z.discriminatedUnion('enabled', [
@@ -132,6 +136,9 @@ const siteSchema = z
       .default({ native: 999, parking: 998 }),
     /** Remote access to the devices. Older project files do not have this field, there it was always on. */
     ssh: z.boolean().default(true),
+    /** Port security on all ports of the zones. */
+    portSecurity: z.boolean().optional(),
+    dhcpSnooping: z.boolean().optional(),
     wan: wanSchema,
     /** Only needed when a layer 3 switch routes between the VLANs. */
     transit: z

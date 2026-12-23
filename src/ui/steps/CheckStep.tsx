@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { hasRemoteAccess } from '../../core/model';
-import { checkConfigs, readDevice, type Finding, type FindingCode } from '../../core/verify';
-import { CheckList, CONFIG_CHECKS, PLAN_CHECKS } from '../CheckList';
+import { activeChecks, checkConfigs, readDevice, type Finding, type FindingCode } from '../../core/verify';
+import { CheckList } from '../CheckList';
 import { FindingList } from '../FindingList';
 import { HowTo } from '../HowTo';
 import type { ProjectState, StepProps } from '../project-state';
@@ -16,11 +16,13 @@ const NOTHING: Paste = { running: '', vlans: '' };
 
 export function CheckStep({ project, site, planFindings, configs, configFindings, stepLink }: StepProps) {
   const { t } = useTranslation();
+  const checks = activeChecks(site);
+  const isPlanCheck = (code: FindingCode) => code.startsWith('P');
   return (
     <>
-      <Report title={t('report.plan')} findings={planFindings} checks={PLAN_CHECKS} stepLink={stepLink} />
+      <Report title={t('report.plan')} findings={planFindings} checks={checks.filter(isPlanCheck)} stepLink={stepLink} />
       {configs.length > 0 && (
-        <Report title={t('report.configs')} findings={configFindings} checks={CONFIG_CHECKS} />
+        <Report title={t('report.configs')} findings={configFindings} checks={checks.filter((code) => !isPlanCheck(code))} />
       )}
       <section>
         <h2>{t('report.device')}</h2>

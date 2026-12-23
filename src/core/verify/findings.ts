@@ -30,6 +30,7 @@ export const FINDING_VARIANTS = {
     'wrongLinkType',
   ],
   P07: ['unknownPort', 'usedTwice', 'noWanPort', 'needsModule'],
+  P08: ['limitTooLow'],
   C01: ['missing', 'notTrunk'],
   C02: ['missing', 'notCheckable'],
   C03: ['mismatch', 'notPlanned'],
@@ -40,6 +41,8 @@ export const FINDING_VARIANTS = {
   C08: ['inside', 'outside'],
   C09: ['missing', 'direction', 'undefinedList', 'tooOpen', 'tooStrict', 'notCheckable'],
   C10: ['telnet', 'noAccessClass', 'accessClassOpen', 'accessClassBlocks', 'shouldBeOff', 'noVty'],
+  C11: ['off', 'limit'],
+  C12: ['off', 'vlans', 'trunk', 'openPort', 'option82'],
   // Deviations from the plan that a real device can have in addition.
   D01: ['hostname'],
   D02: ['wrongVlan', 'notAccess', 'shutdown', 'unusedOpen'],

@@ -43,7 +43,8 @@ describe.each(NETWORK_NAMES)('%s', (name) => {
       // Traffic inside one network does not pass an access list.
       ({ kind, command }) => kind !== 'address' && !switchAddresses.includes(command.split(' ').at(-1)!),
     );
-    expect(tests.length).toBeGreaterThan(15);
+    // The smallest networks have three zones.
+    expect(tests.length).toBeGreaterThan(10);
     for (const item of tests) expect(passes(project, item), item.id).toBe(item.works);
   });
 

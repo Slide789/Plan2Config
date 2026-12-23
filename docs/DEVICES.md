@@ -65,6 +65,21 @@ Left out:
 [3400ds]: https://www.cisco.com/c/en/us/products/collateral/switches/catalyst-ie3400-rugged-series/cat-ie3400-rugged-series-ds.html
 [3400hw]: https://www.cisco.com/c/en/us/td/docs/switches/lan/cisco_ie3X00/Hardware/installation/guide/b_ie3x00_hig.pdf
 
+## Optional functions in Packet Tracer
+
+Read on 2026-12-23. The owner has not tested any of these functions yet.
+
+| Function | What sources show |
+|---|---|
+| Port security with `maximum` and `violation restrict` | used in a [Packet Tracer lab][l116] of the CCNA course |
+| DHCP snooping | used in the [same lab][l116]. The author of a [practice lab][snoop] could configure it on the 2960 and the 3650, but it only worked on the 2960 (`dhcpSnoopingConfirmed` in the profile) |
+| `no ip dhcp snooping information option` | used in a [second practice lab][snoop2]; without it the request carries option 82 |
+| `ip dhcp snooping limit rate` | [not supported][snoop] in Packet Tracer 8.0, so Plan2Config does not use it |
+
+[l116]: https://itexamanswers.net/11-6-1-packet-tracer-switch-security-configuration-instructions-answer.html
+[snoop]: https://blog.certskills.com/clab343/
+[snoop2]: https://www.certskills.com/clab344/
+
 ## Notes
 
 - All six devices also list a `Vlan1` interface that is administratively down.

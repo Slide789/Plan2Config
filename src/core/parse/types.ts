@@ -9,6 +9,7 @@ export interface ParsedConfig {
   vlans: Record<number, string>;
   /** False if the text contained no information about VLANs, which is normal in VTP server mode. */
   vlansKnown: boolean;
+  dhcpSnooping: { enabled: boolean; vlans: number[]; option82: boolean };
   dhcpPools: ParsedPool[];
   dhcpExcluded: { from: string; to: string }[];
   /** Key: name or number. Existing but empty lists are possible. */
@@ -32,6 +33,10 @@ export interface ParsedInterface {
   nativeVlan?: number;
   /** Undefined means that all VLANs are allowed. */
   allowedVlans?: number[];
+  portSecurity?: boolean;
+  /** Undefined means 1, the default of the devices. */
+  portSecurityMaximum?: number;
+  dhcpSnoopingTrust?: boolean;
 }
 
 export interface ParsedPool {

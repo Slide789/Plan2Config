@@ -5,6 +5,7 @@ import {
   gatewayRouter,
   linksOf,
   linkTypeBetween,
+  portLimit,
   routingDevice,
   wanPort,
   type Site,
@@ -29,6 +30,17 @@ function checkPortCount(site: Site): Finding[] {
       .reduce((sum, assignment) => sum + assignedPorts(assignment).length, 0);
     return assigned < zone.wiredPorts
       ? [finding('P05', 'zoneShort', 'warning', { zone: zone.name, planned: zone.wiredPorts, assigned })]
+      : [];
+  });
+}
+
+/** P08: port security would lock out planned devices. */
+function checkPortLimits(site: Site): Finding[] {
+  if (!site.portSecurity) return [];
+  return site.zones.flatMap((zone) => {
+    const limit = portLimit(zone);
+    return zone.wiredPorts > 0 && limit * zone.wiredPorts < zone.hosts
+      ? [finding('P08', 'limitTooLow', 'warning', { zone: zone.name, limit, ports: zone.wiredPorts, hosts: zone.hosts })]
       : [];
   });
 }
@@ -127,4 +139,5 @@ export const checkTopology = (site: Site): Finding[] => [
   ...checkPortCount(site),
   ...checkRouting(site),
   ...checkPorts(site),
+  ...checkPortLimits(site),
 ];

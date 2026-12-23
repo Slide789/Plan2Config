@@ -12,7 +12,8 @@
     "needsIpRoutingCommand": false,
     "needsTrunkEncapsulation": false,
     "nat": false,
-    "dhcpServer": false
+    "dhcpServer": false,
+    "dhcpSnoopingConfirmed": true
   },
   "portsConfirmed": true,
   "verifiedIn": null

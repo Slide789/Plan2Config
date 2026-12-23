@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "name": "Demo Protected",
+    "domain": "example.internal"
+  },
+  "sites": [
+    {
+      "id": "hq",
+      "name": "HQ",
+      "addressing": {
+        "supernet": "10.10.0.0/16",
+        "mode": "readable"
+      },
+      "vlans": {
+        "native": 999,
+        "parking": 998
+      },
+      "ssh": true,
+      "wan": {
+        "type": "static",
+        "address": "203.0.113.2/30",
+        "gateway": "203.0.113.1"
+      },
+      "zones": [
+        {
+          "id": "office",
+          "name": "OFFICE",
+          "role": "user",
+          "vlan": 10,
+          "hosts": 12,
+          "reservePercent": 30,
+          "wiredPorts": 16,
+          "subnet": "10.10.10.0/24",
+          "gateway": "10.10.10.1",
+          "dhcp": {
+            "enabled": true,
+            "start": "10.10.10.51",
+            "end": "10.10.10.254",
+            "dns": [
+              "9.9.9.9"
+            ]
+          },
+          "internet": true
+        },
+        {
+          "id": "guest",
+          "name": "GUEST",
+          "role": "guest",
+          "vlan": 20,
+          "hosts": 30,
+          "reservePercent": 30,
+          "wiredPorts": 2,
+          "subnet": "10.10.20.0/24",
+          "gateway": "10.10.20.1",
+          "dhcp": {
+            "enabled": true,
+            "start": "10.10.20.51",
+            "end": "10.10.20.254",
+            "dns": [
+              "9.9.9.9"
+            ]
+          },
+          "internet": true
+        },
+        {
+          "id": "mgmt",
+          "name": "MGMT",
+          "role": "management",
+          "vlan": 99,
+          "hosts": 2,
+          "reservePercent": 30,
+          "wiredPorts": 3,
+          "subnet": "10.10.99.0/24",
+          "gateway": "10.10.99.1",
+          "dhcp": {
+            "enabled": false
+          },
+          "internet": false
+        }
+      ],
+      "access": [
+        {
+          "from": "mgmt",
+          "to": "office",
+          "mode": "oneWay"
+        }
+      ],
+      "devices": [
+        {
+          "id": "rt1",
+          "profile": "isr-1941",
+          "hostname": "RT-HQ-01",
+          "role": "gateway"
+        },
+        {
+          "id": "sw1",
+          "profile": "c2960-24tt",
+          "hostname": "SW-HQ-01",
+          "role": "access",
+          "managementIp": "10.10.99.11"
+        },
+        {
+          "id": "sw2",
+          "profile": "c2960-24tt",
+          "hostname": "SW-HQ-02",
+          "role": "access",
+          "managementIp": "10.10.99.12"
+        }
+      ],
+      "links": [
+        {
+          "type": "trunk",
+          "a": {
+            "device": "rt1",
+            "port": "GigabitEthernet0/1"
+          },
+          "b": {
+            "device": "sw1",
+            "port": "GigabitEthernet0/1"
+          }
+        },
+        {
+          "type": "trunk",
+          "a": {
+            "device": "sw1",
+            "port": "GigabitEthernet0/2"
+          },
+          "b": {
+            "device": "sw2",
+            "port": "GigabitEthernet0/1"
+          }
+        }
+      ],
+      "portAssignments": [
+        {
+          "device": "sw1",
+          "prefix": "FastEthernet0/",
+          "from": 1,
+          "to": 16,
+          "zone": "office"
+        },
+        {
+          "device": "sw1",
+          "prefix": "FastEthernet0/",
+          "from": 17,
+          "to": 18,
+          "zone": "guest"
+        },
+        {
+          "device": "sw1",
+          "prefix": "FastEthernet0/",
+          "from": 19,
+          "to": 21,
+          "zone": "mgmt"
+        }
+      ],
+      "portSecurity": true,
+      "dhcpSnooping": true
+    }
+  ],
+  "siteLinks": []
+}
