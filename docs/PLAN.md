@@ -36,7 +36,7 @@ Plan2Config ist eine Webseite, mit der man ein Cisco-Netzwerk plant, daraus die 
 5. **Access:** Tabelle, welcher Bereich welchen erreichen darf
 6. **Ports & Links:** vorgeschlagene Portbelegung und Verkabelung
 
-Danach folgen Netzplan, Configs und Prüfbericht.
+Danach folgen Netzplan, Configs, Prüfbericht und eine Checkliste mit Tests für Packet Tracer.
 
 Gerätezahl und Kabelanschlüsse sind getrennte Angaben: Die Gerätezahl bestimmt die Größe des Subnetzes, die Anschlüsse bestimmen die Ports. Ein WLAN mit 60 Geräten braucht nur wenige Ports.
 
