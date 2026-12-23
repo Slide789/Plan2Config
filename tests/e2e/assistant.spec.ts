@@ -43,6 +43,20 @@ test('changes appear in the configuration', async ({ page }) => {
   await expect(config).toContainText('permit ip 10.10.30.0 0.0.0.255 10.10.10.0 0.0.0.255');
 });
 
+test('SSH can be switched off', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.getByLabel('Domain name')).toBeVisible();
+  await page.getByRole('checkbox', { name: 'Remote access with SSH' }).uncheck();
+  await expect(page.getByLabel('Domain name')).toBeHidden();
+
+  await openStep(page, 'Configurations');
+  await expect(page.getByRole('region', { name: 'RT-HQ-01' })).toContainText('transport input none');
+  await expect(page.getByRole('heading', { name: 'Last step: passwords and saving' })).toBeVisible();
+  await expect(page.getByText('crypto key generate rsa')).toHaveCount(0);
+  await openStep(page, 'Check');
+  await expect(page.getByText('All checks passed.')).toHaveCount(2);
+});
+
 test('invalid input and errors in the plan are explained', async ({ page }) => {
   await page.goto('./');
   await page.getByLabel('Private address range').fill('8.8.0.0/16');

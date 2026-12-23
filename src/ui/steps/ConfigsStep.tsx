@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { manualSteps, type DeviceConfig } from '../../core/generate';
-import { managementZone } from '../../core/model';
+import { hasRemoteAccess } from '../../core/model';
 import { profileOf } from '../../core/profiles';
 import { ConfigText } from '../ConfigText';
 import { downloadText, toFileName } from '../download';
@@ -30,7 +30,7 @@ export function ConfigsStep({ project, site, configs }: ProjectState) {
     downloadText(`${toFileName(project.project.name)}-configs.txt`, text);
   };
 
-  const remoteAccess = managementZone(site) !== undefined;
+  const remoteAccess = hasRemoteAccess(site);
   const manualTopics = [
     ['enable', 'enable secret'],
     ['username', 'username admin secret'],
@@ -77,7 +77,7 @@ export function ConfigsStep({ project, site, configs }: ProjectState) {
         {explanations ? <ExplainedConfig config={current} /> : <ConfigText text={current.text} />}
       </section>
       <section>
-        <h2>{t('configs.manual')}</h2>
+        <h2>{remoteAccess ? t('configs.manual') : t('configs.manualWithoutSsh')}</h2>
         <p>{t('configs.manualIntro')}</p>
         <ConfigText text={manualSteps(remoteAccess).join('\n')} />
         {explanations && (

@@ -69,8 +69,10 @@
   },
   "project": {
     "name": "Project name",
+    "ssh": "Remote access with SSH (optional)",
+    "sshHint": "Lets you manage router and switches over the network. Without it, you only reach them with the console cable, in Packet Tracer with the tab \"CLI\".",
     "domain": "Domain name",
-    "domainHint": "An internal name for your network. The devices need it for the SSH key.",
+    "domainHint": "An internal name for your network. The devices only need it for the SSH key. You do not have to buy a domain.",
     "supernet": "Private address range",
     "supernetHint": "Every zone gets its own part of this range. The suggestion works for most offices.",
     "mode": "How large should the subnets be?",
@@ -141,7 +143,7 @@
     "less": "Remove one {{model}}",
     "count": "Number of {{model}}",
     "managementIp": "Address for management",
-    "managementIpHint": "You reach the switch over SSH at this address.",
+    "managementIpHint": "The switch has this address in the management zone, for example for SSH or ping.",
     "models": {
       "isr-1941": "2 gigabit ports: one for the internet, one for your network.",
       "isr-2911": "3 gigabit ports: like the 1941, plus one spare.",
@@ -203,6 +205,7 @@
     "copy": "Copy configuration",
     "copied": "Copied",
     "manual": "Last step: passwords, SSH key and saving",
+    "manualWithoutSsh": "Last step: passwords and saving",
     "manualIntro": "Type these commands on every device by hand. Replace the parts in angle brackets with your own passwords. The tool never stores passwords, so they are not part of the configuration.",
     "download": "Download configuration",
     "downloadAll": "Download all",
@@ -221,7 +224,7 @@
       },
       "finish": {
         "title": "Set passwords and save",
-        "text": "Finally, type the commands at the bottom of this page. Without them SSH does not work, and everything is lost after a restart."
+        "text": "Finally, type the commands at the bottom of this page. Without them the device has no passwords, SSH does not work if you use it, and everything is lost after a restart."
       }
     },
     "sameAs": "Same principle as for {{first}} above, here with the values for {{subject}}.",
@@ -575,8 +578,8 @@
         "fix": "Permit the whole management subnet in this list."
       },
       "shouldBeOff": {
-        "message": "{{line}} on {{device}} is open, but the plan has no management zone.",
-        "fix": "Add a management zone or set: transport input none"
+        "message": "{{line}} on {{device}} is open, but the plan does not allow remote access.",
+        "fix": "Set: transport input none. If you want SSH, switch it on in the step \"Project\" and add a management zone."
       },
       "noVty": {
         "message": "The text for {{device}} contains no \"line vty\" section.",
@@ -681,7 +684,7 @@
   "explain": {
     "basics": {
       "title": "Basics",
-      "text": "The first command gives the device its name. \"service password-encryption\" makes simple passwords in the configuration unreadable. \"no ip domain-lookup\" avoids delays after typing errors. The domain name is needed for the SSH key."
+      "text": "The first command gives the device its name. \"service password-encryption\" makes simple passwords in the configuration unreadable. \"no ip domain-lookup\" avoids delays after typing errors. With SSH there is also a domain name, because the SSH key needs it."
     },
     "vlans": {
       "title": "Create VLANs",
@@ -729,7 +732,7 @@
     },
     "managementAddress": {
       "title": "Management address",
-      "text": "A layer 2 switch does not need an address to forward frames. This one is only for administering it over SSH."
+      "text": "A layer 2 switch does not need an address to forward frames. This one is only for reaching the switch itself, for example with ping or SSH."
     },
     "defaultGateway": {
       "title": "Gateway of the switch",
@@ -753,7 +756,7 @@
     },
     "ssh": {
       "title": "Remote access",
-      "text": "Allows administration over the network. \"transport input ssh\" forbids Telnet, which would send passwords as plain text. \"access-class\" only lets the management zone in. Without a management zone, remote access is off."
+      "text": "Allows administration over the network. \"transport input ssh\" forbids Telnet, which would send passwords as plain text. \"access-class\" only lets the management zone in. \"transport input none\" means that remote access is off, because the plan has no SSH or no management zone."
     }
   },
   "header": {
@@ -817,7 +820,7 @@
       },
       "management": {
         "name": "Management",
-        "text": "The zone for you as the administrator. Only from here can you reach router and switches over SSH."
+        "text": "The zone for you as the administrator. If SSH is on, you can reach router and switches only from here."
       },
       "gateway": {
         "name": "Gateway",

@@ -205,6 +205,7 @@ export function proposeProject(input: PlanInput): ProjectFile {
     name: 'HQ',
     addressing: { supernet: input.supernet, mode: input.mode ?? 'readable' },
     vlans: { native: 999, parking: 998 },
+    ssh: true,
     wan: input.wan,
     zones: [],
     access: [],

@@ -92,6 +92,18 @@ describe('incomplete input', () => {
     expect(findings).toContain('C10 noVty');
   });
 
+  test('with SSH switched off only closed lines are correct', () => {
+    for (const name of NETWORK_NAMES) {
+      const project = network(name);
+      const withSsh = generateConfigs(project);
+      siteOf(project).ssh = false;
+      const states = (configs: typeof withSsh) =>
+        Object.fromEntries(configs.map(({ device, text }) => [device.id, readDevice(text)]));
+      expect(checkConfigs(project, states(generateConfigs(project)))).toEqual([]);
+      expect(new Set(names(checkConfigs(project, states(withSsh))))).toEqual(new Set(['C10 shouldBeOff']));
+    }
+  });
+
   test('without a management zone open lines are reported', () => {
     const { small } = NETWORK_INPUTS;
     const project = proposeProject({ ...small, zones: small.zones.slice(0, 3), access: [] });

@@ -11,7 +11,7 @@ Plan a Cisco network, generate the configuration for every device and check it a
 ## What it does
 
 1. **Plan.** An assistant asks for zones such as office, guests or servers, the internet connection, the devices and who may reach whom. It suggests VLANs, subnets, DHCP ranges, ports and links. Every value can be changed.
-2. **Generate.** Each router and switch gets a complete configuration: VLANs, trunks, routing, DHCP, access lists, NAT and SSH. Each block comes with an explanation, which can be switched off.
+2. **Generate.** Each router and switch gets a complete configuration: VLANs, trunks, routing, DHCP, access lists, NAT and, if you want it, SSH. Each block comes with an explanation, which can be switched off.
 3. **Check.** The plan and the generated configurations are checked for typical mistakes, for example a VLAN missing on a trunk or an access list in the wrong direction. You can also paste `show running-config` from a real device and compare it with the plan.
 
 The user interface is available in English and German.

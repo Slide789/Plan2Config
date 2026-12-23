@@ -6,7 +6,7 @@ import { aclBlocks, aclName, basicsBlock, dhcpBlocks, natBlocks, sshBlock } from
 export const zoneMask = (zone: Zone): string => netmask(parseSubnet(zone.subnet).prefix);
 
 export function routerBlocks(site: Site, device: Device, domain: string): ConfigBlock[] {
-  const blocks = [basicsBlock(device.hostname, domain), wanBlock(site)];
+  const blocks = [basicsBlock(site, device.hostname, domain), wanBlock(site)];
   const routesVlans = !site.devices.some((candidate) => candidate.role === 'core');
 
   for (const { own, peer } of linksOf(site, device.id)) {

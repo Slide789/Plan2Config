@@ -29,7 +29,7 @@ Plan2Config ist eine Webseite, mit der man ein Cisco-Netzwerk plant, daraus die 
 
 ## 3. Der Assistent
 
-1. **Project:** Name, privater IP-Bereich, Domainname
+1. **Project:** Name, privater IP-Bereich, SSH an oder aus (Standard: an), Domainname nur mit SSH
 2. **Zones:** Bereiche mit Rolle (User, Guest, Server, Management), Gerätezahl, Reserve und Anzahl der Kabelanschlüsse
 3. **Internet:** feste IP oder DHCP vom Provider
 4. **Devices:** Modelle und Anzahl anhaken
@@ -84,7 +84,7 @@ Reihenfolge der Regeln, eingehend am Gateway jedes Bereichs:
 5. alle übrigen internen Netze sperren
 6. Internet erlauben, falls gewünscht
 
-SSH auf die Geräte ist zusätzlich mit `access-class` auf den Management-Bereich beschränkt.
+SSH auf die Geräte ist zusätzlich mit `access-class` auf den Management-Bereich beschränkt. SSH ist abschaltbar. Dann entfallen Domainname, SSH-Regeln und SSH-Schlüssel, und `transport input none` sperrt den Fernzugriff ganz.
 
 ## 5. Geräteprofile
 
@@ -275,7 +275,7 @@ Jede Meldung hat eine Nummer, eine Stufe (Error, Warning, Hint), eine Erklärung
 | C07 | Netz mit Internetzugang fehlt in der NAT-Regel |
 | C08 | `ip nat inside` oder `ip nat outside` fehlt |
 | C09 | ACL fehlt am Interface, hat die falsche Richtung oder widerspricht der Zugriffstabelle |
-| C10 | Telnet ist erlaubt oder SSH nicht auf Management beschränkt |
+| C10 | Telnet ist erlaubt, SSH nicht auf Management beschränkt oder trotz Abschaltung im Plan offen |
 
 **Echtes Gerät (eingefügte Ausgabe)**
 

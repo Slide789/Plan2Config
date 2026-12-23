@@ -16,6 +16,7 @@
         "native": 999,
         "parking": 998
       },
+      "ssh": true,
       "wan": {
         "type": "dhcp"
       },

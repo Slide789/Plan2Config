@@ -8,7 +8,7 @@ import { aclBlocks, aclName, basicsBlock, dhcpBlocks, sshBlock } from './service
 export function switchBlocks(site: Site, device: Device, domain: string): ConfigBlock[] {
   const { features } = profileOf(device);
   const routesVlans = device.role === 'core';
-  const blocks = [basicsBlock(device.hostname, domain), vlanBlock(site)];
+  const blocks = [basicsBlock(site, device.hostname, domain), vlanBlock(site)];
   if (routesVlans && features.needsIpRoutingCommand) blocks.push(block('ipRouting', ['ip routing']));
 
   for (const { link, own, peer } of linksOf(site, device.id)) {

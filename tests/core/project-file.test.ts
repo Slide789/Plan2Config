@@ -25,6 +25,12 @@ describe('project file', () => {
     expect(loadProject(saveProject(project))).toEqual({ ok: true, project });
   });
 
+  test('SSH is on in files without the setting and can be switched off', () => {
+    expect(siteOf(exampleProject()).ssh).toBe(true);
+    const project = exampleProject((site) => (site.ssh = false));
+    expect(loadProject(saveProject(project))).toEqual({ ok: true, project });
+  });
+
   test('reports broken JSON and newer versions', () => {
     expect(loadProject('{')).toMatchObject({ ok: false, reason: 'notJson' });
     expect(loadProject('null')).toMatchObject({ ok: false, reason: 'invalid' });

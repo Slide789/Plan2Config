@@ -1,6 +1,6 @@
 // Services of the device that routes between the VLANs, plus NAT and SSH.
 import { firstHost, formatIp, lastHost, netmask, parseIp, parseSubnet, wildcard } from '../ip';
-import { managementZone, wanPort, type Site, type Zone } from '../model';
+import { hasRemoteAccess, managementZone, wanPort, type Site, type Zone } from '../model';
 import { block, type ConfigBlock } from './blocks';
 
 /** Subnet and wildcard mask as used in access lists, for example "10.10.10.0 0.0.0.255". */
@@ -51,7 +51,7 @@ export function aclBlocks(site: Site): ConfigBlock[] {
     const lines = [`ip access-list extended ${aclName(zone)}`];
     if (zone.dhcp.enabled) lines.push(' permit udp any eq 68 any eq 67');
     lines.push(` permit icmp ${own} host ${zone.gateway}`);
-    if (zone.role === 'management') {
+    if (site.ssh && zone.role === 'management') {
       // Without these lines the last deny would also block SSH to the devices themselves.
       lines.push(` permit tcp ${own} host ${zone.gateway} eq 22`);
       if (site.transit) lines.push(` permit tcp ${own} host ${site.transit.routerAddress} eq 22`);
@@ -89,21 +89,22 @@ export function natBlocks(site: Site): ConfigBlock[] {
   ];
 }
 
-export function basicsBlock(hostname: string, domain: string): ConfigBlock {
+export function basicsBlock(site: Site, hostname: string, domain: string): ConfigBlock {
   return block('basics', [
     `hostname ${hostname}`,
     'service password-encryption',
     'no ip domain-lookup',
-    `ip domain-name ${domain}`,
+    // Only the SSH key needs the domain name.
+    ...(site.ssh ? [`ip domain-name ${domain}`] : []),
   ]);
 }
 
-/** Remote access: SSH only, and only from the management zones. */
+/** Remote access: SSH only, and only from the management zones. Otherwise it is off. */
 export function sshBlock(site: Site): ConfigBlock {
-  const zones = site.zones.filter((zone) => zone.role === 'management');
-  if (zones.length === 0) {
+  if (!hasRemoteAccess(site)) {
     return block('ssh', ['line vty 0 15', ' login local', ' transport input none']);
   }
+  const zones = site.zones.filter((zone) => zone.role === 'management');
   return block('ssh', [
     'ip access-list standard SSH-ACCESS',
     ...zones.map((zone) => ` permit ${aclNet(zone.subnet)}`),

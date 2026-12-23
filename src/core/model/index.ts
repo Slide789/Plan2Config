@@ -47,5 +47,8 @@ export function requiredHosts(site: Site, zoneId: string): number {
   return Math.ceil((zone.hosts * (100 + zone.reservePercent)) / 100) + managedSwitches;
 }
 
+/** SSH needs a management zone, because only that zone may reach the devices. */
+export const hasRemoteAccess = (site: Site): boolean => site.ssh && managementZone(site) !== undefined;
+
 /** The first management zone holds the management addresses of the switches. */
 export const managementZone = (site: Site) => site.zones.find((zone) => zone.role === 'management');

@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { hasRemoteAccess } from '../../core/model';
 import { checkConfigs, readDevice, type Finding, type FindingCode } from '../../core/verify';
 import { CheckList, CONFIG_CHECKS, PLAN_CHECKS } from '../CheckList';
 import { FindingList } from '../FindingList';
@@ -122,7 +123,7 @@ function DeviceCheck({ project, site }: Pick<ProjectState, 'project' | 'site'>) 
             <h2>{t('report.checklist')}</h2>
             <p>{t('report.checklistIntro')}</p>
             <ul className="plain-list">
-              {(['rsa', 'version', 'users', 'saved'] as const).map((item) => (
+              {([...(hasRemoteAccess(site) ? (['rsa', 'version'] as const) : []), 'users', 'saved'] as const).map((item) => (
                 <li key={item}>{t(`report.manual.${item}`)}</li>
               ))}
             </ul>
