@@ -43,8 +43,12 @@ export function checkDhcpSnooping(site: Site, device: Device, config: ParsedConf
     findings.push(finding('C12', 'vlans', 'error', { ...params, vlans: missing.join(',') }, device.id));
   }
   for (const { link, own } of linksOf(site, device.id)) {
-    if (link.type === 'trunk' && !config.interfaces[own.port]?.dhcpSnoopingTrust) {
-      findings.push(finding('C12', 'trunk', 'error', { ...params, port: own.port }, device.id));
+    if (link.type !== 'trunk') continue;
+    // In an EtherChannel the setting of the port channel counts.
+    const group = config.interfaces[own.port]?.channelGroup?.number;
+    const port = group === undefined ? own.port : `Port-channel${group}`;
+    if (!config.interfaces[port]?.dhcpSnoopingTrust && !findings.some(({ params: { port: known } }) => known === port)) {
+      findings.push(finding('C12', 'trunk', 'error', { ...params, port }, device.id));
     }
   }
   const trusted = portsOfZones(site, device)

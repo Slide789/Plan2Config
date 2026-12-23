@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { loadProject, saveProject, siteOf, type Site } from '../../src/core/model';
+import { bundlesOf, loadProject, saveProject, siteOf, type Site } from '../../src/core/model';
 import {
   addZone,
   assignPort,
@@ -8,6 +8,7 @@ import {
   replan,
   resetToSuggestions,
   setDeviceCount,
+  setDoubleLinks,
   suggestHostAddresses,
   suggestVlan,
 } from '../../src/core/planner';
@@ -140,6 +141,20 @@ describe('replan', () => {
 });
 
 describe('editing', () => {
+  test('setDoubleLinks bundles cables of the same speed and can be undone', () => {
+    const site = siteOf(network('medium'));
+    const doubled = setDoubleLinks(site, true);
+    expect(links(doubled).slice(1)).toEqual([
+      'trunk sw1 FastEthernet0/24 - sw2 FastEthernet0/24',
+      'trunk sw1 FastEthernet0/23 - sw2 FastEthernet0/23',
+      'trunk sw2 GigabitEthernet0/1 - sw3 GigabitEthernet0/1',
+      'trunk sw2 GigabitEthernet0/2 - sw3 GigabitEthernet0/2',
+    ]);
+    expect(doubled.links.map(({ bundle }) => bundle)).toEqual([undefined, 1, 1, 2, 2]);
+    expect(bundlesOf(doubled, 'sw2').map(({ channel, peer }) => [channel, peer])).toEqual([[1, 'sw1'], [2, 'sw3']]);
+    expect(setDoubleLinks(doubled, false)).toEqual({ ...site, doubleLinks: false });
+  });
+
   test('assignPort splits and merges ranges', () => {
     const site = siteOf(exampleProject());
     const split = assignPort(site, 'sw1', 'FastEthernet0/4', null);

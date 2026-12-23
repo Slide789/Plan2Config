@@ -1,5 +1,16 @@
 import { netmask, parseSubnet } from '../ip';
-import { assignedPorts, deviceOf, linksOf, managementZone, portLimit, type Device, type Site } from '../model';
+import {
+  assignedPorts,
+  bundlesOf,
+  deviceOf,
+  linksOf,
+  managementZone,
+  portLimit,
+  rootCandidates,
+  type Bundle,
+  type Device,
+  type Site,
+} from '../model';
 import { portsOf, profileOf } from '../profiles';
 import { block, type ConfigBlock } from './blocks';
 import { zoneMask } from './router';
@@ -8,16 +19,20 @@ import { aclBlocks, aclName, basicsBlock, dhcpBlocks, sshBlock } from './service
 export function switchBlocks(site: Site, device: Device, domain: string): ConfigBlock[] {
   const { features } = profileOf(device);
   const routesVlans = device.role === 'core';
-  const blocks = [basicsBlock(site, device.hostname, domain), vlanBlock(site), ...dhcpSnoopingBlocks(site)];
+  const blocks = [basicsBlock(site, device.hostname, domain), vlanBlock(site), ...spanningTreeBlocks(site, device), ...dhcpSnoopingBlocks(site)];
   if (routesVlans && features.needsIpRoutingCommand) blocks.push(block('ipRouting', ['ip routing']));
 
   for (const { link, own, peer } of linksOf(site, device.id)) {
+    if (link.bundle !== undefined) continue;
     const peerName = deviceOf(site, peer.device).hostname;
     blocks.push(
       link.type === 'routed'
         ? transitBlock(site, own.port, peerName)
         : trunkBlock(site, own.port, peerName, features.needsTrunkEncapsulation),
     );
+  }
+  for (const bundle of bundlesOf(site, device.id)) {
+    blocks.push(bundleBlock(site, bundle, features.needsTrunkEncapsulation));
   }
   blocks.push(...accessPortBlocks(site, device), ...unusedPortBlocks(site, device));
 
@@ -67,16 +82,58 @@ function trunkBlock(site: Site, port: string, peerName: string, needsEncapsulati
     [
       `interface ${port}`,
       ` description Trunk to ${peerName}`,
-      ...(needsEncapsulation ? [' switchport trunk encapsulation dot1q'] : []),
-      ' switchport mode trunk',
-      ` switchport trunk native vlan ${site.vlans.native}`,
-      ` switchport trunk allowed vlan ${zoneVlans(site) || 'none'}`,
-      ' switchport nonegotiate',
-      ...(site.dhcpSnooping ? [' ip dhcp snooping trust'] : []),
+      ...trunkLines(site, needsEncapsulation),
       ' no shutdown',
     ],
     port,
   );
+}
+
+const trunkLines = (site: Site, needsEncapsulation: boolean): string[] => [
+  ...(needsEncapsulation ? [' switchport trunk encapsulation dot1q'] : []),
+  ' switchport mode trunk',
+  ` switchport trunk native vlan ${site.vlans.native}`,
+  ` switchport trunk allowed vlan ${zoneVlans(site) || 'none'}`,
+  ' switchport nonegotiate',
+  ...(site.dhcpSnooping ? [' ip dhcp snooping trust'] : []),
+];
+
+/** All ports of an EtherChannel and the port channel itself need the same trunk settings. */
+function bundleBlock(site: Site, { channel, ports, peer }: Bundle, needsEncapsulation: boolean): ConfigBlock {
+  const description = ` description Bundle to ${deviceOf(site, peer).hostname}`;
+  const trunk = trunkLines(site, needsEncapsulation);
+  return block(
+    'bundle',
+    [
+      ...ports.flatMap((port) => [
+        `interface ${port}`,
+        description,
+        ...trunk,
+        ` channel-group ${channel} mode active`,
+        ' no shutdown',
+      ]),
+      `interface Port-channel${channel}`,
+      description,
+      ...trunk,
+      ' no shutdown',
+    ],
+    `Port-channel${channel}`,
+  );
+}
+
+/** The first two switches get a better (lower) priority than the default of 32768. */
+const ROOT_PRIORITIES = [24576, 28672];
+
+function spanningTreeBlocks(site: Site, device: Device): ConfigBlock[] {
+  if (!site.spanningTree) return [];
+  const priority = ROOT_PRIORITIES[rootCandidates(site).findIndex(({ id }) => id === device.id)];
+  const vlans = zoneVlans(site);
+  return [
+    block('spanningTree', [
+      'spanning-tree mode rapid-pvst',
+      ...(priority && vlans ? [`spanning-tree vlan ${vlans} priority ${priority}`] : []),
+    ]),
+  ];
 }
 
 function transitBlock(site: Site, port: string, peerName: string): ConfigBlock {
@@ -111,6 +168,7 @@ function accessPortBlocks(site: Site, device: Device): ConfigBlock[] {
           ' switchport mode access',
           ` switchport access vlan ${zone.vlan}`,
           ...(site.portSecurity ? portSecurityLines(portLimit(zone)) : []),
+          ...(site.spanningTree ? [' spanning-tree portfast', ' spanning-tree bpduguard enable'] : []),
           ' no shutdown',
         ],
         zone.name,

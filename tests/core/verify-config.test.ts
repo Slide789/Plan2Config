@@ -72,6 +72,15 @@ describe('faults', () => {
   });
 });
 
+test('in a bundle the port channel has to be trusted for DHCP', () => {
+  const project = network('redundant');
+  siteOf(project).dhcpSnooping = true;
+  const texts = Object.fromEntries(generateConfigs(project).map(({ device, text }) => [device.id, text]));
+  expect(checkConfigs(project, read(texts))).toEqual([]);
+  const faulty = texts['sw2']!.replace(/(interface Port-channel1\n(?: .*\n)*?) ip dhcp snooping trust\n/, '$1');
+  expect(names(checkConfigs(project, read({ ...texts, sw2: faulty })))).toEqual(['C12 trunk']);
+});
+
 describe('incomplete input', () => {
   const texts = goldenTexts('small');
 

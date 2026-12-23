@@ -207,7 +207,8 @@
     "legendLink": "Schwarz: Kabel zu einem anderen Router oder Switch",
     "legendUnused": "Grau: frei und abgeschaltet",
     "linksIntro": "Stecke die Kabel genau in diese Ports, denn die Konfigurationen sind darauf eingestellt.",
-    "wan": "Vom Internetanbieter zu {{device}}, Port {{port}}. Diesen Port änderst du im Schritt „Internet“."
+    "wan": "Vom Internetanbieter zu {{device}}, Port {{port}}. Diesen Port änderst du im Schritt „Internet“.",
+    "bundle": "Es gehört zu Bündel {{number}} (EtherChannel)."
   },
   "configs": {
     "blocked": "Der Plan enthält noch Fehler. Behebe sie in den markierten Schritten, dann erscheinen hier die Konfigurationen.",
@@ -700,6 +701,66 @@
         "message": "{{device}} hängt eine Zusatzinfo (Option 82) an DHCP-Anfragen. Viele DHCP-Server verwerfen sie dann.",
         "fix": "Schalte das ab: no ip dhcp snooping information option"
       }
+    },
+    "P09": {
+      "title": "Kabel zwischen Switches",
+      "explain": "Mehrere Wege zwischen Switches sind gut gegen Ausfälle. Sie müssen aber gebündelt sein oder von Spanning Tree gesteuert werden, sonst kreisen Daten endlos.",
+      "parallel": {
+        "message": "Zwischen {{a}} und {{b}} liegen mehrere Kabel, die nicht gebündelt sind. Nur eines davon wird genutzt.",
+        "fix": "Schalte im Schritt „Zusatzfunktionen“ EtherChannel ein oder entferne das zusätzliche Kabel."
+      },
+      "ring": {
+        "message": "Das Kabel zwischen {{a}} und {{b}} schließt einen Ring.",
+        "fix": "Schalte im Schritt „Zusatzfunktionen“ Spanning Tree ein, damit feststeht, welcher Switch die Mitte ist."
+      },
+      "bundleBroken": {
+        "message": "Das Bündel zwischen {{a}} und {{b}} ist unvollständig oder führt zu verschiedenen Geräten.",
+        "fix": "Ein Bündel braucht mindestens zwei Kabel zwischen denselben zwei Switches. Setz die Kabel auf den Vorschlag zurück."
+      },
+      "mixedSpeed": {
+        "message": "Im Bündel zwischen {{a}} und {{b}} sind Ports verschiedener Geschwindigkeit.",
+        "fix": "Nimm an beiden Enden nur Gigabit-Ports oder nur Ports mit 100 Mbit/s."
+      }
+    },
+    "C13": {
+      "title": "EtherChannel",
+      "explain": "Beide Switches müssen dieselben Kabel als ein Bündel behandeln. Sonst schaltet einer die Ports ab.",
+      "notBundled": {
+        "message": "Die Ports {{ports}} an {{device}} sind nicht zu einem Bündel zusammengefasst.",
+        "fix": "Stell an allen diesen Ports dieselbe Gruppe ein, zum Beispiel: channel-group 1 mode active"
+      },
+      "modes": {
+        "message": "{{a}} nutzt den Modus {{modeA}}, {{b}} nutzt {{modeB}}. Damit entsteht kein Bündel.",
+        "fix": "Stell auf beiden Seiten den Modus „active“ ein."
+      },
+      "portChannel": {
+        "message": "{{port}} an {{device}} ist nicht als Trunk mit allen Bereichen und dem geplanten Native VLAN eingestellt.",
+        "fix": "Gib {{port}} dieselben Trunk-Einstellungen wie den einzelnen Ports."
+      }
+    },
+    "C14": {
+      "title": "Spanning Tree",
+      "explain": "Ein Switch ist die Mitte des Netzes (Root-Bridge). Steht nicht fest, welcher das ist, wird es zufällig einer, und Daten nehmen Umwege.",
+      "mode": {
+        "message": "{{device}} nutzt nicht das schnelle Spanning Tree.",
+        "fix": "Stell ein: spanning-tree mode rapid-pvst"
+      },
+      "notRoot": {
+        "message": "{{device}} soll die Mitte sein, hat für VLAN {{vlans}} aber keine passende Priorität.",
+        "fix": "Stell ein: spanning-tree vlan {{vlans}} priority 24576"
+      },
+      "wrongRoot": {
+        "message": "{{device}} könnte für VLAN {{vlans}} zur Mitte werden, geplant ist {{root}}.",
+        "fix": "Entferne die Priorität: no spanning-tree vlan {{vlans}} priority"
+      },
+      "portfast": {
+        "message": "An diesen Ports von {{device}} warten PCs nach dem Einstecken etwa 30 Sekunden: {{ports}}.",
+        "fix": "Stell an diesen Ports ein: spanning-tree portfast"
+      },
+      "bpduGuard": {
+        "message": "An diesen Ports von {{device}} könnte jemand einen eigenen Switch anstecken: {{ports}}.",
+        "fix": "Stell an diesen Ports ein: spanning-tree bpduguard enable"
+      }
     }
   },
   "diagram": {
@@ -715,7 +776,7 @@
     "selectedLink": "Verbindung {{a}} zu {{b}}",
     "hostname": "Name",
     "removeDevice": "{{name}} entfernen",
-    "linkPorts": "{{portA}} zu {{portB}}. Andere Ports wählst du im Schritt „Ports und Kabel“.",
+    "linkPorts": "{{portA}} zu {{portB}}",
     "a11y": {
       "node": "Drücke die Eingabetaste, um das Gerät auszuwählen. Verschiebe es mit den Pfeiltasten.",
       "edge": "Drücke die Eingabetaste, um die Verbindung auszuwählen, und Entf, um sie zu entfernen.",
@@ -734,7 +795,9 @@
     "model": "Modell",
     "role": "Aufgabe",
     "portsUsed": "Belegte Ports",
-    "zones": "Angeschlossene Bereiche"
+    "zones": "Angeschlossene Bereiche",
+    "legendBundle": "Bündel: mehrere Kabel, die wie eines arbeiten",
+    "linkHint": "Andere Ports wählst du im Schritt „Ports und Kabel“."
   },
   "explain": {
     "basics": {
@@ -779,7 +842,7 @@
     },
     "accessPorts": {
       "title": "Ports für {{subject}}",
-      "text": "Hier werden Geräte angeschlossen. „mode access“ legt den Port auf genau ein VLAN fest, die Geräte merken davon nichts. Mit „port-security“ dürfen nur so viele Geräte an den Port, wie bei „maximum“ steht. „violation restrict“ sperrt nur die überzähligen, der Port bleibt an."
+      "text": "Hier werden Geräte angeschlossen. „mode access“ legt den Port auf genau ein VLAN fest, die Geräte merken davon nichts. Zusatzfunktionen: Mit „port-security“ dürfen nur so viele Geräte an den Port, wie bei „maximum“ steht. „violation restrict“ sperrt nur die überzähligen. „portfast“ schaltet den Port ohne Wartezeit frei, „bpduguard“ sperrt ihn, sobald dort ein Switch hängt."
     },
     "unusedPorts": {
       "title": "Freie Ports",
@@ -816,6 +879,14 @@
     "dhcpSnooping": {
       "title": "Schutz vor fremden DHCP-Servern",
       "text": "Der Switch prüft DHCP-Nachrichten in den aufgeführten VLANs. Antworten von DHCP-Servern nimmt er nur an Ports mit „ip dhcp snooping trust“ an, das sind die Trunks. Die letzte Zeile verhindert eine Zusatzinfo (Option 82), mit der ein Router die Anfragen verwerfen würde."
+    },
+    "spanningTree": {
+      "title": "Schleifen verhindern (Spanning Tree)",
+      "text": "„rapid-pvst“ ist die schnelle Variante: Fällt ein Weg aus, übernimmt der andere meist in wenigen Sekunden. Die niedrigste Priorität gewinnt und macht den Switch zur Mitte des Netzes (Root-Bridge). Der zweite Switch bekommt die zweitniedrigste und springt ein, wenn der erste ausfällt."
+    },
+    "bundle": {
+      "title": "Kabelbündel (EtherChannel)",
+      "text": "„channel-group ... mode active“ fasst die Ports mit dem Verfahren LACP zu einem gemeinsamen Port zusammen, dem Port-channel. Alle Einstellungen müssen auf den einzelnen Ports und auf dem Port-channel gleich sein, sonst kommt das Bündel nicht zustande."
     }
   },
   "header": {
@@ -954,6 +1025,10 @@
       "rogueDhcp": {
         "name": "Fremder DHCP-Server",
         "text": "Ein Gerät, das ungefragt Adressen verteilt. Wer sie annimmt, hat kein Internet oder schickt seine Daten über das fremde Gerät."
+      },
+      "loop": {
+        "name": "Schleife",
+        "text": "Ein Kreis aus Kabeln, zum Beispiel von Switch 1 zu 2, zu 3 und zurück zu 1. Ohne Schutz kreisen Daten darin endlos."
       }
     }
   },
@@ -971,6 +1046,20 @@
       "title": "DHCP-Snooping: fremde DHCP-Server blockieren",
       "text": "Bringt jemand einen WLAN-Router von zu Hause mit, verteilt der womöglich falsche Adressen. Der Switch nimmt Adressvergaben dann nur noch von den Kabeln zu Router und Switches an, nicht von normalen Ports.",
       "models": "Für {{models}} haben wir keinen Beleg gefunden, dass DHCP-Snooping in Packet Tracer funktioniert. Bekommen PCs dort keine Adresse, schalte es wieder aus. Beim 2960 ist es belegt."
+    },
+    "redundancy": "Ausfallsicherheit",
+    "doubleLinks": {
+      "title": "EtherChannel: zwei Kabel zwischen Switches statt einem",
+      "text": "Fällt ein Kabel aus, läuft alles über das andere weiter. Beide Kabel arbeiten wie eine einzige, schnellere Verbindung. Beim Ein- und Ausschalten schlägt das Tool die Verkabelung neu vor.",
+      "none": "Gerade gibt es kein Bündel. Du brauchst mindestens zwei Switches mit je zwei freien, gleich schnellen Ports.",
+      "speed": "{{count}} × {{speed}}"
+    },
+    "spanningTree": {
+      "title": "Spanning Tree: Schleifen verhindern",
+      "text": "Führen zwei Wege zum selben Switch, würden Daten endlos im Kreis laufen und das Netz lahmlegen. Spanning Tree schaltet einen Weg auf Reserve und nimmt ihn erst, wenn der andere ausfällt.",
+      "root": "Zentraler Switch (Root-Bridge)",
+      "second": "Vertretung",
+      "hint": "Für einen zweiten Weg ziehst du im Netzplan ein weiteres Kabel zwischen zwei Switches. An Ports für PCs sperrt der Switch den Port, sobald dort ein anderer Switch angesteckt wird (BPDU Guard)."
     }
   }
 }

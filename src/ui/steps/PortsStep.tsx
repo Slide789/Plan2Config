@@ -78,6 +78,12 @@ function Links({ site, setSite }: { site: Site; setSite: ProjectState['setSite']
     ...link,
     type: linkTypeBetween(deviceOf(site, link.a.device), deviceOf(site, link.b.device)),
   });
+  /** A cable that leads to another device leaves its bundle. */
+  const changeEnd = (link: Link, end: 'a' | 'b', next: PortRef): Link => {
+    const { bundle, ...rest } = link;
+    const stays = bundle !== undefined && next.device === link[end].device;
+    return withType({ ...rest, [end]: next, ...(stays ? { bundle } : {}) });
+  };
   const update = (index: number, link: Link) => setSite({ ...site, links: site.links.with(index, link) });
   const [first, second] = site.devices;
   const router = gatewayRouter(site);
@@ -102,16 +108,19 @@ function Links({ site, setSite }: { site: Site; setSite: ProjectState['setSite']
               site={site}
               end={link.a}
               other={link.b.device}
-              onChange={(a) => update(index, withType({ ...link, a }))}
+              onChange={(end) => update(index, changeEnd(link, 'a', end))}
             />
             <LinkEnd
               label={t('ports.endB')}
               site={site}
               end={link.b}
               other={link.a.device}
-              onChange={(b) => update(index, withType({ ...link, b }))}
+              onChange={(end) => update(index, changeEnd(link, 'b', end))}
             />
-            <span className="link-type">{t(`ports.${link.type}`)}</span>
+            <span className="link-type">
+              {t(`ports.${link.type}`)}
+              {link.bundle !== undefined && ` ${t('ports.bundle', { number: link.bundle })}`}
+            </span>
             <button
               type="button"
               className="quiet"

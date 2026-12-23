@@ -239,6 +239,7 @@ dl, dd { margin: 0; }
 .legend .legend-unused::before { border: 1px solid var(--field-edge); background: var(--track); }
 .legend .legend-trunk::before, .legend .legend-routed::before, .legend .legend-wan::before { width: 1.75rem; height: 0; border-top: 3px solid var(--control-edge); border-radius: 0; }
 .legend .legend-routed::before { border-top-style: dashed; }
+.legend .legend-bundle::before { border-top: 7px double var(--control-edge); border-radius: 0; width: 1.75rem; height: 0; }
 .legend .legend-wan::before { border-top-width: 1.5px; }
 .address-plan { border-collapse: collapse; }
 .address-plan th, .address-plan td { padding: 0.625rem 1.25rem; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
@@ -299,6 +300,12 @@ dl, dd { margin: 0; }
 .port-limits { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr)); gap: 1rem 1.5rem; }
 .port-limits li { display: grid; justify-items: start; align-content: start; gap: 0.375rem; }
 
+.bundles { display: grid; gap: 0.75rem; }
+.bundles li { display: grid; grid-template-columns: auto minmax(8rem, 14rem) auto; justify-content: start; align-items: center; gap: 0.75rem; }
+.bundles li > span:not(.bundle-line) { display: grid; padding: 0.5rem 0.875rem; border: 1px solid var(--edge); border-radius: var(--radius); }
+.bundles li > span > span { font-size: 0.8125rem; color: var(--muted); }
+.bundle-line { padding-bottom: 0.25rem; border-bottom: 7px double var(--accent); font-size: 0.8125rem; text-align: center; color: var(--muted); }
+
 /* Front panel of a switch */
 .brushes { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .port-brush { display: inline-flex; align-items: center; gap: 0.5rem; }
@@ -336,6 +343,7 @@ dl, dd { margin: 0; }
 .react-flow .react-flow__handle { width: 12px; height: 12px; border: 2px solid var(--paper); background: var(--accent); }
 .react-flow .react-flow__edge-path { stroke: var(--control-edge); stroke-width: 2.5; }
 .react-flow .link-routed .react-flow__edge-path { stroke-dasharray: 8 5; }
+.react-flow .link-bundle .react-flow__edge-path { stroke-width: 7; }
 .react-flow .link-wan .react-flow__edge-path { stroke-width: 1.5; }
 .react-flow .react-flow__edge.selected .react-flow__edge-path, .react-flow .react-flow__edge:focus-visible .react-flow__edge-path { stroke: var(--accent); stroke-width: 4; }
 .react-flow .react-flow__edge-text { font-size: 13px; fill: var(--muted); }
@@ -385,6 +393,9 @@ pre { margin: 0; padding: 1rem 1.25rem; border: 1px solid var(--edge); border-ra
 @media (max-width: 75rem) {
   .explained li { grid-template-columns: minmax(0, 1fr); }
   .explained li > div { order: -1; border-left: 0; border-bottom: 1px solid var(--edge); }
+}
+@media (max-width: 40rem) {
+  .bundles li { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 60rem) {
   .layout { grid-template: 'brand' auto 'tools' auto 'nav' auto 'main' 1fr 'footer' auto / minmax(0, 1fr); }
