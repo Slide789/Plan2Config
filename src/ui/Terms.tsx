@@ -12,6 +12,7 @@ export const TERMS = {
   diagram: [],
   configs: ['console', 'ssh'],
   check: ['running'],
+  test: ['ping', 'prompt'],
   document: [],
 } as const satisfies Record<string, readonly string[]>;
 

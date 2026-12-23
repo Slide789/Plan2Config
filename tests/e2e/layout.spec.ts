@@ -11,6 +11,7 @@ const STEPS = [
   'Network diagram',
   'Configurations',
   'Check',
+  'Test',
   'Documentation',
 ];
 
