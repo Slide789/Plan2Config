@@ -7,7 +7,7 @@ export const TERMS = {
   zones: ['devices', 'cables', 'management', 'gateway', 'dhcp'],
   internet: ['nat', 'wan'],
   devices: ['layer2', 'layer3', 'routing'],
-  access: ['acl', 'direction'],
+  access: ['acl'],
   ports: ['access', 'trunk'],
   diagram: [],
   configs: ['console', 'ssh'],

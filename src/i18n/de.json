@@ -33,7 +33,7 @@
     },
     "access": {
       "title": "Zugriff",
-      "intro": "Lege fest, welcher Bereich auf welchen zugreifen darf. Ohne Haken ist der Zugriff gesperrt."
+      "intro": "Schalte ein, worauf die Geräte in jedem Bereich zugreifen dürfen. Alles andere bleibt gesperrt."
     },
     "ports": {
       "title": "Ports und Kabel",
@@ -161,17 +161,13 @@
     "nameOf": "Name"
   },
   "access": {
-    "caption": "Lies die Tabelle von links nach oben: Ein Haken heißt, der Bereich links darf auf den Bereich oben zugreifen.",
-    "from": "Darf zugreifen auf",
-    "cell": "{{from}} darf {{to}} erreichen",
-    "oneWayNote": "Antworten auf Pings und normale TCP-Verbindungen wie Webseiten oder SSH kommen zurück. Antworten über UDP werden gesperrt, weil sich der Router Verbindungen nicht merkt. Dienste wie DNS oder SNMP brauchen deshalb Haken in beide Richtungen.",
-    "summary": "Das bedeutet deine Auswahl",
-    "reaches": "erreicht",
-    "nothing": "keinen anderen Bereich",
-    "internet": "Internet",
-    "both": "in beide Richtungen",
-    "only": "nur in diese Richtung",
-    "oneWayTitle": "Gut zu wissen bei „nur in diese Richtung“"
+    "from": "Geräte in <zone/> dürfen zugreifen auf:",
+    "allowed": "erlaubt",
+    "blocked": "gesperrt",
+    "internetHint": "Wer ins Internet darf, stellst du im Schritt „Internet“ ein.",
+    "oneWayTitle": "Zugriff nur in eine Richtung: Kommen Antworten zurück?",
+    "oneWayNote": "Ja. {{from}} darf auf {{to}} zugreifen, umgekehrt ist es gesperrt. Öffnet ein Gerät in {{from}} eine Webseite auf einem Gerät in {{to}}, kommt die Seite trotzdem an. Nur von sich aus kann {{to}} keine Verbindung zu {{from}} starten.",
+    "udpNote": "Ausnahme: Bei Diensten über UDP, zum Beispiel DNS, werden die Antworten gesperrt. Erlaube dafür beide Richtungen."
   },
   "ports": {
     "brush": "Ports ändern: Wähle einen Bereich und klick dann unten auf die Ports",
@@ -855,11 +851,7 @@
     "access": {
       "acl": {
         "name": "ACL (Zugriffsliste)",
-        "text": "Eine Liste mit Regeln, was durchgelassen und was gesperrt wird. Das Tool macht sie aus deiner Tabelle."
-      },
-      "direction": {
-        "name": "Richtung",
-        "text": "Entscheidend ist, wer die Verbindung beginnt. Management darf zum Beispiel ins Büro, das Büro aber nicht ins Management."
+        "text": "Eine Liste mit Regeln, was durchgelassen und was gesperrt wird. Das Tool macht sie aus deinen Schaltern."
       }
     },
     "ports": {

@@ -1,6 +1,6 @@
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import type { AccessRule, Site } from '../../core/model';
-import { Icon } from '../Icon';
+import { CheckField } from '../fields';
 import type { ProjectState } from '../project-state';
 import { ZoneTag } from '../ZoneTag';
 
@@ -23,80 +23,57 @@ function setConnection(site: Site, from: string, to: string, allowed: boolean): 
 
 export function AccessStep({ site, editSite }: ProjectState) {
   const { t } = useTranslation();
+  const nameOf = (id: string) => site.zones.find((zone) => zone.id === id)?.name;
+  const oneWay = site.access.find((rule) => rule.mode === 'oneWay');
   return (
     <>
-      <p id="matrix-note">{t('access.caption')}</p>
-      <div className="table-scroll">
-        <table className="matrix" aria-describedby="matrix-note">
-          <thead>
-            <tr>
-              <th scope="col">{t('access.from')}</th>
-              {site.zones.map((zone) => (
-                <th key={zone.id} scope="col">
-                  <ZoneTag site={site} zoneId={zone.id} />
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {site.zones.map((from) => (
-              <tr key={from.id}>
-                <th scope="row">
-                  <ZoneTag site={site} zoneId={from.id} />
-                </th>
-                {site.zones.map((to) => (
-                  <td key={to.id}>
-                    {from.id !== to.id && (
-                      <input
-                        type="checkbox"
-                        aria-label={t('access.cell', { from: from.name, to: to.name })}
-                        checked={mayConnect(site, from.id, to.id)}
-                        onChange={(event) => {
-                          const allowed = event.target.checked;
-                          editSite((draft) => (draft.access = setConnection(draft, from.id, to.id, allowed)));
-                        }}
+      <ul className="access">
+        {site.zones.map((from) => (
+          <li key={from.id}>
+            <fieldset>
+              <legend>
+                <Trans
+                  i18nKey="access.from"
+                  values={{ from: from.name }}
+                  components={{ zone: <ZoneTag site={site} zoneId={from.id} /> }}
+                />
+              </legend>
+              <div className="access-targets">
+                {site.zones
+                  .filter((to) => to.id !== from.id)
+                  .map((to) => {
+                    const allowed = mayConnect(site, from.id, to.id);
+                    return (
+                      <CheckField
+                        key={to.id}
+                        label={
+                          <>
+                            <ZoneTag site={site} zoneId={to.id} />
+                            <span className={allowed ? 'access-allowed' : 'access-blocked'}>
+                              {t(allowed ? 'access.allowed' : 'access.blocked')}
+                            </span>
+                          </>
+                        }
+                        checked={allowed}
+                        onChange={(value) =>
+                          editSite((draft) => (draft.access = setConnection(draft, from.id, to.id, value)))
+                        }
                       />
-                    )}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <section>
-        <h2>{t('access.summary')}</h2>
-        <ul className="access-summary">
-          {site.zones.map((from) => {
-            const targets = site.zones.filter((to) => to.id !== from.id && mayConnect(site, from.id, to.id));
-            return (
-              <li key={from.id}>
-                <ZoneTag site={site} zoneId={from.id} />
-                <span>{t('access.reaches')}</span>
-                {targets.map((to) => (
-                  <span key={to.id} className="access-target">
-                    <ZoneTag site={site} zoneId={to.id} />
-                    <span>{t(mayConnect(site, to.id, from.id) ? 'access.both' : 'access.only')}</span>
-                  </span>
-                ))}
-                {targets.length === 0 && <span>{t('access.nothing')}</span>}
-                {from.internet && (
-                  <span className="access-internet">
-                    <Icon name="internet" />
-                    {t('access.internet')}
-                  </span>
-                )}
-              </li>
-            );
-          })}
-        </ul>
-      </section>
-      {site.access.some((rule) => rule.mode === 'oneWay') && (
+                    );
+                  })}
+              </div>
+            </fieldset>
+          </li>
+        ))}
+      </ul>
+      <p className="field-hint">{t('access.internetHint')}</p>
+      {oneWay && (
         <div className="note">
           <p>
             <strong>{t('access.oneWayTitle')}</strong>
           </p>
-          <p>{t('access.oneWayNote')}</p>
+          <p>{t('access.oneWayNote', { from: nameOf(oneWay.from), to: nameOf(oneWay.to) })}</p>
+          <p>{t('access.udpNote')}</p>
         </div>
       )}
     </>
