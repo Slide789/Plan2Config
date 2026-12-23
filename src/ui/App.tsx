@@ -16,6 +16,7 @@ import { InternetStep } from './steps/InternetStep';
 import { PortsStep } from './steps/PortsStep';
 import { ProjectStep } from './steps/ProjectStep';
 import { SitesStep } from './steps/SitesStep';
+import { TestStep } from './steps/TestStep';
 import { ZonesStep } from './steps/ZonesStep';
 import { Terms } from './Terms';
 
@@ -36,6 +37,7 @@ const STEPS = [
   ['diagram', DiagramStep],
   ['configs', ConfigsStep],
   ['check', CheckStep],
+  ['test', TestStep],
 ] as const satisfies [string, ComponentType<StepProps>][];
 
 /** The first steps describe the network, the others show the result. */
@@ -135,6 +137,7 @@ export function App() {
               project={state.project}
               onOpen={(project) => {
                 state.setProject(project);
+                state.clearTests();
                 setOpened(opened + 1);
               }}
             />

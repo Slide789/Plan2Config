@@ -20,6 +20,16 @@ export const starterProject = (): ProjectFile =>
     devices: { 'isr-1941': 1, 'c2960-24tt': 1 },
   });
 
+/** What the user has noted while testing. It is kept until the page is closed. */
+export interface TestLog {
+  /** Addresses that DHCP has assigned to the test computers, by zone id. */
+  addresses: Record<string, string>;
+  /** Results by test id. */
+  results: Record<string, 'expected' | 'different'>;
+}
+
+export const EMPTY_TEST_LOG: TestLog = { addresses: {}, results: {} };
+
 export interface ProjectState {
   project: ProjectFile;
   /** The site that is being edited. */
@@ -35,6 +45,11 @@ export interface ProjectState {
   setSite: (site: Site) => void;
   /** Changes a copy of the site. Suggested values follow the change. */
   editSite: (change: (draft: Site) => void) => void;
+  /** By site id. */
+  testLogs: Record<string, TestLog>;
+  /** Changes the notes of the selected site. */
+  setTestLog: (log: TestLog) => void;
+  clearTests: () => void;
 }
 
 export interface StepProps extends ProjectState {
@@ -46,12 +61,15 @@ export interface StepProps extends ProjectState {
 
 export function useProject(): ProjectState {
   const [project, setProject] = useState(starterProject);
+  const [testLogs, setTestLogs] = useState<Record<string, TestLog>>({});
 
   const [selected, selectSite] = useState('');
   // The selected site may have been removed or belong to a file that is no longer open.
   const site = project.sites.find(({ id }) => id === selected) ?? siteOf(project);
   const siteId = site.id;
 
+  const setTestLog = useCallback((log: TestLog) => setTestLogs((logs) => ({ ...logs, [siteId]: log })), [siteId]);
+  const clearTests = useCallback(() => setTestLogs({}), []);
   const setSite = useCallback((changed: Site) => setProject((current) => updateSite(current, changed)), []);
   const editSite = useCallback(
     (change: (draft: Site) => void) =>
@@ -81,5 +99,17 @@ export function useProject(): ProjectState {
     return { planFindings, configs, configFindings: checkConfigs(project, states) };
   }, [project]);
 
-  return { project, site, selectSite, ...derived, setProject, setDetails, setSite, editSite };
+  return {
+    project,
+    site,
+    selectSite,
+    ...derived,
+    setProject,
+    setDetails,
+    setSite,
+    editSite,
+    testLogs,
+    setTestLog,
+    clearTests,
+  };
 }
